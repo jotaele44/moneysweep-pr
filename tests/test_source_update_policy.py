@@ -108,6 +108,22 @@ def test_known_overrides_take_effect():
     assert POLICIES["pr_act_154_excise"].trigger_type == "disabled"
 
 
+def test_legislapr_discovery_runs_only_on_an_operator_url_list():
+    """The probe needs --url or --input; on a bare weekly schedule it exited 2.
+
+    It must be drop-triggered, and the list it reads must be the file the drop
+    scanner watches, so a drop always reaches the probe as its input.
+    """
+    pol = POLICIES["legislapr_discovery"]
+    assert pol.trigger_type == "file_drop"
+    assert pol.runner == "scripts/probe_legislapr_detail.py"
+    assert "--input" in pol.runner_args
+    input_path = pol.runner_args[pol.runner_args.index("--input") + 1]
+    assert any(input_path.startswith(watch) for watch in pol.watch_paths)
+    assert input_path.rsplit("/", 1)[-1] in pol.filename_patterns
+    assert validate_effective_policy(pol.to_dict(), SCHEMA) == []
+
+
 def test_manual_export_patterns_propagate_from_registry_entry():
     """A file-drop source whose manual_export_registry entry declares patterns
     must watch those, not the csv/xlsx defaults — act declares *.pdf, and a
