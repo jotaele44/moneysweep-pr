@@ -320,3 +320,7 @@ Findings:
 6. **Subaward rows carry no place of performance**, although the query filters on it.
 7. **One source feeds two domains.** Contract subawards belong in MS03 and grant subawards in
    MS14 Subsidies & Grants.
+
+The validator is registered as `internal` in
+`.federation/gui-capabilities.extensions/financial-intelligence-ms03-validation-v1-internal.json`:
+it is a developer harness, and nothing an operator uses reads its output.
