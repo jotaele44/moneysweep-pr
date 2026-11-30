@@ -8,7 +8,6 @@ import yaml
 from moneysweep.runtime.credential_registry import (
     CREDENTIAL_NAMES,
     LICENSE_GATES,
-    VAULT_CREDENTIAL_NAMES,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +37,11 @@ def _registry_credentials() -> set[str]:
 
 def _registry_license_gates() -> set[str]:
     payload = yaml.safe_load((ROOT / "registries/source_registry.yaml").read_text(encoding="utf-8"))
-    return {\n        str(src["license_gate"]).strip()\n        for src in payload.get("sources", [])\n        if src.get("license_gate")\n    }
+    return {
+        str(src["license_gate"]).strip()
+        for src in payload.get("sources", [])
+        if src.get("license_gate")
+    }
 
 
 def test_env_example_credential_names_are_canonical() -> None:
