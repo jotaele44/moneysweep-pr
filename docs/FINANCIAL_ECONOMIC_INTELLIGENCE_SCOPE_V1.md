@@ -219,31 +219,35 @@ Each guarded failure mode names its test in
 | Amounts compared across decades without a price year | No valuation-date field exists yet |
 | Correlation presented as causation in an output | No analytical output exists yet; guardrails are text on each capability |
 | Cross-vocabulary edge mismatch | The five relationship vocabularies are not reconciled |
+| Distinct rows with a reused source id and identical mapped fields collapse silently | Found on real data in V1 (section 13); the kernel only refuses repeats whose content differs |
+| Party-based direction misses place-of-performance nexus | Found on real data in V1 (section 13); direction has no place-of-performance input |
 
 ## 9. Certification gates
 
 State of each gate on this candidate. "Synthetic" means proven on constructed test inputs
-only; no real source row has passed through the candidate.
+only. "Measured, MS03" means run on one real USAspending snapshot (FY2025, Puerto Rico place of
+performance) in V1; see section 13. No other domain has seen real data.
 
 | Gate | State | Basis |
 |---|---|---|
-| Accuracy | OPEN | No real data processed |
+| Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
 | Consistency | PASS within the candidate; OPEN across legacy vocabularies | Registry and code are cross-checked on load |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
 | Temporal validity | Primitive only, synthetic | Dated intervals and the 1898 rule |
-| Transaction conservation | Primitive only, synthetic | Unique totals over canonical identities |
+| Transaction conservation | Measured, MS03: holds for prime contracts and contract subawards, fails for grant subawards | Grant-subaward ids are reused, so 44 distinct rows collapse silently (section 13) |
 | Financial reconciliation | OPEN | No reconciliation against a source total |
-| Provenance | Partial | Record-level source, record id and byte hash; field-level traceability not implemented |
-| Failure tests | 26 guarded, 7 unguarded | Section 8 |
+| Provenance | Partial | Record-level source, record id and byte hash, now recorded for real snapshots; field-level traceability not implemented |
+| Failure tests | 26 guarded, 9 unguarded | Section 8; 2 of the unguarded were found on real data |
 | Existing-capability parity | PASS on this tree | 3,372 existing and new tests pass; the 5 failures in `tests/test_act_acuden_extractor.py` fail identically on the untouched baseline |
 | Adoption authorization | Not requested | Blocked until the gates above close |
 
 ## 10. What this candidate does not do
 
-- It acquires no source and materializes no data.
+- It materializes no data. The V1 validator reads a local, uncommitted snapshot and writes only
+  its report.
 - It adds no API endpoint, export stream or dashboard view.
 - It does not reconcile the legacy flow table or replace any legacy identifier.
 - It does not deliver the 20 analytical capabilities. 10 are specified only, 6 are partly
@@ -261,10 +265,58 @@ only; no real source row has passed through the candidate.
 Decided on 2026-11-30: the five domain priorities (section 4), the binding of
 `opm_fedscope` (section 6) and exact decimals in `MoneyFlowObservation` (section 2).
 
+4. Whether the kernel should refuse every reused source record id, not only repeats whose
+   content differs (section 13, finding 1).
+5. What identifies a USAspending subaward, given that its own id is reused (finding 1).
+6. Whether flow direction should take place of performance into account (finding 3).
+7. Whether to fix the two registered USAspending adapters (finding 5).
+
 ## 12. Regenerating
 
 ```bash
 python -m moneysweep.financial_intelligence.coverage          # rewrite the coverage report
 python -m moneysweep.financial_intelligence.coverage --check  # fail if it is stale
 python -m pytest tests/test_financial_intelligence_kernel_v1.py tests/test_financial_intelligence_ontology_v1.py --no-cov
+
+# V1 real-data validation (needs network access to api.usaspending.gov)
+python scripts/validate_financial_intelligence_ms03.py acquire --fy 2025 --out <dir1>
+python scripts/validate_financial_intelligence_ms03.py acquire --fy 2025 --out <dir2>
+python scripts/validate_financial_intelligence_ms03.py measure --snapshot <dir1> --snapshot <dir2>
+python scripts/validate_financial_intelligence_ms03.py check   # fail if the Markdown is stale
 ```
+
+## 13. Real-data validation (V1, MS03)
+
+V1 ran USAspending prime contracts, contract subawards and grant subawards with a Puerto Rico
+place of performance for federal fiscal year 2025 through the kernel. It changed no kernel
+behaviour. The full result, with the SHA-256 of every file measured, is
+`reports/financial_intelligence_ms03_validation_v1.md`. Two retrievals about two minutes apart were
+byte-identical, so the stability measurement shows no drift but says nothing about longer gaps.
+
+| Source | Rows | Accepted |
+|---|---:|---:|
+| Prime contracts | 4,438 | 4,438 |
+| Contract subawards | 19 | 19 |
+| Grant subawards | 242 | 242 |
+
+Findings:
+
+1. **Grant-subaward ids are not unique.** Grantees reuse numbers such as `1`. Seven ids cover
+   71 rows, one of them 43 different subawards. Where the repeats differ in amount the kernel
+   refuses them (FM03). Where they match on every mapped field, 44 distinct rows collapse into
+   existing transactions without any error. The source offers no other row identifier.
+2. **Award ID is not an identity.** Three Award IDs are shared by six different awards. Keying on
+   `generated_internal_id`, as the kernel does, keeps them apart.
+3. **Party-based direction misses Puerto Rico nexus.** 2,485 of 4,438 prime awards, worth
+   3,534,354,450.47 USD, are performed in Puerto Rico but paid to recipients located elsewhere,
+   so they read as `NO_PR_NEXUS`.
+4. **Subaward dollars sit inside prime dollars.** Nine contract subawards (2,837,521.14 USD)
+   belong to primes in the same snapshot. The kernel refused to sum the two sources because
+   their valuation bases differ (FM07), which is what prevents the double count.
+5. **Both registered USAspending adapters are out of date.** The subaward adapter gets HTTP 422
+   from the live API; the prime adapter's `recipient_uei` field is null on every row and it does
+   not request recipient location. The validator uses the current request shape and leaves the
+   adapters as found.
+6. **Subaward rows carry no place of performance**, although the query filters on it.
+7. **One source feeds two domains.** Contract subawards belong in MS03 and grant subawards in
+   MS14 Subsidies & Grants.

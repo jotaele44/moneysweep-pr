@@ -1,0 +1,327 @@
+{
+  "adapter_findings": [
+    "usaspending_subawards: the registered adapter mixes contract and grant award type codes and sorts on a field the endpoint no longer accepts; the live API returns HTTP 422. The current request shape uses spending_level=subawards per award-type group.",
+    "usaspending_prime: the registered adapter requests 'recipient_uei', which the endpoint returns as null for every row; the populated field is 'Recipient UEI'. It also does not request 'Recipient Location', so recipient jurisdiction is unavailable."
+  ],
+  "certification": "WITHHELD",
+  "domain": "MS03",
+  "failure_modes": [
+    {
+      "evidence": "4635 records in both retrievals kept their identity; 0 of them changed content",
+      "failure": "Identity changes when a snapshot is re-retrieved",
+      "id": "FM02",
+      "observed": false
+    },
+    {
+      "evidence": "7 grant-subaward record ids are reused across 71 rows (one id on up to 43); 3 carry conflicting content and the rollup refused them",
+      "failure": "One identity carries conflicting content",
+      "id": "FM03",
+      "observed": true
+    },
+    {
+      "evidence": "3 Award IDs shared by 6 distinct awards; keying on Award ID would merge them",
+      "failure": "Two sources are merged because they look alike",
+      "id": "FM04",
+      "observed": true
+    },
+    {
+      "evidence": "0 rows with no amount kept as unknown",
+      "failure": "An undisclosed amount becomes zero",
+      "id": "FM06",
+      "observed": false
+    },
+    {
+      "evidence": "MS03 rollup over primes and contract subawards refused: amounts in different currencies or valuation bases cannot be summed",
+      "failure": "Different currencies or valuation bases are summed",
+      "id": "FM07",
+      "observed": true
+    },
+    {
+      "evidence": "0 rows rejected",
+      "failure": "Float, negative or basis-free amounts are accepted",
+      "id": "FM08",
+      "observed": false
+    },
+    {
+      "evidence": "0 prime rows unresolved",
+      "failure": "Direction is guessed when a party's jurisdiction is unknown",
+      "id": "FM10",
+      "observed": false
+    },
+    {
+      "evidence": "44 distinct subaward rows share a reused record id and identical mapped fields, so the kernel treats them as one transaction without raising",
+      "failure": "Distinct source rows silently collapse into one transaction",
+      "id": "NEW03",
+      "observed": true
+    },
+    {
+      "evidence": "2485 awards performed in Puerto Rico to recipients located elsewhere read as NO_PR_NEXUS",
+      "failure": "Place-of-performance nexus is invisible to party-based direction",
+      "id": "NEW01",
+      "observed": true
+    },
+    {
+      "evidence": "subawards whose prime is in the same snapshot",
+      "failure": "Subaward dollars are counted again on top of their prime",
+      "id": "NEW02",
+      "observed": true
+    }
+  ],
+  "schema_version": "financial_intelligence_ms03_validation_v1",
+  "scope": "USAspending prime contracts and subawards with Puerto Rico place of performance, federal fiscal year 2025",
+  "snapshots": [
+    {
+      "domain_split": {
+        "MS03": 4457,
+        "MS14": 242
+      },
+      "files": {
+        "prime": {
+          "file": "prime_contracts.jsonl",
+          "rows": 4438,
+          "sha256": "29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67"
+        },
+        "sub_contract": {
+          "file": "subawards_contracts.jsonl",
+          "rows": 19,
+          "sha256": "0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30"
+        },
+        "sub_grant": {
+          "file": "subawards_grants.jsonl",
+          "rows": 242,
+          "sha256": "5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2"
+        }
+      },
+      "fiscal_year": 2025,
+      "retrieved_utc": "2026-11-30T14:59:40+00:00",
+      "rollups": {
+        "all_sources": {
+          "outcome": "FAIL_CLOSED",
+          "reason": "one transaction identity carries conflicting manifestations"
+        },
+        "prime_and_contract_subawards": {
+          "outcome": "FAIL_CLOSED",
+          "reason": "amounts in different currencies or valuation bases cannot be summed"
+        }
+      },
+      "sources": {
+        "prime": {
+          "accepted": 4438,
+          "award_id_collisions": 3,
+          "conflicting_manifestations": 0,
+          "direction_by_party": {
+            "INBOUND": 1953,
+            "NO_PR_NEXUS": 2485
+          },
+          "distinct_rows_collapsed_into_one_transaction": 0,
+          "identical_raw_rows": 0,
+          "max_rows_per_record_id": 1,
+          "missing_event_date": 0,
+          "missing_recipient_uei": 0,
+          "pr_performance_no_party_nexus_amount": "3534354450.47",
+          "rejected_by_reason": {},
+          "repeated_record_ids": 0,
+          "rows": 4438,
+          "rows_sharing_an_award_id": 6,
+          "rows_with_repeated_record_id": 0,
+          "unknown_amount": 0,
+          "zero_amount": 153
+        },
+        "sub_contract": {
+          "accepted": 19,
+          "conflicting_manifestations": 0,
+          "distinct_rows_collapsed_into_one_transaction": 0,
+          "identical_raw_rows": 0,
+          "max_rows_per_record_id": 1,
+          "missing_event_date": 0,
+          "missing_prime_reference": 0,
+          "missing_sub_place_of_performance": 19,
+          "rejected_by_reason": {},
+          "repeated_record_ids": 0,
+          "rows": 19,
+          "rows_with_repeated_record_id": 0,
+          "unknown_amount": 0,
+          "zero_amount": 3
+        },
+        "sub_grant": {
+          "accepted": 242,
+          "conflicting_manifestations": 3,
+          "distinct_rows_collapsed_into_one_transaction": 44,
+          "identical_raw_rows": 5,
+          "max_rows_per_record_id": 43,
+          "missing_event_date": 0,
+          "missing_prime_reference": 0,
+          "missing_sub_place_of_performance": 242,
+          "rejected_by_reason": {},
+          "repeated_record_ids": 7,
+          "rows": 242,
+          "rows_with_repeated_record_id": 71,
+          "unknown_amount": 0,
+          "zero_amount": 1
+        }
+      },
+      "totals": {
+        "contract_subawards": {
+          "amount_decimal": "3815793.81",
+          "counted": 19,
+          "currency": "USD",
+          "excluded_non_cash": 0,
+          "excluded_unknown_amount": 0,
+          "unique_transactions": 19,
+          "valuation_basis": "subaward_amount_reported"
+        },
+        "contract_subawards_inside_fetched_primes": {
+          "amount_decimal": "2837521.14",
+          "rows": 9
+        },
+        "prime_contracts": {
+          "amount_decimal": "5849789061.59",
+          "counted": 4438,
+          "currency": "USD",
+          "excluded_non_cash": 0,
+          "excluded_unknown_amount": 0,
+          "unique_transactions": 4438,
+          "valuation_basis": "award_amount_cumulative_obligation"
+        }
+      }
+    },
+    {
+      "domain_split": {
+        "MS03": 4457,
+        "MS14": 242
+      },
+      "files": {
+        "prime": {
+          "file": "prime_contracts.jsonl",
+          "rows": 4438,
+          "sha256": "29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67"
+        },
+        "sub_contract": {
+          "file": "subawards_contracts.jsonl",
+          "rows": 19,
+          "sha256": "0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30"
+        },
+        "sub_grant": {
+          "file": "subawards_grants.jsonl",
+          "rows": 242,
+          "sha256": "5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2"
+        }
+      },
+      "fiscal_year": 2025,
+      "retrieved_utc": "2026-11-30T15:01:49+00:00",
+      "rollups": {
+        "all_sources": {
+          "outcome": "FAIL_CLOSED",
+          "reason": "one transaction identity carries conflicting manifestations"
+        },
+        "prime_and_contract_subawards": {
+          "outcome": "FAIL_CLOSED",
+          "reason": "amounts in different currencies or valuation bases cannot be summed"
+        }
+      },
+      "sources": {
+        "prime": {
+          "accepted": 4438,
+          "award_id_collisions": 3,
+          "conflicting_manifestations": 0,
+          "direction_by_party": {
+            "INBOUND": 1953,
+            "NO_PR_NEXUS": 2485
+          },
+          "distinct_rows_collapsed_into_one_transaction": 0,
+          "identical_raw_rows": 0,
+          "max_rows_per_record_id": 1,
+          "missing_event_date": 0,
+          "missing_recipient_uei": 0,
+          "pr_performance_no_party_nexus_amount": "3534354450.47",
+          "rejected_by_reason": {},
+          "repeated_record_ids": 0,
+          "rows": 4438,
+          "rows_sharing_an_award_id": 6,
+          "rows_with_repeated_record_id": 0,
+          "unknown_amount": 0,
+          "zero_amount": 153
+        },
+        "sub_contract": {
+          "accepted": 19,
+          "conflicting_manifestations": 0,
+          "distinct_rows_collapsed_into_one_transaction": 0,
+          "identical_raw_rows": 0,
+          "max_rows_per_record_id": 1,
+          "missing_event_date": 0,
+          "missing_prime_reference": 0,
+          "missing_sub_place_of_performance": 19,
+          "rejected_by_reason": {},
+          "repeated_record_ids": 0,
+          "rows": 19,
+          "rows_with_repeated_record_id": 0,
+          "unknown_amount": 0,
+          "zero_amount": 3
+        },
+        "sub_grant": {
+          "accepted": 242,
+          "conflicting_manifestations": 3,
+          "distinct_rows_collapsed_into_one_transaction": 44,
+          "identical_raw_rows": 5,
+          "max_rows_per_record_id": 43,
+          "missing_event_date": 0,
+          "missing_prime_reference": 0,
+          "missing_sub_place_of_performance": 242,
+          "rejected_by_reason": {},
+          "repeated_record_ids": 7,
+          "rows": 242,
+          "rows_with_repeated_record_id": 71,
+          "unknown_amount": 0,
+          "zero_amount": 1
+        }
+      },
+      "totals": {
+        "contract_subawards": {
+          "amount_decimal": "3815793.81",
+          "counted": 19,
+          "currency": "USD",
+          "excluded_non_cash": 0,
+          "excluded_unknown_amount": 0,
+          "unique_transactions": 19,
+          "valuation_basis": "subaward_amount_reported"
+        },
+        "contract_subawards_inside_fetched_primes": {
+          "amount_decimal": "2837521.14",
+          "rows": 9
+        },
+        "prime_contracts": {
+          "amount_decimal": "5849789061.59",
+          "counted": 4438,
+          "currency": "USD",
+          "excluded_non_cash": 0,
+          "excluded_unknown_amount": 0,
+          "unique_transactions": 4438,
+          "valuation_basis": "award_amount_cumulative_obligation"
+        }
+      }
+    }
+  ],
+  "stability_first_to_last": {
+    "prime": {
+      "amount_changed": 0,
+      "any_field_changed": 0,
+      "in_both": 4438,
+      "only_in_first": 0,
+      "only_in_second": 0
+    },
+    "sub_contract": {
+      "amount_changed": 0,
+      "any_field_changed": 0,
+      "in_both": 19,
+      "only_in_first": 0,
+      "only_in_second": 0
+    },
+    "sub_grant": {
+      "amount_changed": 0,
+      "any_field_changed": 0,
+      "in_both": 178,
+      "only_in_first": 0,
+      "only_in_second": 0
+    }
+  }
+}

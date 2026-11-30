@@ -26,6 +26,13 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **V1 real-data validation of the financial-intelligence kernel (MS03).**
+  `scripts/validate_financial_intelligence_ms03.py` runs FY2025 USAspending prime contracts and
+  subawards for Puerto Rico through the kernel and writes
+  `reports/financial_intelligence_ms03_validation_v1.{json,md}`. It found reused subaward ids that
+  collapse silently, a place-of-performance gap in flow direction, and two out-of-date USAspending
+  adapters. No kernel behaviour changes. See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
+  section 13.
 - **Financial-intelligence decisions (2026-11-30).** Places the five domains the proposal left
   unprioritized (MS04 and MS09 at P1, MS05 and MS20 at P2, MS23 at P3), binds `opm_fedscope` to
   MS04 Public Expenditures, and records why `cms_open_payments` stays out of scope. See
