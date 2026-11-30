@@ -48,6 +48,18 @@ OPENSTATES_API_KEY="$OPENSTATES_API_KEY" python scripts/fetch_legislative_canoni
 python scripts/build_osl_sutra_crosswalk.py
 ```
 
+## Scheduled updates
+
+The source update controller does not run `legislapr_discovery` on a timer.
+`legislapr.com` is a JavaScript-rendered app, so the probe has nothing to fetch
+without a list of measure URLs (see `docs/CERTIFICATION_STATUS.md`). The override
+in `registries/source_update_policy.yaml` makes it a `file_drop` source: drop or
+change `data/manual/legislapr/measure_urls.txt`, one LegislaPR measure URL per
+line (`#` starts a comment), and the next cadence runs
+`scripts/probe_legislapr_detail.py --input data/manual/legislapr/measure_urls.txt`.
+With no new drop the controller records `MANUAL_INPUT_MISSING`, which is not a
+failure.
+
 ## Validation
 
 Static GitHub inspection confirms registered producer paths exist, expected outputs are repo-relative, authentication modes match the source-registry validator, and the link builders now have non-network tests for measure/session normalization, scalar/list parsing, promotion gating, crosswalk writing, and registry merge dedupe. Local pytest execution must still be run in a checkout or CI runner before merge.
