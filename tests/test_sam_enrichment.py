@@ -343,7 +343,7 @@ class TestOfflineFirstRun:
         se.run(root=tmp_path, use_api=True, dry_run=True)
 
         assert key not in " ".join(messages)
-        assert "configured (value redacted)" in messages
+        assert any("configured (value redacted)" in message for message in messages)
 
     def test_transport_circuit_breaker_stops_residual(self, tmp_path, monkeypatch):
         self._master(

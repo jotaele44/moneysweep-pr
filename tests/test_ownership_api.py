@@ -9,9 +9,7 @@ def test_ownership_errors_do_not_expose_exception_details(monkeypatch, tmp_path)
     holdings_path = tmp_path / "holdings.csv"
     certification_path.touch()
     holdings_path.touch()
-    monkeypatch.setattr(
-        ownership_api, "_paths", lambda: (certification_path, holdings_path)
-    )
+    monkeypatch.setattr(ownership_api, "_paths", lambda: (certification_path, holdings_path))
 
     def fail(_path):
         raise ValueError("private path and contents")

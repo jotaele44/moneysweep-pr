@@ -256,8 +256,7 @@ def parse_legislapr_detail(html: str, source_url: str) -> LegislativeMeasureProb
         (
             u
             for u in all_urls
-            if _host_matches_domain(u, "oslpr.org")
-            or _host_matches_domain(u, "senado.pr.gov")
+            if _host_matches_domain(u, "oslpr.org") or _host_matches_domain(u, "senado.pr.gov")
         ),
         "",
     )
