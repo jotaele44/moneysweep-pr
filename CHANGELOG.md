@@ -26,6 +26,10 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **Financial-intelligence decisions (2026-11-30).** Places the five domains the proposal left
+  unprioritized (MS04 and MS09 at P1, MS05 and MS20 at P2, MS23 at P3), binds `opm_fedscope` to
+  MS04 Public Expenditures, and records why `cms_open_payments` stays out of scope. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` sections 4 and 6.
 - **Financial and economic intelligence scope v1 (candidate, not adopted).** Adds a 25-domain
   ontology (`registries/financial_intelligence_ontology_v1.json`), an isolated
   `moneysweep.financial_intelligence` kernel (transaction identity with N:N domain projection,
@@ -34,6 +38,9 @@ A bump to the **federation export** version is what the release-tagging workflow
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
 
 ### Changed
+- **`MoneyFlowObservation.amount` is an exact decimal string.** It was a `float`, which cannot
+  hold cents exactly and disagreed with `financial_classification_v1`. Floats, non-finite values
+  and negative amounts are rejected. No code outside the entity-network kernel used the field.
 - **Desktop runtime moves to `prii-desktop` 0.3.0, so the Launch Pad is live.**
   The template-drift pin moves from thehub-pr `76d3c08` to `f620d8d` (main,
   after thehub-pr#446 and #451), and the re-render changes four rendered files.

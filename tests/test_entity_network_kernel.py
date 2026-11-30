@@ -160,7 +160,7 @@ def test_money_flow_rejects_negative_amount_and_bad_currency() -> None:
             "ent_b",
             "PAYMENT",
             "src_a",
-            amount=-1.0,
+            amount="-1",
             currency="USD",
         )
     with pytest.raises(ValueError, match="three-letter uppercase currency"):
@@ -170,9 +170,33 @@ def test_money_flow_rejects_negative_amount_and_bad_currency() -> None:
             "ent_b",
             "PAYMENT",
             "src_a",
-            amount=1.0,
+            amount="1",
             currency="usd",
         )
+
+
+def test_money_flow_amount_is_an_exact_decimal_string() -> None:
+    row = MoneyFlowObservation(
+        "flow_1",
+        "ent_a",
+        "ent_b",
+        "PAYMENT",
+        "src_a",
+        amount="1250.10",
+        currency="USD",
+    )
+    assert row.amount == "1250.10"
+    for bad in (0.1, 100, "NaN", "Infinity", "abc", ""):
+        with pytest.raises(ValueError):
+            MoneyFlowObservation(
+                "flow_2",
+                "ent_a",
+                "ent_b",
+                "PAYMENT",
+                "src_a",
+                amount=bad,  # type: ignore[arg-type]
+                currency="USD",
+            )
 
 
 def test_relationship_rejects_self_edges_and_inverted_intervals() -> None:

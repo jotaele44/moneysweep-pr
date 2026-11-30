@@ -323,6 +323,9 @@
     "oia_grants": [
       "MS14"
     ],
+    "opm_fedscope": [
+      "MS04"
+    ],
     "opportunity_zones": [
       "MS13"
     ],
@@ -533,12 +536,11 @@
   },
   "unbound": {
     "centinelas_pre_official_signals": "Pre-official signal intake from another producer; not a financial record until officialized.",
-    "cms_open_payments": "Industry payments to clinicians; no domain in the 25 covers it without a decision.",
+    "cms_open_payments": "Private industry payments to named physicians and teaching hospitals: not public money, and binding it would admit individual-level records the person-data scope rule restricts. Out of scope until a health-sector influence lens is decided.",
     "fred_timeseries": "Macroeconomic reference series; context, not an entity-level relationship.",
     "legislapr_discovery": "Legislative discovery surface; supports fiscal-link candidates but carries no transaction.",
     "legislapr_sessions": "Legislative session metadata; no transaction.",
     "legislative_canonical_sources": "Legislative canonical-source registry; no transaction.",
-    "opm_fedscope": "Federal workforce statistics; no domain in the 25 covers it without a decision.",
     "osl_sutra_crosswalk": "Legislative identifier crosswalk; no transaction."
   }
 }

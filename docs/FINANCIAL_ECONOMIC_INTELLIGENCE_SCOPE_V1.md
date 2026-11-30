@@ -52,10 +52,11 @@ federation export schemas, the entity-network kernel (8 relationship families) a
 government-entity relationship types. This candidate binds to the kernel and the
 resolution core and does not attempt that reconciliation.
 
-One inconsistency was found in the reused primitives and is left as found:
-`MoneyFlowObservation.amount` in `moneysweep/entity_network/models.py` is a `float`,
-while `financial_classification_v1` rejects floats and carries exact decimal strings.
-The candidate uses exact decimals.
+One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
+`moneysweep/entity_network/models.py` was a `float`, while `financial_classification_v1`
+rejects floats and carries exact decimal strings. It was left as found at the baseline and
+aligned on 2026-11-30: the field is now an exact decimal string and floats are rejected.
+No code outside the kernel used the field, so nothing else changed.
 
 ## 3. Frozen capabilities
 
@@ -110,11 +111,19 @@ These are design decisions made while implementing. Each can be reversed.
    `UNRESOLVED` (unknown holder or uncertified link) or `NO_FURTHER_RECORD` (the corpus
    holds nothing above this holder). Absence from the corpus is not evidence that the
    chain stops there.
-4. **Seven domains carry no priority.** The proposal's priority table does not place
-   Public Expenditures, Public Revenues, US Mainland Connections, Financial Compliance or
-   Nonprofit Finance, and Political Finance and Lobbying were already in scope. They are
-   marked `UNASSIGNED` or `EXISTING_SCOPE` rather than given a priority the proposal did
-   not state.
+4. **Five domains were placed after the proposal.** The proposal's priority table did not
+   place Public Expenditures, Public Revenues, US Mainland Connections, Financial Compliance
+   or Nonprofit Finance. They were first marked `UNASSIGNED`, then placed on 2026-11-30:
+   - MS04 Public Expenditures → P1: the payer side of the government contracts already at P1.
+   - MS09 US Mainland Connections → P1: the same jurisdiction test as Foreign Connections;
+     without it, external capital that is not foreign has no domain.
+   - MS05 Public Revenues → P2: next to Public Debt, which revenue streams are pledged to.
+     It needs a revenue measure vocabulary first.
+   - MS20 Financial Compliance → P2: it carries the most misuse risk, so it follows the
+     identity work.
+   - MS23 Nonprofit & Philanthropic Finance → P3: next to grants.
+
+   Political Finance and Lobbying were already in scope and stay `EXISTING_SCOPE`.
 5. **"Advanced economic modeling" (P5) has no domain.** It is a capability class, not one
    of the 25.
 
@@ -139,10 +148,14 @@ primitives, not reimplemented.
 and 5 known unregistered candidates onto the domains, from the bindings in
 `registries/financial_intelligence_source_bindings_v1.json`.
 
-- All 172 are accounted for: 164 bound to at least one domain, 8 explicitly unbound with a reason.
+- All 172 are accounted for: 165 bound to at least one domain, 7 explicitly unbound with a reason.
+- `opm_fedscope` (federal civilian payroll in Puerto Rico) is bound to MS04 Public Expenditures.
+  `cms_open_payments` stays unbound: it is private industry money paid to named physicians,
+  which the person-data scope rule restricts.
 - 24 of 25 domains have at least one registered source. `MS24` Intellectual Property & Royalties has none.
 - 13 domains have no source producing output now.
-- Of the four P1 domains, Government-Linked Capital has two registered sources and neither is producing output.
+- Of the six P1 domains, three have no source producing output now: Public Expenditures, US
+  Mainland Connections and Government-Linked Capital.
 
 The bindings were assigned from each source's registry identity and family. They say a
 source is a candidate input to a domain. They say nothing about its rows, and they are
@@ -240,11 +253,13 @@ only; no real source row has passed through the candidate.
 
 ## 11. Open decisions
 
-1. Priority for the five domains the proposal left unplaced.
-2. Whether `cms_open_payments` and `opm_fedscope` belong to a domain or stay out of scope.
-3. Owners for the nine unassigned infrastructure classes.
-4. Whether to align `MoneyFlowObservation.amount` with exact decimals.
-5. Which of the five relationship vocabularies becomes canonical.
+1. Owners for the nine unassigned infrastructure classes. Deferred: a class is assigned when
+   a vector needs it, starting with ports and roads.
+2. Which of the five relationship vocabularies becomes canonical.
+3. Whether `cms_open_payments` enters scope through a health-sector influence lens.
+
+Decided on 2026-11-30: the five domain priorities (section 4), the binding of
+`opm_fedscope` (section 6) and exact decimals in `MoneyFlowObservation` (section 2).
 
 ## 12. Regenerating
 
