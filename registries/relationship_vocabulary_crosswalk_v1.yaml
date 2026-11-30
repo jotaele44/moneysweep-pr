@@ -1,0 +1,735 @@
+# Relationship vocabulary crosswalk v1 (V3). Curated by hand; checked by
+# scripts/build_relationship_vocabulary_crosswalk.py --check against every term the
+# repository declares or emits. A map, not a migration: no schema or emitter changes.
+schema_version: relationship_vocabulary_crosswalk_v1
+status: CANDIDATE_NOT_ADOPTED
+concept_basis: 'Each concept is placed on one entity-network kernel RelationshipFamily, or on MONEY_FLOW
+  for money movement, which the kernel keeps out of the relationship graph (MoneyFlowObservation). hub_class
+  follows thehub-pr federation/ontology/resolutions/priority-term-families.yaml: producer assertions versus
+  derived relationships.'
+match_types:
+  EXACT: Same meaning as the concept.
+  NARROWER: A specific case of the concept.
+  BROADER: Covers more than the concept; mapping it loses nothing but adds ambiguity.
+  CONFLICT: Maps to the concept, but its definition or an emitter's use contradicts it. The note says
+    how.
+  UNMAPPED: No concept fits; the note says why.
+inverse: true when the term points the other way from the concept (for example SUBSIDIARY_OF against PARENT_OF).
+concepts:
+  OWNS_OR_CONTROLS:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject owns, or has documented control of, the object.
+  PARENT_OF:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is the organizational or corporate parent of the object. Not beneficial ownership.
+  HOLDS_DEBT_INSTRUMENT:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a creditor) holds the object (a debt instrument).
+  REVENUE_PLEDGED_TO:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a revenue stream) is pledged as security for the object (a debt instrument).
+  COMPONENT_OF:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is an organizational unit within the object, a larger public body.
+  REPORTS_TO:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject reports to the object in a public chain of authority.
+  AFFILIATED_WITH:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is affiliated with the object without a stated direction of control.
+  HOLDS_ROLE_IN:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a person) holds a position, employment or board seat in the object.
+  SHARES_PERSONNEL_WITH:
+    family: GOVERNANCE
+    hub_class: prii:DerivedRelationship
+    meaning: Subject and object share at least one person in documented roles; derived from role records.
+  REPRESENTS:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject acts as the object's legal or registered representative.
+  ADVISES:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject advises the object.
+  LOBBIES_FOR:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a lobbyist or firm) lobbies on behalf of the object (a client).
+  NEGOTIATES_WITH:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject negotiates with the object.
+  AUTHORIZED_COMMITTEE_OF:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a political committee) is authorized by the object (a candidate).
+  FISCAL_SPONSOR_OF:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject acts as fiscal sponsor for the object.
+  ACTS_AS_AGENT_FOR:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject acts as fiscal, procurement or program agent for the object.
+  ISSUES_DEBT_FOR:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject issues bonds on behalf of the object.
+  OPERATES:
+    family: INFRASTRUCTURE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject operates an asset or service for the object under a concession, P3 or operating agreement.
+      Operating is not owning.
+  PART_OF:
+    family: INFRASTRUCTURE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a record or asset) is part of the object (a project).
+  SUCCEEDS:
+    family: IDENTITY_LINEAGE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is the documented successor of the object.
+  CANDIDATE_SUCCESSION:
+    family: IDENTITY_LINEAGE
+    hub_class: prii:DerivedRelationship
+    meaning: Subject may succeed the object; a candidate, not an identity.
+  LINEAGE_EVENT:
+    family: IDENTITY_LINEAGE
+    hub_class: prii:AssertedRelationship
+    meaning: 'A lifecycle change between public bodies: creation, abolition, rename, merger, split or
+      transfer of functions.'
+  RESOLVED_AS:
+    family: IDENTITY_LINEAGE
+    hub_class: prii:DerivedRelationship
+    meaning: Subject (a source manifestation) was resolved to the object (a canonical entity).
+  AMENDS:
+    family: IDENTITY_LINEAGE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a record) amends the object (an earlier record).
+  REGULATES:
+    family: REGULATORY
+    hub_class: prii:AssertedRelationship
+    meaning: Subject regulates or oversees the object.
+  SUBJECT_OF_DECISION:
+    family: REGULATORY
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is affected by the object (a regulatory or official decision).
+  LOCATED_IN:
+    family: FACILITY
+    hub_class: prii:AssertedRelationship
+    meaning: Subject is located in the object (a place).
+  AWARDS:
+    family: PROCUREMENT
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (an awarding body) awards a contract or grant to the object. An award is an obligation,
+      not a payment.
+  SUBAWARDS:
+    family: PROCUREMENT
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a prime recipient) passes a subaward or subcontract to the object.
+  PERFORMS_WORK_ON:
+    family: PROCUREMENT
+    hub_class: prii:AssertedRelationship
+    meaning: Subject performs work on the object (a project).
+  UNDERWRITES:
+    family: PROCUREMENT
+    hub_class: prii:AssertedRelationship
+    meaning: Subject underwrites the object (an instrument or offering).
+  MONEY_PAYMENT:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Money moves from subject to object as a payment, disbursement or transfer.
+  MONEY_CONTRIBUTION:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject contributes or donates money to the object.
+  MONEY_INDEPENDENT_EXPENDITURE:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject spends money independently for or against the object (a candidate).
+  MONEY_FUNDING:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Funding money moves from subject to object.
+  MONEY_INVESTMENT:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject invests money in the object.
+  MONEY_LENDING:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject lends money to the object.
+  MONEY_REIMBURSEMENT:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject reimburses the object.
+  MONEY_REVENUE_COLLECTION:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (an agency) collects revenue from the object (the public).
+  MONEY_REVENUE_ALLOCATION:
+    family: MONEY_FLOW
+    hub_class: prii:AssertedRelationship
+    meaning: Subject directs collected revenue to the object.
+mappings:
+  schemas/canonical_v1/edges.schema.json:
+    ADVISES:
+      concept: ADVISES
+      match: EXACT
+    ALLOCATES_REVENUE_TO:
+      concept: MONEY_REVENUE_ALLOCATION
+      match: EXACT
+    BENEFITS_FROM:
+      concept: null
+      match: UNMAPPED
+      note: Defined as 'benefits from a contract/funding/project'; it covers money and non-money benefit
+        and names no mechanism.
+    COLLECTS_REVENUE:
+      concept: MONEY_REVENUE_COLLECTION
+      match: EXACT
+    FUNDED_BY:
+      concept: MONEY_FUNDING
+      match: EXACT
+      inverse: true
+    HOLDS_DEBT:
+      concept: HOLDS_DEBT_INSTRUMENT
+      match: CONFLICT
+      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
+        and issuer.
+    HOLDS_ROLE_IN:
+      concept: HOLDS_ROLE_IN
+      match: EXACT
+    LOBBIES_FOR:
+      concept: LOBBIES_FOR
+      match: EXACT
+    LOCATED_IN:
+      concept: LOCATED_IN
+      match: EXACT
+    NEGOTIATES_WITH:
+      concept: NEGOTIATES_WITH
+      match: EXACT
+    OWNS_OR_CONTROLS:
+      concept: OWNS_OR_CONTROLS
+      match: EXACT
+    PLEDGED_TO_DEBT:
+      concept: REVENUE_PLEDGED_TO
+      match: EXACT
+    RECEIVES_CONTRACT:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+    REPRESENTS:
+      concept: REPRESENTS
+      match: EXACT
+    SHARES_PERSONNEL_WITH:
+      concept: SHARES_PERSONNEL_WITH
+      match: EXACT
+  schemas/entity_parent_map.schema.json:
+    CONCESSION_OPERATOR_OF:
+      concept: OPERATES
+      match: NARROWER
+    INSTRUMENTALITY_OF:
+      concept: PARENT_OF
+      match: NARROWER
+      inverse: true
+      note: A public instrumentality of a government; the child-to-parent direction.
+    P3_OPERATOR_OF:
+      concept: OPERATES
+      match: NARROWER
+    SUBSIDIARY_OF:
+      concept: PARENT_OF
+      match: EXACT
+      inverse: true
+  schemas/government_entity_relationships.schema.json:
+    abolished_by:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    absorbed_functions_from:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    administers_program_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    bond_issuer_for:
+      concept: ISSUES_DEBT_FOR
+      match: EXACT
+    component_of:
+      concept: COMPONENT_OF
+      match: EXACT
+    concessionaire_for:
+      concept: OPERATES
+      match: NARROWER
+    controlled_by:
+      concept: OWNS_OR_CONTROLS
+      match: NARROWER
+      inverse: true
+    created_from:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    fiscal_agent_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    merged_into:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    municipal_component_of:
+      concept: COMPONENT_OF
+      match: NARROWER
+    operator_of:
+      concept: OPERATES
+      match: EXACT
+    oversight_of:
+      concept: REGULATES
+      match: NARROWER
+    owns:
+      concept: OWNS_OR_CONTROLS
+      match: NARROWER
+    parent_of:
+      concept: PARENT_OF
+      match: EXACT
+    possible_predecessor_of:
+      concept: CANDIDATE_SUCCESSION
+      match: EXACT
+      inverse: true
+    possible_successor_of:
+      concept: CANDIDATE_SUCCESSION
+      match: EXACT
+    predecessor_of:
+      concept: SUCCEEDS
+      match: EXACT
+      inverse: true
+    procurement_agent_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    regulated_by:
+      concept: REGULATES
+      match: EXACT
+      inverse: true
+    renamed_to:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    reports_to:
+      concept: REPORTS_TO
+      match: EXACT
+    split_into:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    successor_of:
+      concept: SUCCEEDS
+      match: EXACT
+    transferred_functions_to:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+  config/government_entities/relationship_types.yml:
+    abolished_by:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    absorbed_functions_from:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    administers_program_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    bond_issuer_for:
+      concept: ISSUES_DEBT_FOR
+      match: EXACT
+    component_of:
+      concept: COMPONENT_OF
+      match: EXACT
+    concessionaire_for:
+      concept: OPERATES
+      match: NARROWER
+    controlled_by:
+      concept: OWNS_OR_CONTROLS
+      match: NARROWER
+      inverse: true
+    created_from:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    fiscal_agent_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    merged_into:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    municipal_component_of:
+      concept: COMPONENT_OF
+      match: NARROWER
+    operator_of:
+      concept: OPERATES
+      match: EXACT
+    oversight_of:
+      concept: REGULATES
+      match: NARROWER
+    owns:
+      concept: OWNS_OR_CONTROLS
+      match: NARROWER
+    parent_of:
+      concept: PARENT_OF
+      match: EXACT
+    possible_predecessor_of:
+      concept: CANDIDATE_SUCCESSION
+      match: EXACT
+      inverse: true
+    possible_successor_of:
+      concept: CANDIDATE_SUCCESSION
+      match: EXACT
+    predecessor_of:
+      concept: SUCCEEDS
+      match: EXACT
+      inverse: true
+    procurement_agent_for:
+      concept: ACTS_AS_AGENT_FOR
+      match: NARROWER
+    regulated_by:
+      concept: REGULATES
+      match: EXACT
+      inverse: true
+    renamed_to:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    reports_to:
+      concept: REPORTS_TO
+      match: EXACT
+    split_into:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+    successor_of:
+      concept: SUCCEEDS
+      match: EXACT
+    transferred_functions_to:
+      concept: LINEAGE_EVENT
+      match: NARROWER
+  schemas/graph_edges.schema.json:
+    ADVISED_BY:
+      concept: ADVISES
+      match: EXACT
+      inverse: true
+    AFFECTED_BY_DECISION:
+      concept: SUBJECT_OF_DECISION
+      match: EXACT
+    AMENDED_BY:
+      concept: AMENDS
+      match: EXACT
+      inverse: true
+    AWARDED_TO:
+      concept: AWARDS
+      match: EXACT
+    BOARD_MEMBER_OF:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    DONATED_TO:
+      concept: MONEY_CONTRIBUTION
+      match: EXACT
+    EMPLOYED_BY:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    FUNDED_BY:
+      concept: MONEY_FUNDING
+      match: EXACT
+      inverse: true
+    LEGAL_REPRESENTED_BY:
+      concept: REPRESENTS
+      match: NARROWER
+      inverse: true
+    LOCATED_IN:
+      concept: LOCATED_IN
+      match: EXACT
+    OWNS:
+      concept: OWNS_OR_CONTROLS
+      match: NARROWER
+    PARENT_OF:
+      concept: PARENT_OF
+      match: EXACT
+    PART_OF_PROJECT:
+      concept: PART_OF
+      match: EXACT
+    REGISTERED_LOBBYING_FOR:
+      concept: LOBBIES_FOR
+      match: EXACT
+    RELATED_TO:
+      concept: null
+      match: UNMAPPED
+      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
+        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+    SUBCONTRACTED_TO:
+      concept: SUBAWARDS
+      match: EXACT
+  schemas/influence_edges.schema.json:
+    AUTHORIZED_PERSONNEL_OF:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    BOARD_MEMBER_OF:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    CLIENT_OF:
+      concept: LOBBIES_FOR
+      match: EXACT
+      inverse: true
+    CONTRACTED_WITH:
+      concept: AWARDS
+      match: BROADER
+      note: States a contract between the parties without saying which side awarded it.
+    DONATED_TO:
+      concept: MONEY_CONTRIBUTION
+      match: EXACT
+    EMPLOYED_BY:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    FUNDED_BY:
+      concept: MONEY_FUNDING
+      match: EXACT
+      inverse: true
+    LOBBIES_FOR:
+      concept: LOBBIES_FOR
+      match: EXACT
+    OWNS_OR_CONTROLS:
+      concept: OWNS_OR_CONTROLS
+      match: CONFLICT
+      note: build_influence_edges.py writes P3_OPERATOR_OF and CONCESSION_OPERATOR_OF rows from the parent
+        map under this term. Operating an asset is not owning or controlling it.
+    REGISTERED_FOR:
+      concept: LOBBIES_FOR
+      match: NARROWER
+    SUBSIDIARY_OF:
+      concept: PARENT_OF
+      match: EXACT
+      inverse: true
+  moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:
+    DISBURSES_TO:
+      concept: MONEY_PAYMENT
+      match: NARROWER
+    INVESTS_IN:
+      concept: MONEY_INVESTMENT
+      match: EXACT
+    LENDS_TO:
+      concept: MONEY_LENDING
+      match: EXACT
+    PAYS:
+      concept: MONEY_PAYMENT
+      match: EXACT
+    RECEIVES:
+      concept: MONEY_PAYMENT
+      match: EXACT
+      inverse: true
+    REIMBURSES:
+      concept: MONEY_REIMBURSEMENT
+      match: EXACT
+  code:
+    AFFILIATED_WITH:
+      concept: AFFILIATED_WITH
+      match: EXACT
+    AUTHORIZED_COMMITTEE_OF:
+      concept: AUTHORIZED_COMMITTEE_OF
+      match: EXACT
+    BOARD_MEMBER_OF:
+      concept: HOLDS_ROLE_IN
+      match: NARROWER
+    CONTRIBUTED_TO:
+      concept: MONEY_CONTRIBUTION
+      match: EXACT
+    CORPORATE_FAMILY_MEMBER:
+      concept: AFFILIATED_WITH
+      match: NARROWER
+    DISBURSED_TO:
+      concept: MONEY_PAYMENT
+      match: NARROWER
+    DONATED_TO:
+      concept: MONEY_CONTRIBUTION
+      match: EXACT
+    FUNDED_BY:
+      concept: MONEY_FUNDING
+      match: EXACT
+      inverse: true
+    HOLDS_DEBT:
+      concept: HOLDS_DEBT_INSTRUMENT
+      match: CONFLICT
+      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
+        and issuer.
+    HOLDS_ROLE_IN:
+      concept: HOLDS_ROLE_IN
+      match: EXACT
+    INDEPENDENT_EXPENDITURE_AGAINST:
+      concept: MONEY_INDEPENDENT_EXPENDITURE
+      match: NARROWER
+    INDEPENDENT_EXPENDITURE_FOR:
+      concept: MONEY_INDEPENDENT_EXPENDITURE
+      match: NARROWER
+    LOBBIES_FOR:
+      concept: LOBBIES_FOR
+      match: EXACT
+    LOCATED_IN:
+      concept: LOCATED_IN
+      match: EXACT
+    OPPOSED:
+      concept: MONEY_INDEPENDENT_EXPENDITURE
+      match: NARROWER
+    RECEIVES_CONTRACT:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+    REGISTERED_LOBBYING_FOR:
+      concept: LOBBIES_FOR
+      match: EXACT
+    RELATED_TO:
+      concept: null
+      match: UNMAPPED
+      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
+        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+    RESOLVED_AS:
+      concept: RESOLVED_AS
+      match: EXACT
+    SUCCESSOR_OF:
+      concept: SUCCEEDS
+      match: EXACT
+    SUPPORTED:
+      concept: MONEY_INDEPENDENT_EXPENDITURE
+      match: NARROWER
+    TRANSFERRED_TO:
+      concept: MONEY_PAYMENT
+      match: NARROWER
+    award:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+      note: network_graph.py draws it from vendor to agency.
+    award_recipient:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+      note: prepare_uploaded_masters.py draws it from recipient to agency.
+    awards_to:
+      concept: AWARDS
+      match: EXACT
+    contract_awarded_by:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+    contributes_to:
+      concept: MONEY_CONTRIBUTION
+      match: EXACT
+    control:
+      concept: OWNS_OR_CONTROLS
+      match: EXACT
+    declared_fiscal_sponsor:
+      concept: FISCAL_SPONSOR_OF
+      match: EXACT
+    direct_parent:
+      concept: PARENT_OF
+      match: EXACT
+      inverse: true
+    executes:
+      concept: PERFORMS_WORK_ON
+      match: EXACT
+    executes_project:
+      concept: PERFORMS_WORK_ON
+      match: EXACT
+    fiscal_sponsor_of:
+      concept: FISCAL_SPONSOR_OF
+      match: EXACT
+    funded_at:
+      concept: MONEY_FUNDING
+      match: CONFLICT
+      note: ngo_integration.py asserts this money flow from a name-and-municipality match (confidence
+        55). A name match is discovery, not evidence of funding.
+    funds_asset:
+      concept: MONEY_FUNDING
+      match: EXACT
+    funds_ngo:
+      concept: MONEY_FUNDING
+      match: EXACT
+    group_exemption:
+      concept: AFFILIATED_WITH
+      match: NARROWER
+    hierarchy:
+      concept: COMPONENT_OF
+      match: BROADER
+      note: Generic agency hierarchy edge; does not distinguish component, reporting line or parent.
+    lobbies_for:
+      concept: LOBBIES_FOR
+      match: EXACT
+    lobbying_client_context:
+      concept: LOBBIES_FOR
+      match: BROADER
+      note: A context edge from an uploaded master, not a registration.
+    located_in:
+      concept: LOCATED_IN
+      match: EXACT
+    parent_of:
+      concept: PARENT_OF
+      match: EXACT
+    received_award_from:
+      concept: AWARDS
+      match: EXACT
+      inverse: true
+    received_payment_from:
+      concept: MONEY_PAYMENT
+      match: EXACT
+      inverse: true
+    related_to:
+      concept: null
+      match: UNMAPPED
+      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
+        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+    subawards_to:
+      concept: SUBAWARDS
+      match: EXACT
+    ultimate_parent:
+      concept: PARENT_OF
+      match: NARROWER
+      inverse: true
+      note: GLEIF ultimate accounting-consolidation parent. Not beneficial ownership.
+    underwrites:
+      concept: UNDERWRITES
+      match: EXACT
+dynamic_sites:
+  moneysweep/federation/canonical_v1_bridge.py:edge_type:
+    draws_from: schemas/canonical_v1/edges.schema.json
+    note: Passes canonical_v1 edge types through to the federation export.
+  moneysweep/federation/canonical_v1_bridge.py:relationship_type:
+    draws_from: schemas/canonical_v1/edges.schema.json
+    note: Same pass-through, written as relationship_type.
+  moneysweep/political_finance/completion.py:relationship_type:
+    draws_from: code
+    note: Loops over a spec table whose literal relation terms are inventoried under code.
+  scripts/build_edges.py:edge_type:
+    draws_from: schemas/canonical_v1/edges.schema.json
+    note: Reads edge_type from a relationships CSV and rejects any value outside the canonical_v1 controlled
+      vocabulary.
+  scripts/build_entity_parent_map.py:relationship_type:
+    draws_from: schemas/entity_parent_map.schema.json
+    note: Copies relationship_type from the curated reference rows.
+  scripts/build_export_streams.py:relationship_type:
+    draws_from: schemas/graph_edges.schema.json
+    note: Copies graph edge types into the export stream, defaulting to the literal related_to.
+  scripts/build_influence_edges.py:relationship_type:
+    draws_from: schemas/influence_edges.schema.json
+    note: Translates parent-map types through PARENT_INFLUENCE into influence terms.
+  scripts/influence_graph_builder.py:edge_type:
+    draws_from: code
+    note: Literal terms passed through the add() wrapper are inventoried under code; some callers pass
+      computed values.
+  scripts/network_graph.py:edge_type:
+    draws_from: code
+    note: Literal control, award and hierarchy terms are inventoried under code; some callers pass computed
+      values.
+  scripts/network_graph.py:relationship_type:
+    draws_from: schemas/entity_parent_map.schema.json
+    note: Copies the parent-map relationship type onto control edges.
+  scripts/ngo_integration.py:relationship_type:
+    draws_from: code
+    note: Literal terms passed to the local emit() helpers are inventoried under code.
+  scripts/run_contract_finance_geo_reasoning.py:relationship_type:
+    draws_from: code
+    note: Literal received_award_from, received_payment_from and located_in are inventoried under code.
+  scripts/source_intake_tranche_b.py:relationship_type:
+    draws_from: data
+    note: A column-alias list for intake parsing, not a relationship term.

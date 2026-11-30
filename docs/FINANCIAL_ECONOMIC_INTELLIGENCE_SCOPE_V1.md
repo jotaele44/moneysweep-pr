@@ -46,11 +46,10 @@ amount. What it lacked was a transaction identity that survives being viewed fro
 domains, a dated ownership model, and a continuity model. Those three are what this
 candidate adds.
 
-**Five vocabularies describe entities and relationships, and nothing reconciles them
-inside this repository:** `canonical_v1` (15 edge verbs), `schemas/forensics`, the
-federation export schemas, the entity-network kernel (8 relationship families) and the
-government-entity relationship types. This candidate binds to the kernel and the
-resolution core and does not attempt that reconciliation.
+**Several vocabularies describe relationships, and nothing reconciled them inside this
+repository.** The baseline audit counted five. V3 later measured them properly (section 14):
+150 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
+candidate binds to the kernel and the resolution core; V3 maps the rest but migrates nothing.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
 `moneysweep/entity_network/models.py` was a `float`, while `financial_classification_v1`
@@ -193,6 +192,7 @@ Each guarded failure mode names its test in
 | FM09 | Guarantees and asset swaps enter a cash total | `test_guarantees_and_asset_swaps_never_enter_a_cash_total` |
 | FM10 | Direction is guessed when a party's jurisdiction is unknown | `test_direction_comes_only_from_resolved_jurisdictions` |
 | FM27 | Work performed in Puerto Rico by outside parties reads as having no Puerto Rico nexus | `test_place_of_performance_only_refines_no_nexus` |
+| FM28 | A new relationship term or computed emitter enters the code unmapped | `test_an_unmapped_code_term_fails_the_check`, `test_an_unaccounted_dynamic_site_fails_the_check` |
 | FM11 | A flow is both retained and extracted | `test_retained_and_extracted_on_one_transaction_is_a_conflict` |
 | FM12 | An unevidenced domain label is projected | `test_unevidenced_membership_is_not_projected` |
 | FM13 | An intermediate or unknown holder is reported as the owner | `test_unknown_or_uncertified_link_ends_the_chain_unresolved` |
@@ -220,7 +220,7 @@ Each guarded failure mode names its test in
 | Revenue measured with spending vocabulary | `financial_classification_v1` measures cover spending only |
 | Amounts compared across decades without a price year | No valuation-date field exists yet |
 | Correlation presented as causation in an output | No analytical output exists yet; guardrails are text on each capability |
-| Cross-vocabulary edge mismatch | The five relationship vocabularies are not reconciled |
+| Cross-vocabulary edge mismatch | V3 maps every term (section 14), but emitters still write their own spellings; nothing enforces the canonical concept at write time |
 
 ## 9. Certification gates
 
@@ -232,7 +232,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 |---|---|---|
 | Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
-| Consistency | PASS within the candidate; OPEN across legacy vocabularies | Registry and code are cross-checked on load |
+| Consistency | PASS within the candidate; measured across legacy vocabularies | 150 legacy terms mapped in V3: 4 conflicts, 4 unmapped, 29 inverse (section 14) |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
@@ -240,7 +240,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 | Transaction conservation | Measured, MS03: holds; ambiguous rows are refused, not collapsed | 15 grant-subaward rows have no unique source identity and are refused (section 13) |
 | Financial reconciliation | OPEN | No reconciliation against a source total |
 | Provenance | Partial | Record-level source, record id and byte hash, now recorded for real snapshots; field-level traceability not implemented |
-| Failure tests | 27 guarded, 7 unguarded | Section 8. V1 found two failure modes on real data; both are now guarded |
+| Failure tests | 28 guarded, 7 unguarded | Section 8. V1 found two failure modes on real data; both are now guarded |
 | Existing-capability parity | PASS on this tree | 3,372 existing and new tests pass; the 5 failures in `tests/test_act_acuden_extractor.py` fail identically on the untouched baseline |
 | Adoption authorization | Not requested | Blocked until the gates above close |
 
@@ -259,7 +259,8 @@ performance) in V1; see section 13. No other domain has seen real data.
 
 1. Owners for the nine unassigned infrastructure classes. Deferred: a class is assigned when
    a vector needs it, starting with ports and roads.
-2. Which of the five relationship vocabularies becomes canonical.
+2. Whether to adopt the V3 concept set as the canonical relationship vocabulary, and in what
+   order to fix the conflicts it found (section 14).
 3. Whether `cms_open_payments` enters scope through a health-sector influence lens.
 
 Decided on 2026-11-30:
@@ -282,6 +283,10 @@ python scripts/validate_financial_intelligence_ms03.py acquire --fy 2025 --out <
 python scripts/validate_financial_intelligence_ms03.py acquire --fy 2025 --out <dir2>
 python scripts/validate_financial_intelligence_ms03.py measure --snapshot <dir1> --snapshot <dir2>
 python scripts/validate_financial_intelligence_ms03.py check   # fail if the Markdown is stale
+
+# V3 relationship vocabulary crosswalk
+python scripts/build_relationship_vocabulary_crosswalk.py          # rewrite the report
+python scripts/build_relationship_vocabulary_crosswalk.py --check  # fail if stale or unmapped
 ```
 
 ## 13. Real-data validation (V1, MS03)
@@ -339,3 +344,84 @@ Findings and their resolution:
 The validator is registered as `internal` in
 `.federation/gui-capabilities.extensions/financial-intelligence-ms03-validation-v1-internal.json`:
 it is a developer harness, and nothing an operator uses reads its output.
+
+## 14. Relationship vocabulary crosswalk (V3)
+
+V3 maps every relationship term the repository declares or emits onto one set of canonical
+concepts. It is a map, not a migration: no schema, emitter or export changed.
+
+- The registry is `registries/relationship_vocabulary_crosswalk_v1.yaml`, curated by hand.
+- `scripts/build_relationship_vocabulary_crosswalk.py` extracts the terms and writes
+  `reports/relationship_vocabulary_crosswalk_v1.md`.
+- Its `--check` fails when a term or computed emitter appears that the registry does not account
+  for (FM28).
+
+### What was measured
+
+| Vocabulary | Terms |
+|---|---:|
+| `code` | 48 |
+| `config/government_entities/relationship_types.yml` | 25 |
+| `moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES` | 6 |
+| `schemas/canonical_v1/edges.schema.json` | 15 |
+| `schemas/entity_parent_map.schema.json` | 4 |
+| `schemas/government_entity_relationships.schema.json` | 25 |
+| `schemas/graph_edges.schema.json` | 16 |
+| `schemas/influence_edges.schema.json` | 11 |
+
+- **Coverage:** all 150 terms are accounted for, none unclassified.
+- **Code terms:** the 48 terms under `code` are what Python under `moneysweep/`, `scripts/`
+  and `server/` writes into a relationship field. The extractor follows:
+  - literals and conditionals;
+  - local variables and function parameters;
+  - forwarding wrappers;
+  - literal loops.
+- **Dynamic sites:** 13 sites set a term from data or a computed value.
+  The registry names the vocabulary each draws from.
+- **Schemas with free-text fields:** `schemas/moneysweep_relationship.schema.json` and
+  `schemas/forensics/entity_relationship.schema.json` declare no terms; what fills them comes
+  from the emitters above.
+
+Each of the 40 concepts is placed on one entity-network kernel
+`RelationshipFamily`, or on `MONEY_FLOW`. Each also states whether it is a producer assertion or
+a derived relationship (`prii:AssertedRelationship` or `prii:DerivedRelationship`), following
+the hub ontology's relationship family.
+
+### Findings
+
+1. **One meaning, many spellings.** 14 concepts are spelled three or more ways:
+   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_CONTRIBUTION` (3), `MONEY_FUNDING` (4), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (6), `OPERATES` (4), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5).
+2. **Direction flips.** 29 mappings point the opposite way from their
+   concept, for example `SUBSIDIARY_OF` against `PARENT_OF`, or `RECEIVES_CONTRACT` against
+   `AWARDS`. A graph that merges vocabularies without the crosswalk would reverse those edges.
+3. **No term means two things.** No identical spelling maps to two different concepts. The
+   problem is synonyms and direction, not homonyms.
+4. **Money movement is written as graph edges.** 21
+   terms describe money moving, but are used as relationship edges outside
+   `MoneyFlowObservation`. Examples are `DONATED_TO`, `FUNDED_BY`, `CONTRIBUTED_TO` and
+   `COLLECTS_REVENUE`. The kernel's own rule keeps these out of the relationship graph.
+5. **Four conflicting entries, three problems.**
+   - `HOLDS_DEBT` is defined as "holds/issues", which conflates creditor and issuer. It appears
+     twice: in `canonical_v1` and as emitted by code.
+   - `build_influence_edges.py` writes P3 and concession operators as `OWNS_OR_CONTROLS`, but
+     operating is not owning.
+   - `funded_at` asserts funding from a name-and-municipality match.
+6. **Four unmapped.** `BENEFITS_FROM` names no mechanism. `RELATED_TO` and `related_to` are
+   catch-alls; `build_graph_export.py` uses `RELATED_TO` for P3 and concession operators,
+   losing the operating relationship.
+
+### Recommendation (open decision 2)
+
+Adopt the 40 V3 concepts as the canonical relationship vocabulary, not any one
+existing vocabulary. No existing vocabulary covers more than a fraction of the concepts:
+`canonical_v1` has 15 terms and no lineage, operating or subaward terms, and the
+government-entity set has no money or procurement terms. Where `canonical_v1` already has a
+spelling, keep it as the preferred one, because `build_edges.py` already enforces it.
+
+Suggested order, each its own change:
+
+1. Fix the two operator conflicts so operators are written as `OPERATES`.
+2. Split `HOLDS_DEBT` into holder and issuer.
+3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
+4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
+
