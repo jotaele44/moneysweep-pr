@@ -44,7 +44,7 @@ def _slice(payload: dict) -> tuple[str, str]:
 
 @pytest.fixture
 def offline(monkeypatch):
-    monkeypatch.setattr(sub, "setup_logging", lambda name: logging.getLogger(name))
+    monkeypatch.setattr(sub, "setup_logging", logging.getLogger)
     monkeypatch.setattr(sub, "_session", lambda: _DummySession())
 
 
