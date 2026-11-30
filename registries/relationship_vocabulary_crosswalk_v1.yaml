@@ -572,6 +572,9 @@ mappings:
     OPPOSED:
       concept: MONEY_INDEPENDENT_EXPENDITURE
       match: NARROWER
+    PARENT_OF:
+      concept: PARENT_OF
+      match: EXACT
     RECEIVES_CONTRACT:
       concept: AWARDS
       match: EXACT

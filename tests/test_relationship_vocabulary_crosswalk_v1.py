@@ -101,8 +101,9 @@ def test_extractor_resolves_computed_terms(inventory):
     assert {"awards_to", "underwrites", "funds_ngo"} <= code
     # literal loop rows in scripts/download_gleif.py
     assert {"direct_parent", "ultimate_parent"} <= code
-    # module-level *_EDGE_TYPE map and its .get() default in scripts/build_graph_export.py
-    assert "RELATED_TO" in code
+    # module-level *_EDGE_TYPE map in scripts/build_graph_export.py: both the mapped values
+    # and the .get() default (the mapped value was missed before; Codex review on PR #744)
+    assert {"PARENT_OF", "RELATED_TO"} <= code
     # no file paths or entity types leak in from unrelated variables
     assert not any("/" in t for t in code)
     assert "person" not in code

@@ -48,6 +48,9 @@
     "OPPOSED": [
       "scripts/build_campaign_finance_entities.py"
     ],
+    "PARENT_OF": [
+      "scripts/build_graph_export.py"
+    ],
     "RECEIVES_CONTRACT": [
       "scripts/build_edges.py"
     ],
@@ -402,6 +405,7 @@
     "PARENT_OF": {
       "family": "OWNERSHIP_CONTROL",
       "terms": [
+        "code:PARENT_OF",
         "code:direct_parent",
         "code:parent_of",
         "code:ultimate_parent",
@@ -517,7 +521,7 @@
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 4,
-    "EXACT": 87,
+    "EXACT": 88,
     "NARROWER": 52,
     "UNMAPPED": 4
   },
@@ -1599,6 +1603,15 @@
       "vocabulary": "code"
     },
     {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PARENT_OF",
+      "vocabulary": "code"
+    },
+    {
       "concept": "AWARDS",
       "family": "PROCUREMENT",
       "inverse": true,
@@ -1941,12 +1954,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 150,
-  "terms_total": 150,
+  "terms_mapped": 151,
+  "terms_total": 151,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 48,
+    "code": 49,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 15,

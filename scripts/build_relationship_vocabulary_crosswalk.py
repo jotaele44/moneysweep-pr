@@ -88,15 +88,8 @@ def _literal_terms(node: ast.expr | None) -> list[str] | None:
     if isinstance(node, ast.IfExp):
         body, orelse = _literal_terms(node.body), _literal_terms(node.orelse)
         return None if body is None or orelse is None else body + orelse
-    if (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "get"
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id.endswith("_EDGE_TYPE")
-        and len(node.args) == 2
-    ):
-        return _literal_terms(node.args[1])
+    # A ``*_EDGE_TYPE.get(key, default)`` lookup is not a literal: it can return any mapped
+    # value. _resolve() handles it with the module's mapping, so it is left unresolved here.
     return None
 
 

@@ -33,7 +33,7 @@ A bump to the **federation export** version is what the release-tagging workflow
   candidates. Research only; nothing is registered or ingested. See
   `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 15.
 - **V3 relationship vocabulary crosswalk.** `scripts/build_relationship_vocabulary_crosswalk.py`
-  inventories every relationship term the repository declares or emits (150 terms in
+  inventories every relationship term the repository declares or emits (151 terms in
   8 vocabularies, plus 13 computed emitter sites) and
   checks it against `registries/relationship_vocabulary_crosswalk_v1.yaml`, which maps each term to
   one of 40 canonical concepts. Report: `reports/relationship_vocabulary_crosswalk_v1.md`.
