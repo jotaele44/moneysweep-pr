@@ -117,12 +117,12 @@
       "sha256": "f34a759405d50254f62aea0bd54acd08453c858a0d0dd71843369fdb33ffeb08"
     }
   ],
-  "generated_at": "2026-11-23T18:07:30Z",
+  "generated_at": "2026-11-30T14:49:36Z",
   "generated_by": {
     "node": "v22.23.5",
     "npm": "10.9.9"
   },
   "schema_version": "moneysweep_prebuilt_dashboard_v1",
-  "source_fingerprint": "5fb75e55b6915acd5a40b1c7ea1bfc80687ac37cc2144e2f0d997ef53890ede8",
+  "source_fingerprint": "3c250a0dd018e34b5a5728c63d16e7719d05f684cddbdcc1513c3f75b225a154",
   "total_bytes": 1655282
 }
