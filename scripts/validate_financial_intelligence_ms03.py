@@ -569,8 +569,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"{prime['rows_sharing_an_award_id']} distinct awards. The kernel keys on "
         "`generated_internal_id`, which is unique.",
         f"- Recipient UEI missing on {prime['missing_recipient_uei']} prime rows.",
-        "- Subaward rows without a place of performance in "
-        "`Sub-Award Primary Place of Performance`: "
+        "- Subaward rows without a place of performance in `Sub-Award Primary Place of Performance`: "
         f"{first['sources']['sub_contract']['missing_sub_place_of_performance']} of "
         f"{first['sources']['sub_contract']['rows']} contract and "
         f"{first['sources']['sub_grant']['missing_sub_place_of_performance']} of "
@@ -591,8 +590,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(f"- Rollup, {name.replace('_', ' ')}: {result['outcome']}{reason}.")
     lines += [
         "",
-        "Direction (prime contracts; origin is the federal government, destination the recipient, "
-        "with place of performance as the tie-breaker):",
+        "Direction (prime contracts; origin is the federal government, destination the recipient, with place of performance as the tie-breaker):",
         "",
     ]
     lines += [f"- {k}: {v}" for k, v in prime["direction"].items()]
@@ -617,8 +615,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         "## Failure modes",
         "",
-        "Observed means the data contained the condition. Whether the kernel's guard held is in "
-        "the evidence column.",
+        "Observed means the data contained the condition. Whether the kernel's guard held is in the evidence column.",
         "",
         "| ID | Failure | Observed | Evidence |",
         "|---|---|---|---|",

@@ -510,8 +510,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     ] or ["None."]
     lines += ["", "## Money-movement terms used as relationship edges", ""]
     lines += [
-        "The kernel keeps money movement out of the relationship graph "
-        "(`MoneyFlowObservation`). These terms are used as edges elsewhere:",
+        "The kernel keeps money movement out of the relationship graph (`MoneyFlowObservation`). These terms are used as edges elsewhere:",
         "",
     ]
     lines += [f"- `{t}`" for t in report["money_movement_terms_outside_kernel"]] or ["None."]
@@ -522,8 +521,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append("None.")
     lines += ["", "## Dynamic sites", ""]
     lines += [
-        "Code that sets a relationship term from a computed value. Each is accounted for in the "
-        "crosswalk registry by the vocabulary it draws from.",
+        "Code that sets a relationship term from a computed value. Each is accounted for in the crosswalk registry by the vocabulary it draws from.",
         "",
     ]
     lines += [f"- `{s}`" for s in report["dynamic_sites"]]
