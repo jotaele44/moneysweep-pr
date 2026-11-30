@@ -628,7 +628,7 @@
     }
   ],
   "flow_model": {
-    "note": "The eight flow kinds are not one exclusive list. Three describe where money moves relative to Puerto Rico and exclude one another; five describe what kind of movement it is and can combine with any direction.",
+    "note": "The eight flow kinds are not one exclusive list. Three describe where money moves relative to Puerto Rico and exclude one another; five describe what kind of movement it is and can combine with any direction. When the geographic axis does not apply, a flow is UNRESOLVED (a party's jurisdiction is unknown), NO_PR_NEXUS, or PERFORMED_IN_PR (both parties are outside Puerto Rico but the work is performed there).",
     "geographic_axis": [
       {
         "id": "INBOUND",
@@ -648,7 +648,8 @@
     ],
     "geographic_fallbacks": [
       "UNRESOLVED",
-      "NO_PR_NEXUS"
+      "NO_PR_NEXUS",
+      "PERFORMED_IN_PR"
     ],
     "characters": [
       {

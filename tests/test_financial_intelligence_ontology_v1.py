@@ -108,6 +108,7 @@ def test_secondary_sources_establish_nothing(ontology):
         lambda d: d["infrastructure_classes"][3].__setitem__("owner_state", "RATIFIED"),
         lambda d: d["foreign_connection_classes"][1].__setitem__("kernel_binding", "PAYS"),
         lambda d: d["flow_model"]["characters"].pop(),
+        lambda d: d["flow_model"]["geographic_fallbacks"].pop(),
         lambda d: d["continuity_dimensions"][0]["states"].append("ZOMBIE"),
         lambda d: d["historical_scope"].__setitem__("baseline_year", 1900),
         lambda d: d["historical_scope"].__setitem__("periods_are_mutually_exclusive", True),

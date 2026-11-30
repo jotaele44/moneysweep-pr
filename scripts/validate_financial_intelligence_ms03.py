@@ -73,6 +73,8 @@ SUB_FIELDS = [
     "Prime Recipient Name",
     "Awarding Agency",
     "Place of Performance State Code",
+    "Sub-Recipient UEI",
+    "Sub-Award Primary Place of Performance",
 ]
 FILES = {
     "prime": "prime_contracts.jsonl",
@@ -81,6 +83,17 @@ FILES = {
 }
 PRIME_BASIS = "award_amount_cumulative_obligation"
 SUB_BASIS = "subaward_amount_reported"
+
+SUBAWARD_ADAPTER_FINDING = (
+    "usaspending_subawards: the registered adapter mixed contract and grant award type codes and "
+    "used a deprecated subaward flag; the live API returned HTTP 422. Fixed alongside V1: one "
+    "request per award-type group with spending_level=subawards."
+)
+PRIME_ADAPTER_FINDING = (
+    "usaspending_prime: the registered adapter requested 'recipient_uei', which the endpoint "
+    "returns as null on every row. Fixed alongside V1: it requests 'Recipient UEI' and keeps "
+    "the 'recipient_uei' output column. It still does not request 'Recipient Location'."
+)
 
 
 def _member(transaction_id: str, domain_id: str, manifestation: str) -> DomainMembership:
@@ -218,13 +231,13 @@ def map_row(kind: str, row: dict[str, Any], sha: str, version: str) -> Transacti
     prime_ref = _text(row.get("prime_award_generated_internal_id"))
     return make_transaction(
         source_id="usaspending_subawards",
-        source_record_id=_text(row.get("internal_id")) or "",
+        source_record_id=_record_id(kind, row),
         event_type="SUBAWARD_CONTRACT" if kind == "sub_contract" else "SUBAWARD_GRANT",
         source_sha256=sha,
         source_version=version,
         event_date=_text(row.get("Sub-Award Date")),
         origin_ref=f"prime:{prime_ref}" if prime_ref else None,
-        destination_ref=None,
+        destination_ref=_text(row.get("Sub-Recipient UEI")),
         amount=amount,
         currency="USD" if amount is not None else None,
         valuation_basis=SUB_BASIS if amount is not None else None,
@@ -233,8 +246,22 @@ def map_row(kind: str, row: dict[str, Any], sha: str, version: str) -> Transacti
 
 
 def _record_id(kind: str, row: dict[str, Any]) -> str:
-    key = "generated_internal_id" if kind == "prime" else "internal_id"
-    return str(row.get(key) or "")
+    """Source-native identity of a row.
+
+    Prime awards carry a unique ``generated_internal_id``. A subaward's own
+    number is reused by grantees, and the endpoint returns no unique row key, so
+    a subaward is identified by its prime award, its subaward number and its
+    subrecipient UEI. Amount and date are content, not identity. Rows that are
+    still not unique are refused by the kernel as ambiguous.
+    """
+    if kind == "prime":
+        return str(row.get("generated_internal_id") or "")
+    parts = (
+        _text(row.get("prime_award_generated_internal_id")),
+        _text(row.get("Sub-Award ID")),
+        _text(row.get("Sub-Recipient UEI")),
+    )
+    return "|".join(part or "" for part in parts)
 
 
 # --- measurement ---------------------------------------------------------------
@@ -271,7 +298,6 @@ def measure_snapshot(
             "max_rows_per_record_id": max(ids.values()) if ids else 0,
             "conflicting_manifestations": sum(1 for v in by_id.values() if len(v) > 1),
             "identical_raw_rows": len(rows) - distinct_raw,
-            "distinct_rows_collapsed_into_one_transaction": distinct_raw - len(set(ok)),
             "unknown_amount": sum(1 for t in ok if t.amount_decimal is None),
             "zero_amount": sum(1 for a in amounts if a == 0),
             "missing_event_date": sum(1 for t in ok if t.event_date is None),
@@ -284,20 +310,28 @@ def measure_snapshot(
                 1 for r in rows if not _text(r.get("Recipient UEI"))
             )
             directions: Counter[str] = Counter()
-            outside_amount = Decimal(0)
+            performed_amount = Decimal(0)
             for row in rows:
-                direction = geographic_direction("US", jurisdiction(row.get("Recipient Location")))
+                performance = "PR" if row.get("Place of Performance State Code") == "PR" else None
+                direction = geographic_direction(
+                    "US", jurisdiction(row.get("Recipient Location")), performance
+                )
                 directions[direction.value] += 1
-                if direction is FlowDirection.NO_PR_NEXUS and _text(row.get("Award Amount")):
-                    outside_amount += Decimal(str(row["Award Amount"]))
-            info["direction_by_party"] = dict(sorted(directions.items()))
-            info["pr_performance_no_party_nexus_amount"] = format(outside_amount, "f")
+                if direction is FlowDirection.PERFORMED_IN_PR and _text(row.get("Award Amount")):
+                    performed_amount += Decimal(str(row["Award Amount"]))
+            info["direction"] = dict(sorted(directions.items()))
+            info["performed_in_pr_amount"] = format(performed_amount, "f")
         else:
             info["missing_prime_reference"] = sum(
                 1 for r in rows if not _text(r.get("prime_award_generated_internal_id"))
             )
+            numbers = Counter(str(r.get("internal_id") or "") for r in rows)
+            info["repeated_subaward_numbers"] = sum(1 for n in numbers.values() if n > 1)
+            info["rows_sharing_a_subaward_number"] = sum(n for n in numbers.values() if n > 1)
             info["missing_sub_place_of_performance"] = sum(
-                1 for r in rows if not _text(r.get("Place of Performance State Code"))
+                1
+                for r in rows
+                if jurisdiction(r.get("Sub-Award Primary Place of Performance")) is None
             )
         sources[kind] = info
         accepted[kind] = ok
@@ -390,6 +424,7 @@ def observed_failure_modes(
     rejected = sum(sum(s["rejected_by_reason"].values()) for s in src.values())
     unknown = sum(s["unknown_amount"] for s in src.values())
     drift = sum(s["any_field_changed"] for s in stability.values())
+    ambiguous = sum(s["rows_with_repeated_record_id"] for s in src.values())
     rows = [
         (
             "FM02",
@@ -402,11 +437,10 @@ def observed_failure_modes(
             "FM03",
             "One identity carries conflicting content",
             any(s["conflicting_manifestations"] for s in src.values()),
-            f"{src['sub_grant']['repeated_record_ids']} grant-subaward record ids are reused across "
-            f"{src['sub_grant']['rows_with_repeated_record_id']} rows (one id on up to "
-            f"{src['sub_grant']['max_rows_per_record_id']}); "
-            f"{sum(s['conflicting_manifestations'] for s in src.values())} carry conflicting "
-            "content and the rollup refused them",
+            f"{src['sub_grant']['repeated_record_ids']} grant-subaward identities still repeat "
+            f"across {src['sub_grant']['rows_with_repeated_record_id']} rows; "
+            f"{sum(s['conflicting_manifestations'] for s in src.values())} of them carry "
+            "conflicting content",
         ),
         (
             "FM04",
@@ -437,23 +471,24 @@ def observed_failure_modes(
         (
             "FM10",
             "Direction is guessed when a party's jurisdiction is unknown",
-            prime["direction_by_party"].get("UNRESOLVED", 0) > 0,
-            f"{prime['direction_by_party'].get('UNRESOLVED', 0)} prime rows unresolved",
+            prime["direction"].get("UNRESOLVED", 0) > 0,
+            f"{prime['direction'].get('UNRESOLVED', 0)} prime rows unresolved",
         ),
         (
             "NEW03",
             "Distinct source rows silently collapse into one transaction",
-            any(s["distinct_rows_collapsed_into_one_transaction"] for s in src.values()),
-            f"{sum(s['distinct_rows_collapsed_into_one_transaction'] for s in src.values())} distinct "
-            "subaward rows share a reused record id and identical mapped fields, so the kernel "
-            "treats them as one transaction without raising",
+            ambiguous > 0 and first["rollups"]["all_sources"]["outcome"] == "COMPUTED",
+            f"{ambiguous} rows have an ambiguous identity; the kernel refused them "
+            f"({first['rollups']['all_sources']['reason'] or 'no refusal needed'})",
         ),
         (
             "NEW01",
             "Place-of-performance nexus is invisible to party-based direction",
-            prime["direction_by_party"].get("NO_PR_NEXUS", 0) > 0,
-            f"{prime['direction_by_party'].get('NO_PR_NEXUS', 0)} awards performed in Puerto Rico "
-            "to recipients located elsewhere read as NO_PR_NEXUS",
+            prime["direction"].get("NO_PR_NEXUS", 0) > 0,
+            f"{prime['direction'].get('PERFORMED_IN_PR', 0)} awards performed in Puerto Rico by "
+            f"recipients located elsewhere read as PERFORMED_IN_PR "
+            f"({prime['performed_in_pr_amount']} USD); "
+            f"{prime['direction'].get('NO_PR_NEXUS', 0)} read as NO_PR_NEXUS",
         ),
         (
             "NEW02",
@@ -481,14 +516,7 @@ def build_report(snapshots: list[Path]) -> dict[str, Any]:
         "snapshots": measured,
         "stability_first_to_last": stability,
         "failure_modes": observed_failure_modes(measured[0], stability),
-        "adapter_findings": [
-            "usaspending_subawards: the registered adapter mixes contract and grant award type "
-            "codes and sorts on a field the endpoint no longer accepts; the live API returns "
-            "HTTP 422. The current request shape uses spending_level=subawards per award-type group.",
-            "usaspending_prime: the registered adapter requests 'recipient_uei', which the endpoint "
-            "returns as null for every row; the populated field is 'Recipient UEI'. It also does "
-            "not request 'Recipient Location', so recipient jurisdiction is unavailable.",
-        ],
+        "adapter_findings": [SUBAWARD_ADAPTER_FINDING, PRIME_ADAPTER_FINDING],
     }
 
 
@@ -541,32 +569,37 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"{prime['rows_sharing_an_award_id']} distinct awards. The kernel keys on "
         "`generated_internal_id`, which is unique.",
         f"- Recipient UEI missing on {prime['missing_recipient_uei']} prime rows.",
-        "- Subaward rows without a place of performance: "
+        "- Subaward rows without a place of performance in "
+        "`Sub-Award Primary Place of Performance`: "
         f"{first['sources']['sub_contract']['missing_sub_place_of_performance']} of "
         f"{first['sources']['sub_contract']['rows']} contract and "
         f"{first['sources']['sub_grant']['missing_sub_place_of_performance']} of "
-        f"{first['sources']['sub_grant']['rows']} grant subawards, although the query filtered "
-        "on Puerto Rico place of performance.",
+        f"{first['sources']['sub_grant']['rows']} grant subawards.",
         f"- Domain split: {first['domain_split']['MS03']} rows to MS03, "
         f"{first['domain_split']['MS14']} grant subawards to MS14. The subaward source feeds two domains.",
-        f"- Grant-subaward record ids are not unique: {first['sources']['sub_grant']['repeated_record_ids']} ids "
-        f"cover {first['sources']['sub_grant']['rows_with_repeated_record_id']} rows, one of them "
-        f"{first['sources']['sub_grant']['max_rows_per_record_id']} distinct subawards. The source "
-        "offers no other row identifier, so these rows have no usable identity.",
+        "- Subaward numbers are reused: "
+        f"{first['sources']['sub_grant']['repeated_subaward_numbers']} grant-subaward numbers are "
+        f"shared by {first['sources']['sub_grant']['rows_sharing_a_subaward_number']} rows. Keyed on "
+        "prime award, subaward number and subrecipient UEI, "
+        f"{first['sources']['sub_grant']['repeated_record_ids']} identities still repeat across "
+        f"{first['sources']['sub_grant']['rows_with_repeated_record_id']} rows "
+        f"(including {first['sources']['sub_grant']['identical_raw_rows']} exact duplicate rows). "
+        "The endpoint offers no unique row key; the kernel refuses these rows as ambiguous.",
     ]
     for name, result in first["rollups"].items():
         reason = f" ({result['reason']})" if result["reason"] else ""
         lines.append(f"- Rollup, {name.replace('_', ' ')}: {result['outcome']}{reason}.")
     lines += [
         "",
-        "Direction by party jurisdiction (prime contracts; origin is the federal government):",
+        "Direction (prime contracts; origin is the federal government, destination the recipient, "
+        "with place of performance as the tie-breaker):",
         "",
     ]
-    lines += [f"- {k}: {v}" for k, v in prime["direction_by_party"].items()]
+    lines += [f"- {k}: {v}" for k, v in prime["direction"].items()]
     lines += [
         "",
-        f"Awards performed in Puerto Rico but paid to recipients located elsewhere total "
-        f"{prime['pr_performance_no_party_nexus_amount']} USD and read as `NO_PR_NEXUS`.",
+        "Awards performed in Puerto Rico but paid to recipients located elsewhere total "
+        f"{prime['performed_in_pr_amount']} USD and read as `PERFORMED_IN_PR`.",
         "",
         "## Stability between first and last retrieval",
         "",
@@ -583,6 +616,9 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines += [
         "",
         "## Failure modes",
+        "",
+        "Observed means the data contained the condition. Whether the kernel's guard held is in "
+        "the evidence column.",
         "",
         "| ID | Failure | Observed | Evidence |",
         "|---|---|---|---|",

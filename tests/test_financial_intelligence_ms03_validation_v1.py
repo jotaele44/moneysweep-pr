@@ -1,6 +1,6 @@
 """V1 real-data validation: measurement logic on a committed fixture of real USAspending rows.
 
-The fixture under tests/fixtures/financial_intelligence_ms03/ holds 22 rows taken
+The fixture under tests/fixtures/financial_intelligence_ms03/ holds 21 rows taken
 from the FY2025 snapshot measured in reports/financial_intelligence_ms03_validation_v1.
 They were chosen for the edge cases that snapshot exposed.
 """
@@ -45,14 +45,28 @@ def test_award_id_is_not_an_identity(measured):
     assert prime["repeated_record_ids"] == 0
 
 
-def test_reused_subaward_ids_are_measured(measured):
+def test_subaward_identity_narrows_but_does_not_remove_ambiguity(measured):
     grant = measured["sources"]["sub_grant"]
+    # Subaward numbers alone: two numbers shared by six rows.
+    assert grant["repeated_subaward_numbers"] == 2
+    assert grant["rows_sharing_a_subaward_number"] == 6
+    # Prime award + subaward number + subrecipient UEI: two identities still repeat.
     assert grant["repeated_record_ids"] == 2
-    assert grant["rows_with_repeated_record_id"] == 5
-    assert grant["max_rows_per_record_id"] == 3
+    assert grant["rows_with_repeated_record_id"] == 4
     assert grant["conflicting_manifestations"] == 1
     assert grant["identical_raw_rows"] == 1
-    assert grant["distinct_rows_collapsed_into_one_transaction"] == 1
+
+
+def test_an_exact_duplicate_row_is_refused_not_collapsed():
+    _, groups = load_snapshot(FIXTURE)
+    raw = [json.dumps(r, sort_keys=True) for r in groups["sub_grant"]]
+    duplicate = json.loads(next(r for r in raw if raw.count(r) > 1))
+    manifest, _ = load_snapshot(FIXTURE)
+    only_duplicates = {"prime": [], "sub_contract": [], "sub_grant": [duplicate, duplicate]}
+    files = {k: dict(v) for k, v in manifest["files"].items()}
+    result = measure_snapshot({**manifest, "files": files}, only_duplicates)
+    assert result["rollups"]["all_sources"]["outcome"] == "FAIL_CLOSED"
+    assert "repeated" in result["rollups"]["all_sources"]["reason"]
 
 
 def test_rollups_fail_closed_for_the_right_reason(measured):
@@ -73,9 +87,14 @@ def test_totals_and_double_count_exposure(measured):
 
 def test_direction_and_domain_split(measured):
     prime = measured["sources"]["prime"]
-    assert prime["direction_by_party"] == {"INBOUND": 7, "NO_PR_NEXUS": 5}
-    assert prime["pr_performance_no_party_nexus_amount"] == "1618588219.51"
-    assert measured["domain_split"] == {"MS03": 15, "MS14": 7}
+    assert prime["direction"] == {"INBOUND": 4, "PERFORMED_IN_PR": 6}
+    assert prime["performed_in_pr_amount"] == "1618588219.51"
+    assert measured["domain_split"] == {"MS03": 13, "MS14": 8}
+
+
+def test_subaward_place_of_performance_is_read_from_the_populated_field(measured):
+    assert measured["sources"]["sub_contract"]["missing_sub_place_of_performance"] == 0
+    assert measured["sources"]["sub_grant"]["missing_sub_place_of_performance"] == 0
 
 
 @pytest.mark.parametrize(

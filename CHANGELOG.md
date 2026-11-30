@@ -31,8 +31,7 @@ A bump to the **federation export** version is what the release-tagging workflow
   subawards for Puerto Rico through the kernel and writes
   `reports/financial_intelligence_ms03_validation_v1.{json,md}`. It found reused subaward ids that
   collapse silently, a place-of-performance gap in flow direction, and two out-of-date USAspending
-  adapters. No kernel behaviour changes. See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
-  section 13.
+  adapters. See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 13.
 - **Financial-intelligence decisions (2026-11-30).** Places the five domains the proposal left
   unprioritized (MS04 and MS09 at P1, MS05 and MS20 at P2, MS23 at P3), binds `opm_fedscope` to
   MS04 Public Expenditures, and records why `cms_open_payments` stays out of scope. See
@@ -45,6 +44,15 @@ A bump to the **federation export** version is what the release-tagging workflow
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
 
 ### Changed
+- **V1 decisions applied.** The financial-intelligence kernel refuses every repeated source
+  record identity, not only conflicting ones, so distinct rows can no longer collapse silently.
+  Flow direction takes place of performance as a tie-breaker and reports `PERFORMED_IN_PR` when
+  both parties are outside Puerto Rico but the work is done there.
+- **USAspending adapters fixed.** `usaspending_subawards` returned HTTP 422 from the live API; it
+  now sends one request per award-type group with `spending_level: "subawards"` and adds an
+  `award_type_group` column, `Sub-Recipient UEI` and `Sub-Award Primary Place of Performance`.
+  `usaspending_prime` and the grant adapters that share its fields now request `Recipient UEI`,
+  which the endpoint fills, and still output it as `recipient_uei`.
 - **`MoneyFlowObservation.amount` is an exact decimal string.** It was a `float`, which cannot
   hold cents exactly and disagreed with `financial_classification_v1`. Floats, non-finite values
   and negative amounts are rejected. No code outside the entity-network kernel used the field.

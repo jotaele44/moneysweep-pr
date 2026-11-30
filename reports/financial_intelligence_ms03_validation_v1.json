@@ -1,19 +1,19 @@
 {
   "adapter_findings": [
-    "usaspending_subawards: the registered adapter mixes contract and grant award type codes and sorts on a field the endpoint no longer accepts; the live API returns HTTP 422. The current request shape uses spending_level=subawards per award-type group.",
-    "usaspending_prime: the registered adapter requests 'recipient_uei', which the endpoint returns as null for every row; the populated field is 'Recipient UEI'. It also does not request 'Recipient Location', so recipient jurisdiction is unavailable."
+    "usaspending_subawards: the registered adapter mixed contract and grant award type codes and used a deprecated subaward flag; the live API returned HTTP 422. Fixed alongside V1: one request per award-type group with spending_level=subawards.",
+    "usaspending_prime: the registered adapter requested 'recipient_uei', which the endpoint returns as null on every row. Fixed alongside V1: it requests 'Recipient UEI' and keeps the 'recipient_uei' output column. It still does not request 'Recipient Location'."
   ],
   "certification": "WITHHELD",
   "domain": "MS03",
   "failure_modes": [
     {
-      "evidence": "4635 records in both retrievals kept their identity; 0 of them changed content",
+      "evidence": "4691 records in both retrievals kept their identity; 0 of them changed content",
       "failure": "Identity changes when a snapshot is re-retrieved",
       "id": "FM02",
       "observed": false
     },
     {
-      "evidence": "7 grant-subaward record ids are reused across 71 rows (one id on up to 43); 3 carry conflicting content and the rollup refused them",
+      "evidence": "7 grant-subaward identities still repeat across 15 rows; 3 of them carry conflicting content",
       "failure": "One identity carries conflicting content",
       "id": "FM03",
       "observed": true
@@ -49,16 +49,16 @@
       "observed": false
     },
     {
-      "evidence": "44 distinct subaward rows share a reused record id and identical mapped fields, so the kernel treats them as one transaction without raising",
+      "evidence": "15 rows have an ambiguous identity; the kernel refused them (a source record identity is repeated; the rows are ambiguous)",
       "failure": "Distinct source rows silently collapse into one transaction",
       "id": "NEW03",
-      "observed": true
+      "observed": false
     },
     {
-      "evidence": "2485 awards performed in Puerto Rico to recipients located elsewhere read as NO_PR_NEXUS",
+      "evidence": "2485 awards performed in Puerto Rico by recipients located elsewhere read as PERFORMED_IN_PR (3534354450.47 USD); 0 read as NO_PR_NEXUS",
       "failure": "Place-of-performance nexus is invisible to party-based direction",
       "id": "NEW01",
-      "observed": true
+      "observed": false
     },
     {
       "evidence": "subawards whose prime is in the same snapshot",
@@ -84,20 +84,20 @@
         "sub_contract": {
           "file": "subawards_contracts.jsonl",
           "rows": 19,
-          "sha256": "0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30"
+          "sha256": "1e75fde3870ecf32cec998ea2e127af7fe53423a914bc93ee463e584ef0ed418"
         },
         "sub_grant": {
           "file": "subawards_grants.jsonl",
           "rows": 242,
-          "sha256": "5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2"
+          "sha256": "7153584a2453c056568cec940da301c29c19d246b12e3adbf9ca6ba3fa7e0b78"
         }
       },
       "fiscal_year": 2025,
-      "retrieved_utc": "2026-11-30T14:59:40+00:00",
+      "retrieved_utc": "2026-11-30T15:21:29+00:00",
       "rollups": {
         "all_sources": {
           "outcome": "FAIL_CLOSED",
-          "reason": "one transaction identity carries conflicting manifestations"
+          "reason": "a source record identity is repeated; the rows are ambiguous"
         },
         "prime_and_contract_subawards": {
           "outcome": "FAIL_CLOSED",
@@ -109,16 +109,15 @@
           "accepted": 4438,
           "award_id_collisions": 3,
           "conflicting_manifestations": 0,
-          "direction_by_party": {
+          "direction": {
             "INBOUND": 1953,
-            "NO_PR_NEXUS": 2485
+            "PERFORMED_IN_PR": 2485
           },
-          "distinct_rows_collapsed_into_one_transaction": 0,
           "identical_raw_rows": 0,
           "max_rows_per_record_id": 1,
           "missing_event_date": 0,
           "missing_recipient_uei": 0,
-          "pr_performance_no_party_nexus_amount": "3534354450.47",
+          "performed_in_pr_amount": "3534354450.47",
           "rejected_by_reason": {},
           "repeated_record_ids": 0,
           "rows": 4438,
@@ -130,15 +129,16 @@
         "sub_contract": {
           "accepted": 19,
           "conflicting_manifestations": 0,
-          "distinct_rows_collapsed_into_one_transaction": 0,
           "identical_raw_rows": 0,
           "max_rows_per_record_id": 1,
           "missing_event_date": 0,
           "missing_prime_reference": 0,
-          "missing_sub_place_of_performance": 19,
+          "missing_sub_place_of_performance": 0,
           "rejected_by_reason": {},
           "repeated_record_ids": 0,
+          "repeated_subaward_numbers": 0,
           "rows": 19,
+          "rows_sharing_a_subaward_number": 0,
           "rows_with_repeated_record_id": 0,
           "unknown_amount": 0,
           "zero_amount": 3
@@ -146,16 +146,17 @@
         "sub_grant": {
           "accepted": 242,
           "conflicting_manifestations": 3,
-          "distinct_rows_collapsed_into_one_transaction": 44,
           "identical_raw_rows": 5,
-          "max_rows_per_record_id": 43,
+          "max_rows_per_record_id": 3,
           "missing_event_date": 0,
           "missing_prime_reference": 0,
-          "missing_sub_place_of_performance": 242,
+          "missing_sub_place_of_performance": 0,
           "rejected_by_reason": {},
           "repeated_record_ids": 7,
+          "repeated_subaward_numbers": 7,
           "rows": 242,
-          "rows_with_repeated_record_id": 71,
+          "rows_sharing_a_subaward_number": 71,
+          "rows_with_repeated_record_id": 15,
           "unknown_amount": 0,
           "zero_amount": 1
         }
@@ -199,20 +200,20 @@
         "sub_contract": {
           "file": "subawards_contracts.jsonl",
           "rows": 19,
-          "sha256": "0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30"
+          "sha256": "1e75fde3870ecf32cec998ea2e127af7fe53423a914bc93ee463e584ef0ed418"
         },
         "sub_grant": {
           "file": "subawards_grants.jsonl",
           "rows": 242,
-          "sha256": "5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2"
+          "sha256": "7153584a2453c056568cec940da301c29c19d246b12e3adbf9ca6ba3fa7e0b78"
         }
       },
       "fiscal_year": 2025,
-      "retrieved_utc": "2026-11-30T15:01:49+00:00",
+      "retrieved_utc": "2026-11-30T15:27:49+00:00",
       "rollups": {
         "all_sources": {
           "outcome": "FAIL_CLOSED",
-          "reason": "one transaction identity carries conflicting manifestations"
+          "reason": "a source record identity is repeated; the rows are ambiguous"
         },
         "prime_and_contract_subawards": {
           "outcome": "FAIL_CLOSED",
@@ -224,16 +225,15 @@
           "accepted": 4438,
           "award_id_collisions": 3,
           "conflicting_manifestations": 0,
-          "direction_by_party": {
+          "direction": {
             "INBOUND": 1953,
-            "NO_PR_NEXUS": 2485
+            "PERFORMED_IN_PR": 2485
           },
-          "distinct_rows_collapsed_into_one_transaction": 0,
           "identical_raw_rows": 0,
           "max_rows_per_record_id": 1,
           "missing_event_date": 0,
           "missing_recipient_uei": 0,
-          "pr_performance_no_party_nexus_amount": "3534354450.47",
+          "performed_in_pr_amount": "3534354450.47",
           "rejected_by_reason": {},
           "repeated_record_ids": 0,
           "rows": 4438,
@@ -245,15 +245,16 @@
         "sub_contract": {
           "accepted": 19,
           "conflicting_manifestations": 0,
-          "distinct_rows_collapsed_into_one_transaction": 0,
           "identical_raw_rows": 0,
           "max_rows_per_record_id": 1,
           "missing_event_date": 0,
           "missing_prime_reference": 0,
-          "missing_sub_place_of_performance": 19,
+          "missing_sub_place_of_performance": 0,
           "rejected_by_reason": {},
           "repeated_record_ids": 0,
+          "repeated_subaward_numbers": 0,
           "rows": 19,
+          "rows_sharing_a_subaward_number": 0,
           "rows_with_repeated_record_id": 0,
           "unknown_amount": 0,
           "zero_amount": 3
@@ -261,16 +262,17 @@
         "sub_grant": {
           "accepted": 242,
           "conflicting_manifestations": 3,
-          "distinct_rows_collapsed_into_one_transaction": 44,
           "identical_raw_rows": 5,
-          "max_rows_per_record_id": 43,
+          "max_rows_per_record_id": 3,
           "missing_event_date": 0,
           "missing_prime_reference": 0,
-          "missing_sub_place_of_performance": 242,
+          "missing_sub_place_of_performance": 0,
           "rejected_by_reason": {},
           "repeated_record_ids": 7,
+          "repeated_subaward_numbers": 7,
           "rows": 242,
-          "rows_with_repeated_record_id": 71,
+          "rows_sharing_a_subaward_number": 71,
+          "rows_with_repeated_record_id": 15,
           "unknown_amount": 0,
           "zero_amount": 1
         }
@@ -319,7 +321,7 @@
     "sub_grant": {
       "amount_changed": 0,
       "any_field_changed": 0,
-      "in_both": 178,
+      "in_both": 234,
       "only_in_first": 0,
       "only_in_second": 0
     }

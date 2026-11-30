@@ -100,7 +100,8 @@ These are design decisions made while implementing. Each can be reversed.
    one another and follow from where the two parties are. Pass-through, retained,
    extracted, noncash and contingent describe the kind of movement and can combine with
    any direction, so each needs its own evidence. A noncash outbound asset transfer is
-   both.
+   both. When both parties are outside Puerto Rico but the work is performed there, the
+   direction is `PERFORMED_IN_PR` (added after V1, section 13).
 2. **Transaction identity is the source-native record, nothing else.** The identity is a
    hash of source, source record and event type. Amount, date, parties, file hash and
    domains are excluded, so a re-retrieved snapshot or a new domain view is the same
@@ -183,7 +184,7 @@ Each guarded failure mode names its test in
 |---|---|---|
 | FM01 | A transaction in several domains is counted several times | `test_one_transaction_in_five_domains_is_counted_once` |
 | FM02 | Identity changes when a snapshot is re-retrieved | `test_identity_ignores_snapshot_amount_and_domains` |
-| FM03 | One identity carries conflicting content | `test_conflicting_manifestations_of_one_identity_fail_closed` |
+| FM03 | One identity carries conflicting content, or repeats with identical content | `test_conflicting_manifestations_of_one_identity_fail_closed`, `test_an_exact_duplicate_row_is_refused_not_collapsed` |
 | FM04 | Two sources are merged because they look alike | `test_only_certified_equivalence_merges_two_sources` |
 | FM05 | Certified equivalents disagree on amount | `test_equivalent_transactions_that_disagree_fail_closed` |
 | FM06 | An undisclosed amount becomes zero | `test_unknown_amount_stays_unknown_and_records_its_limitation` |
@@ -191,6 +192,7 @@ Each guarded failure mode names its test in
 | FM08 | Float, negative or basis-free amounts are accepted | `test_invalid_transactions_are_rejected` |
 | FM09 | Guarantees and asset swaps enter a cash total | `test_guarantees_and_asset_swaps_never_enter_a_cash_total` |
 | FM10 | Direction is guessed when a party's jurisdiction is unknown | `test_direction_comes_only_from_resolved_jurisdictions` |
+| FM27 | Work performed in Puerto Rico by outside parties reads as having no Puerto Rico nexus | `test_place_of_performance_only_refines_no_nexus` |
 | FM11 | A flow is both retained and extracted | `test_retained_and_extracted_on_one_transaction_is_a_conflict` |
 | FM12 | An unevidenced domain label is projected | `test_unevidenced_membership_is_not_projected` |
 | FM13 | An intermediate or unknown holder is reported as the owner | `test_unknown_or_uncertified_link_ends_the_chain_unresolved` |
@@ -219,8 +221,6 @@ Each guarded failure mode names its test in
 | Amounts compared across decades without a price year | No valuation-date field exists yet |
 | Correlation presented as causation in an output | No analytical output exists yet; guardrails are text on each capability |
 | Cross-vocabulary edge mismatch | The five relationship vocabularies are not reconciled |
-| Distinct rows with a reused source id and identical mapped fields collapse silently | Found on real data in V1 (section 13); the kernel only refuses repeats whose content differs |
-| Party-based direction misses place-of-performance nexus | Found on real data in V1 (section 13); direction has no place-of-performance input |
 
 ## 9. Certification gates
 
@@ -237,10 +237,10 @@ performance) in V1; see section 13. No other domain has seen real data.
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
 | Temporal validity | Primitive only, synthetic | Dated intervals and the 1898 rule |
-| Transaction conservation | Measured, MS03: holds for prime contracts and contract subawards, fails for grant subawards | Grant-subaward ids are reused, so 44 distinct rows collapse silently (section 13) |
+| Transaction conservation | Measured, MS03: holds; ambiguous rows are refused, not collapsed | 15 grant-subaward rows have no unique source identity and are refused (section 13) |
 | Financial reconciliation | OPEN | No reconciliation against a source total |
 | Provenance | Partial | Record-level source, record id and byte hash, now recorded for real snapshots; field-level traceability not implemented |
-| Failure tests | 26 guarded, 9 unguarded | Section 8; 2 of the unguarded were found on real data |
+| Failure tests | 27 guarded, 7 unguarded | Section 8. V1 found two failure modes on real data; both are now guarded |
 | Existing-capability parity | PASS on this tree | 3,372 existing and new tests pass; the 5 failures in `tests/test_act_acuden_extractor.py` fail identically on the untouched baseline |
 | Adoption authorization | Not requested | Blocked until the gates above close |
 
@@ -262,14 +262,13 @@ performance) in V1; see section 13. No other domain has seen real data.
 2. Which of the five relationship vocabularies becomes canonical.
 3. Whether `cms_open_payments` enters scope through a health-sector influence lens.
 
-Decided on 2026-11-30: the five domain priorities (section 4), the binding of
-`opm_fedscope` (section 6) and exact decimals in `MoneyFlowObservation` (section 2).
-
-4. Whether the kernel should refuse every reused source record id, not only repeats whose
-   content differs (section 13, finding 1).
-5. What identifies a USAspending subaward, given that its own id is reused (finding 1).
-6. Whether flow direction should take place of performance into account (finding 3).
-7. Whether to fix the two registered USAspending adapters (finding 5).
+Decided on 2026-11-30:
+- the five domain priorities (section 4);
+- the binding of `opm_fedscope` (section 6);
+- exact decimals in `MoneyFlowObservation` (section 2);
+- the four decisions V1 raised (section 13): the kernel refuses every repeated source record
+  identity, a subaward is identified by prime award, subaward number and subrecipient UEI, flow
+  direction uses place of performance as a tie-breaker, and both USAspending adapters are fixed.
 
 ## 12. Regenerating
 
@@ -288,10 +287,13 @@ python scripts/validate_financial_intelligence_ms03.py check   # fail if the Mar
 ## 13. Real-data validation (V1, MS03)
 
 V1 ran USAspending prime contracts, contract subawards and grant subawards with a Puerto Rico
-place of performance for federal fiscal year 2025 through the kernel. It changed no kernel
-behaviour. The full result, with the SHA-256 of every file measured, is
-`reports/financial_intelligence_ms03_validation_v1.md`. Two retrievals about two minutes apart were
-byte-identical, so the stability measurement shows no drift but says nothing about longer gaps.
+place of performance for federal fiscal year 2025 through the kernel. The full result, with the
+SHA-256 of every file measured, is `reports/financial_intelligence_ms03_validation_v1.md`.
+
+The first run changed no kernel behaviour and produced the findings below. You then approved
+four decisions, which are now applied, and the report was regenerated from two new retrievals
+about six minutes apart. They were byte-identical, so stability over longer gaps
+is still unmeasured.
 
 | Source | Rows | Accepted |
 |---|---:|---:|
@@ -299,25 +301,38 @@ byte-identical, so the stability measurement shows no drift but says nothing abo
 | Contract subawards | 19 | 19 |
 | Grant subawards | 242 | 242 |
 
-Findings:
+Findings and their resolution:
 
-1. **Grant-subaward ids are not unique.** Grantees reuse numbers such as `1`. Seven ids cover
-   71 rows, one of them 43 different subawards. Where the repeats differ in amount the kernel
-   refuses them (FM03). Where they match on every mapped field, 44 distinct rows collapse into
-   existing transactions without any error. The source offers no other row identifier.
+1. **Subaward numbers are reused.** Grantees reuse numbers such as `1`: seven numbers cover 71
+   grant-subaward rows, one of them 43 different subawards. On the first run, where repeats
+   matched on every mapped field, 44 distinct rows collapsed into existing transactions without
+   any error.
+   - **Resolved, decision 1:** the kernel now refuses every repeated identity, so nothing
+     collapses silently (FM03).
+   - **Resolved, decision 2:** a subaward is now identified by its prime award, subaward number
+     and subrecipient UEI. The endpoint offers no unique row key, so 7 identities still repeat
+     across 15 rows, 5 of which are exact duplicate rows. The kernel refuses these 15 as
+     ambiguous; they stay unresolved.
 2. **Award ID is not an identity.** Three Award IDs are shared by six different awards. Keying on
    `generated_internal_id`, as the kernel does, keeps them apart.
-3. **Party-based direction misses Puerto Rico nexus.** 2,485 of 4,438 prime awards, worth
+3. **Party-based direction missed Puerto Rico nexus.** 2,485 of 4,438 prime awards, worth
    3,534,354,450.47 USD, are performed in Puerto Rico but paid to recipients located elsewhere,
-   so they read as `NO_PR_NEXUS`.
+   and read as `NO_PR_NEXUS`.
+   - **Resolved, decision 3:** place of performance is now a tie-breaker, and these awards read
+     `PERFORMED_IN_PR` (FM27).
 4. **Subaward dollars sit inside prime dollars.** Nine contract subawards (2,837,521.14 USD)
-   belong to primes in the same snapshot. The kernel refused to sum the two sources because
+   belong to primes in the same snapshot. The kernel refuses to sum the two sources because
    their valuation bases differ (FM07), which is what prevents the double count.
-5. **Both registered USAspending adapters are out of date.** The subaward adapter gets HTTP 422
-   from the live API; the prime adapter's `recipient_uei` field is null on every row and it does
-   not request recipient location. The validator uses the current request shape and leaves the
-   adapters as found.
-6. **Subaward rows carry no place of performance**, although the query filters on it.
+5. **Both registered USAspending adapters were out of date.** The subaward adapter got HTTP 422
+   from the live API, and the prime adapter's `recipient_uei` field was null on every row.
+   - **Resolved, decision 4:**
+     - `moneysweep/query/adapters/usaspending.py` now sends one subaward request per award-type
+       group with `spending_level: "subawards"`, and adds an `award_type_group` column.
+     - The prime adapter requests `Recipient UEI` and keeps the `recipient_uei` output column.
+     - It still does not request recipient location.
+6. **Subaward place of performance is in a different field.** The endpoint leaves
+   `Place of Performance State Code` empty for subawards and fills
+   `Sub-Award Primary Place of Performance`. All 261 subaward rows have it.
 7. **One source feeds two domains.** Contract subawards belong in MS03 and grant subawards in
    MS14 Subsidies & Grants.
 

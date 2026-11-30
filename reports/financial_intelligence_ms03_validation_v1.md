@@ -8,12 +8,12 @@ Scope: USAspending prime contracts and subawards with Puerto Rico place of perfo
 
 | Retrieved (UTC) | File | Rows | SHA-256 |
 |---|---|---:|---|
-| 2026-11-30T14:59:40+00:00 | `prime_contracts.jsonl` | 4438 | `29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67` |
-| 2026-11-30T14:59:40+00:00 | `subawards_contracts.jsonl` | 19 | `0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30` |
-| 2026-11-30T14:59:40+00:00 | `subawards_grants.jsonl` | 242 | `5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2` |
-| 2026-11-30T15:01:49+00:00 | `prime_contracts.jsonl` | 4438 | `29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67` |
-| 2026-11-30T15:01:49+00:00 | `subawards_contracts.jsonl` | 19 | `0f724642bffd1e67028aecc9594ff3d420a6b2bbd4888a9e2524aaabaaf5cb30` |
-| 2026-11-30T15:01:49+00:00 | `subawards_grants.jsonl` | 242 | `5bd53a6067c4f6df28b05e2019c0e30dffbc03cab58043fbde0287707f560cd2` |
+| 2026-11-30T15:21:29+00:00 | `prime_contracts.jsonl` | 4438 | `29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67` |
+| 2026-11-30T15:21:29+00:00 | `subawards_contracts.jsonl` | 19 | `1e75fde3870ecf32cec998ea2e127af7fe53423a914bc93ee463e584ef0ed418` |
+| 2026-11-30T15:21:29+00:00 | `subawards_grants.jsonl` | 242 | `7153584a2453c056568cec940da301c29c19d246b12e3adbf9ca6ba3fa7e0b78` |
+| 2026-11-30T15:27:49+00:00 | `prime_contracts.jsonl` | 4438 | `29d99c7841fd8809c36842177f07c4e9fdabdf0bf883387ea8504873aecddf67` |
+| 2026-11-30T15:27:49+00:00 | `subawards_contracts.jsonl` | 19 | `1e75fde3870ecf32cec998ea2e127af7fe53423a914bc93ee463e584ef0ed418` |
+| 2026-11-30T15:27:49+00:00 | `subawards_grants.jsonl` | 242 | `7153584a2453c056568cec940da301c29c19d246b12e3adbf9ca6ba3fa7e0b78` |
 
 ## First snapshot through the kernel
 
@@ -28,18 +28,18 @@ Scope: USAspending prime contracts and subawards with Puerto Rico place of perfo
 - 9 contract subawards (2837521.14 USD) sit inside primes in the same snapshot. Adding them to the prime total would count that money twice.
 - Award ID is not unique: 3 Award IDs are shared by 6 distinct awards. The kernel keys on `generated_internal_id`, which is unique.
 - Recipient UEI missing on 0 prime rows.
-- Subaward rows without a place of performance: 19 of 19 contract and 242 of 242 grant subawards, although the query filtered on Puerto Rico place of performance.
+- Subaward rows without a place of performance in `Sub-Award Primary Place of Performance`: 0 of 19 contract and 0 of 242 grant subawards.
 - Domain split: 4457 rows to MS03, 242 grant subawards to MS14. The subaward source feeds two domains.
-- Grant-subaward record ids are not unique: 7 ids cover 71 rows, one of them 43 distinct subawards. The source offers no other row identifier, so these rows have no usable identity.
-- Rollup, all sources: FAIL_CLOSED (one transaction identity carries conflicting manifestations).
+- Subaward numbers are reused: 7 grant-subaward numbers are shared by 71 rows. Keyed on prime award, subaward number and subrecipient UEI, 7 identities still repeat across 15 rows (including 5 exact duplicate rows). The endpoint offers no unique row key; the kernel refuses these rows as ambiguous.
+- Rollup, all sources: FAIL_CLOSED (a source record identity is repeated; the rows are ambiguous).
 - Rollup, prime and contract subawards: FAIL_CLOSED (amounts in different currencies or valuation bases cannot be summed).
 
-Direction by party jurisdiction (prime contracts; origin is the federal government):
+Direction (prime contracts; origin is the federal government, destination the recipient, with place of performance as the tie-breaker):
 
 - INBOUND: 1953
-- NO_PR_NEXUS: 2485
+- PERFORMED_IN_PR: 2485
 
-Awards performed in Puerto Rico but paid to recipients located elsewhere total 3534354450.47 USD and read as `NO_PR_NEXUS`.
+Awards performed in Puerto Rico but paid to recipients located elsewhere total 3534354450.47 USD and read as `PERFORMED_IN_PR`.
 
 ## Stability between first and last retrieval
 
@@ -49,24 +49,26 @@ Records are matched by record id, so reused subaward ids collapse to one entry h
 |---|---:|---:|---:|---:|---:|
 | prime | 4438 | 0 | 0 | 0 | 0 |
 | sub_contract | 19 | 0 | 0 | 0 | 0 |
-| sub_grant | 178 | 0 | 0 | 0 | 0 |
+| sub_grant | 234 | 0 | 0 | 0 | 0 |
 
 ## Failure modes
 
+Observed means the data contained the condition. Whether the kernel's guard held is in the evidence column.
+
 | ID | Failure | Observed | Evidence |
 |---|---|---|---|
-| FM02 | Identity changes when a snapshot is re-retrieved | no | 4635 records in both retrievals kept their identity; 0 of them changed content |
-| FM03 | One identity carries conflicting content | yes | 7 grant-subaward record ids are reused across 71 rows (one id on up to 43); 3 carry conflicting content and the rollup refused them |
+| FM02 | Identity changes when a snapshot is re-retrieved | no | 4691 records in both retrievals kept their identity; 0 of them changed content |
+| FM03 | One identity carries conflicting content | yes | 7 grant-subaward identities still repeat across 15 rows; 3 of them carry conflicting content |
 | FM04 | Two sources are merged because they look alike | yes | 3 Award IDs shared by 6 distinct awards; keying on Award ID would merge them |
 | FM06 | An undisclosed amount becomes zero | no | 0 rows with no amount kept as unknown |
 | FM07 | Different currencies or valuation bases are summed | yes | MS03 rollup over primes and contract subawards refused: amounts in different currencies or valuation bases cannot be summed |
 | FM08 | Float, negative or basis-free amounts are accepted | no | 0 rows rejected |
 | FM10 | Direction is guessed when a party's jurisdiction is unknown | no | 0 prime rows unresolved |
-| NEW03 | Distinct source rows silently collapse into one transaction | yes | 44 distinct subaward rows share a reused record id and identical mapped fields, so the kernel treats them as one transaction without raising |
-| NEW01 | Place-of-performance nexus is invisible to party-based direction | yes | 2485 awards performed in Puerto Rico to recipients located elsewhere read as NO_PR_NEXUS |
+| NEW03 | Distinct source rows silently collapse into one transaction | no | 15 rows have an ambiguous identity; the kernel refused them (a source record identity is repeated; the rows are ambiguous) |
+| NEW01 | Place-of-performance nexus is invisible to party-based direction | no | 2485 awards performed in Puerto Rico by recipients located elsewhere read as PERFORMED_IN_PR (3534354450.47 USD); 0 read as NO_PR_NEXUS |
 | NEW02 | Subaward dollars are counted again on top of their prime | yes | subawards whose prime is in the same snapshot |
 
 ## Adapter findings
 
-- usaspending_subawards: the registered adapter mixes contract and grant award type codes and sorts on a field the endpoint no longer accepts; the live API returns HTTP 422. The current request shape uses spending_level=subawards per award-type group.
-- usaspending_prime: the registered adapter requests 'recipient_uei', which the endpoint returns as null for every row; the populated field is 'Recipient UEI'. It also does not request 'Recipient Location', so recipient jurisdiction is unavailable.
+- usaspending_subawards: the registered adapter mixed contract and grant award type codes and used a deprecated subaward flag; the live API returned HTTP 422. Fixed alongside V1: one request per award-type group with spending_level=subawards.
+- usaspending_prime: the registered adapter requested 'recipient_uei', which the endpoint returns as null on every row. Fixed alongside V1: it requests 'Recipient UEI' and keeps the 'recipient_uei' output column. It still does not request 'Recipient Location'.
