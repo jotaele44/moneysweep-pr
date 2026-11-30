@@ -5,9 +5,9 @@
   "note": "Each binding says a registered source is a candidate input to a domain. It was assigned from the source's registry identity and family, not from its rows. It certifies no coverage, no materialization and no row-level domain membership.",
   "denominator": {
     "path": "reports/financial_source_audit.csv",
-    "sha256": "26693aeb72b98e89fd0e247d19fc62944d78f9079ff1a49c23c42ae0671685d9",
+    "sha256": "b4bf059695275190024ee8a74d6cdb5009554065b2f5b5a74143fa974470cc2f",
     "registry_sources": 167,
-    "not_considered_candidates": 5
+    "not_considered_candidates": 8
   },
   "bindings": {
     "aafaf": [
@@ -137,6 +137,10 @@
       "MS18"
     ],
     "exim_bank": [
+      "MS08"
+    ],
+    "fara_efile_bulk": [
+      "MS02",
       "MS08"
     ],
     "fcc_usf": [
@@ -350,6 +354,11 @@
     "pr_arbitrios_excise": [
       "MS05"
     ],
+    "pr_bop_ip_charges": [
+      "MS18",
+      "MS19",
+      "MS24"
+    ],
     "pr_cabilderos": [
       "MS02"
     ],
@@ -523,6 +532,10 @@
     ],
     "usda_grants": [
       "MS14"
+    ],
+    "uspto_patent_assignments": [
+      "MS07",
+      "MS24"
     ],
     "va_benefits": [
       "MS14"

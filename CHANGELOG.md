@@ -26,6 +26,12 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **V2 source discovery for foreign agents and intellectual property.** Three candidates are
+  added to the not-yet-registered backlog (`reports/financial_source_coverage_gaps.{csv,md}`):
+  the Puerto Rico balance-of-payments IP charges, USPTO patent assignments and the DOJ FARA
+  bulk files. They are bound to domains in the coverage report; MS24 gains its first
+  candidates. Research only; nothing is registered or ingested. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 15.
 - **V3 relationship vocabulary crosswalk.** `scripts/build_relationship_vocabulary_crosswalk.py`
   inventories every relationship term the repository declares or emits (150 terms in
   8 vocabularies, plus 13 computed emitter sites) and

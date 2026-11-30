@@ -35,7 +35,7 @@ Every statement here is read from a committed file at the baseline commit.
 | The legacy flow table uses random `flow_id` values and sums different financial stages. | `docs/FINANCIAL_FLOW_COMPATIBILITY_V1.md` |
 | Certified ownership data covers one issuer: Popular, Inc. (BPOP), eight 13F quarters. | `docs/OWNERSHIP_AND_CAPITAL_DEEP_DIVE_V1.md` |
 | There is no Foreign Connections module, schema or certified source. | No path under `moneysweep/`, `schemas/` or `registries/` |
-| No registered source covers foreign-agent registration (FARA). | `registries/source_registry.json` and its extensions |
+| No registered source covers foreign-agent registration (FARA). V2 later found it has no active Puerto Rico nexus in structured fields (section 15). | `registries/source_registry.json` and its extensions |
 
 Two structural observations follow from the audit and shape the design.
 
@@ -145,14 +145,15 @@ primitives, not reimplemented.
 ## 6. Data inventory
 
 `reports/financial_intelligence_domain_coverage_v1.md` projects the 167 registered sources
-and 5 known unregistered candidates onto the domains, from the bindings in
+and 8 known unregistered candidates onto the domains, from the bindings in
 `registries/financial_intelligence_source_bindings_v1.json`.
 
-- All 172 are accounted for: 165 bound to at least one domain, 7 explicitly unbound with a reason.
+- All 175 are accounted for: 168 bound to at least one domain, 7 explicitly unbound with a reason.
 - `opm_fedscope` (federal civilian payroll in Puerto Rico) is bound to MS04 Public Expenditures.
   `cms_open_payments` stays unbound: it is private industry money paid to named physicians,
   which the person-data scope rule restricts.
-- 24 of 25 domains have at least one registered source. `MS24` Intellectual Property & Royalties has none.
+- 24 of 25 domains have at least one registered source. `MS24` Intellectual Property & Royalties
+  has none; V2 found two unregistered candidates for it (section 15).
 - 13 domains have no source producing output now.
 - Of the six P1 domains, three have no source producing output now: Public Expenditures, US
   Mainland Connections and Government-Linked Capital.
@@ -424,4 +425,47 @@ Suggested order, each its own change:
 2. Split `HOLDS_DEBT` into holder and issuer.
 3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
+
+## 15. Source discovery for foreign agents and intellectual property (V2)
+
+V2 looked for sources for the two gaps the inventory found. It was research only: nothing was
+registered or ingested. Each URL was fetched from the buildout environment on 2026-11-30, and
+the three candidates are recorded in `reports/financial_source_coverage_gaps.csv`. That file
+feeds the audit's not-yet-registered bucket and the domain coverage report.
+
+| Candidate | Domains | Access | What was measured |
+|---|---|---|---|
+| `pr_bop_ip_charges` | MS24, MS18, MS19 | Planning Board *Balanza de Pagos*, PDF | FY2023 (preliminary) charges for the use of intellectual property: 6,068.5 paid and 76.1 received, USD millions |
+| `uspto_patent_assignments` | MS24, MS07 | USPTO economic-research CSV, about 1.8 GB | Schema has an assignee state field; the Puerto Rico row count was not measured |
+| `fara_efile_bulk` | MS02, MS08 | DOJ eFile bulk CSV, daily, no key | No active record has a Puerto Rico nexus in structured fields |
+
+### Findings
+
+1. **The largest measured royalty flow leaves Puerto Rico.**
+   - The balance of payments reports 6,068.5 million USD paid in FY2023 (preliminary) for the
+     use of intellectual property, against 76.1 million received.
+   - Payments rose from 1,336.0 million in FY2018 to 6,811.8 million in FY2021.
+   - FY2014–2017 print as 0.0, which reads as not measured rather than zero.
+   - The figure is a territory-level aggregate with no counterpart or company detail, so it
+     supports MS19 Economic Dependencies but cannot name payers or payees.
+2. **Patent assignments show ownership transfers, not royalties.** The USPTO dataset records who
+   acquires a patent and where the assignee is. It would let MS24 and MS07 trace intellectual
+   property owned by Puerto Rico parties. Its Puerto Rico coverage was not measured, and the
+   PatentsView API host did not connect from this environment.
+3. **FARA has almost no Puerto Rico nexus in structured data.**
+   - The structured fields hold 20 historical foreign-principal rows (registered 1943–1985) and
+     10 registrants located in Puerto Rico, all terminated. None is active.
+   - Six rows list Puerto Rico itself as the "country represented", although Puerto Rico is not
+     a foreign country under FARA. This is a data-quality signal, not a finding about foreign
+     influence.
+   - Current foreign activity on Puerto Rico matters, if any, would appear only in the text of
+     filed documents (`FARA_All_RegistrantDocs`).
+
+### What remains open
+
+- `pr_bop_ip_charges` is the only candidate that puts real data into MS24. Registering it
+  needs a parser for the PDF tables.
+- The USPTO Puerto Rico row count.
+- A text search of FARA documents for Puerto Rico activity. This is out of scope until a use
+  case needs it.
 
