@@ -362,7 +362,7 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 |---|---:|
 | `code` | 48 |
 | `config/government_entities/relationship_types.yml` | 25 |
-| `moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES` | 6 |
+| `_MONEY_FLOW_RELATION_TYPES` in `moneysweep/entity_network/policy.py` | 6 |
 | `schemas/canonical_v1/edges.schema.json` | 15 |
 | `schemas/entity_parent_map.schema.json` | 4 |
 | `schemas/government_entity_relationships.schema.json` | 25 |
