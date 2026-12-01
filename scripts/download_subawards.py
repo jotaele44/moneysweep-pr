@@ -121,16 +121,27 @@ def _session() -> requests.Session:
 # ---------------------------------------------------------------------------
 
 
+class _SubawardFetchError(RuntimeError):
+    """A USASpending request failed, as opposed to returning no results."""
+
+
 def _fetch_page(session: requests.Session, payload: dict, logger) -> dict | None:
     return http_post_json(session, USASPENDING_URL, payload, logger=logger, config=_HTTP)
 
 
 def _paginate(session: requests.Session, base_payload: dict, logger) -> list[dict]:
+    """Return every record for ``base_payload``.
+
+    A successful response with no results ends pagination normally. A failed
+    request (``_fetch_page`` returns ``None``) raises ``_SubawardFetchError`` on
+    any page, so a failure is never mistaken for an empty slice or a short one.
+    """
+
     def _fetch(page):
         payload = {**base_payload, "page": page}
         data = _fetch_page(session, payload, logger)
         if data is None:
-            return PageResult([], None)
+            raise _SubawardFetchError(f"request failed on page {page}")
         results = data.get("results", [])
         if not results:
             return PageResult([], None)
@@ -213,11 +224,13 @@ def download_window(
 ) -> dict:
     """Download subawards for one time window (two passes: grants then contracts)."""
     label = window["label"]
-    stats = {"window": label, "grant_rows": 0, "contract_rows": 0, "errors": []}
+    stats = {"window": label, "grant_rows": 0, "contract_rows": 0, "errors": [], "warnings": []}
 
-    for type_group, type_codes in [
-        ("grants", GRANT_TYPE_CODES),
-        ("contracts", CONTRACT_TYPE_CODES),
+    # (file label, stats key, award type codes). The stats keys must match the
+    # "grant_rows"/"contract_rows" that _run() sums into raw_rows.
+    for type_group, rows_key, type_codes in [
+        ("grants", "grant_rows", GRANT_TYPE_CODES),
+        ("contracts", "contract_rows", CONTRACT_TYPE_CODES),
     ]:
         fname = f"subawards_{type_group}_{label}.csv"
         fpath = raw_dir / fname
@@ -229,25 +242,34 @@ def download_window(
             except Exception:
                 rows = 0
             logger.info(f"  Skipping {fname} (exists, {rows} rows)")
-            stats[f"{type_group}_rows"] = rows
+            stats[rows_key] = rows
             continue
 
         logger.info(
             f"  Fetching {fname} ({window['start_date']} to {window['end_date']}, type={type_group})"
         )
         payload = _build_payload(window, type_codes)
-        results = _paginate(session, payload, logger)
+        try:
+            results = _paginate(session, payload, logger)
+        except _SubawardFetchError as exc:
+            # Leave any earlier raw file in place: it stays authoritative.
+            logger.error(f"  Fetch failed for {fname}: {exc}")
+            stats["errors"].append(f"{fname}: fetch failed ({exc})")
+            continue
 
         if not results:
+            # A successful response with no rows. Expected for the earliest
+            # window: USAspending has little subaward data before FFATA
+            # reporting began (FY2008-FY2010). Not a failure.
             logger.warning(f"  No results for {fname}")
-            stats["errors"].append(f"{fname}: no results")
+            stats["warnings"].append(f"{fname}: no results")
             pd.DataFrame(columns=MASTER_COLUMNS).to_csv(fpath, index=False, encoding="utf-8")
             continue
 
         df = _results_to_df(results, fname)
         raw_dir.mkdir(parents=True, exist_ok=True)
         df.to_csv(fpath, index=False, encoding="utf-8")
-        stats[f"{type_group}_rows"] = len(df)
+        stats[rows_key] = len(df)
         logger.info(f"  Saved {len(df)} rows → {fname}")
 
     return stats
@@ -325,6 +347,7 @@ def _run(root: Path | None = None, force: bool = False, fy_start: int | None = N
 
     session = _session()
     all_errors = []
+    all_warnings = []
     total_rows = 0
     window_stats = []
 
@@ -339,10 +362,12 @@ def _run(root: Path | None = None, force: bool = False, fy_start: int | None = N
                 "grant_rows": 0,
                 "contract_rows": 0,
                 "errors": [str(e)],
+                "warnings": [],
             }
 
         total_rows += stats.get("grant_rows", 0) + stats.get("contract_rows", 0)
         all_errors.extend(stats["errors"])
+        all_warnings.extend(stats.get("warnings", []))
         window_stats.append(stats)
         logger.info("")
 
@@ -357,6 +382,7 @@ def _run(root: Path | None = None, force: bool = False, fy_start: int | None = N
         "master_path": str(master_path),
         "raw_dir": str(raw_dir),
         "errors": all_errors,
+        "warnings": all_warnings,
         "windows": window_stats,
         "status": "OK" if int(master_rows) > 0 else "EMPTY",
     }
@@ -367,9 +393,11 @@ def _run(root: Path | None = None, force: bool = False, fy_start: int | None = N
     logger.info(f"  Raw rows:    {total_rows:,}")
     logger.info(f"  Master rows: {master_rows:,}")
     logger.info(f"  Errors:      {len(all_errors)}")
-    if all_errors:
-        for err in all_errors:
-            logger.warning(f"    {err}")
+    logger.info(f"  Warnings:    {len(all_warnings)}")
+    for err in all_errors:
+        logger.error(f"    {err}")
+    for warning in all_warnings:
+        logger.warning(f"    {warning}")
 
     return summary
 
@@ -395,7 +423,6 @@ def main() -> int:
     args = parser.parse_args()
 
     summary = _run(force=args.force, fy_start=args.fy_start)
-    bool(summary.get("errors"))
     status = str(summary.get("status", "EMPTY"))
     rows_ingested = int(summary.get("master_rows", 0) or 0)
     retry_allowed_empty_success = bool(
@@ -416,6 +443,11 @@ def main() -> int:
     print(f"  rows_ingested={rows_ingested}")
     print("  production_inputs_staged=0")
     print(f"  validation_status={validation_status}")
+    warnings = summary.get("warnings") or []
+    if warnings:
+        print(f"  Warnings ({len(warnings)}):")
+        for warning in warnings:
+            print(f"    {warning}")
     if summary["errors"]:
         print(f"  Errors ({len(summary['errors'])}):")
         for err in summary["errors"]:
