@@ -118,6 +118,28 @@ sources:
     dedupe_method: sha256
     freshness_sla_hours: 2880
 
+  # legislapr.com is a JavaScript-rendered app, so a scheduled probe with no
+  # input fetches page-shell noise (docs/CERTIFICATION_STATUS.md). The probe
+  # only produces records from an operator-supplied list of measure URLs, so
+  # it runs when that list is dropped or changed, not on the registry's weekly
+  # cadence (which ran it with no arguments and failed every week).
+  - source_id: legislapr_discovery
+    trigger_type: file_drop
+    enabled: true
+    runner: scripts/probe_legislapr_detail.py
+    runner_args:
+      - "--input"
+      - "data/manual/legislapr/measure_urls.txt"
+    watch_paths:
+      - data/manual/legislapr/
+    filename_patterns:
+      - "measure_urls.txt"
+    dedupe_method: sha256
+    freshness_sla_hours: 2880
+    notes: >-
+      legislapr.com is JS-rendered; a scheduled probe has no input. Runs when an
+      operator drops or changes data/manual/legislapr/measure_urls.txt.
+
   # -- Derived sources: run only after successful upstream completion or a
   #    material upstream output change.
   - source_id: prasa_contracts_master
