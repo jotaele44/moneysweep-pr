@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PRII_TEMPLATE_REF: 9adf06d31ddffef1010d3d6461373ca3300f48be
+      PRII_TEMPLATE_REF: 7f75e49e91e61cc704baabf43bf8bd0afaa4211a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch pinned canonical templates outside workspace
