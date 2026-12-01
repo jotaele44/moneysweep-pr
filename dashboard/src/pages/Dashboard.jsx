@@ -15,6 +15,7 @@ import OwnershipDeepDive from '@/components/OwnershipDeepDive'
 import ProgramTimeline from '@/components/ProgramTimeline'
 import ResearchLenses from '@/components/ResearchLenses'
 import brandMark from "@/assets/icon-64.png?inline";
+import { scrollRegion } from '@/lib/scrollRegion'
 
 const PROGRAM_TIMELINE = [
   { id:'money-ingest', phase:'NOW', title:'Public-money source intake', detail:'Freeze and ingest contract, award, vendor, payment, and entity source manifestations.', category:'Acquisition' },
@@ -60,6 +61,8 @@ export default function Dashboard() {
         <Tabs value={tab} onValueChange={setTab} className="flex h-full flex-col">
           <div className="overflow-x-auto pb-1">
             <TabsList className={`grid h-auto min-w-[880px] ${OFFLINE ? 'grid-cols-9' : 'grid-cols-12'} bg-card`}>
+          <div {...scrollRegion('Dashboard tabs')} className="overflow-x-auto pb-1">
+            <TabsList className={`grid h-auto min-w-[880px] ${OFFLINE ? 'grid-cols-9' : 'grid-cols-11'} bg-card`}>
               <TabsTrigger value="activity" className={triggerClass}>Activity</TabsTrigger>
               <TabsTrigger value="contracts" className={triggerClass}>Contracts</TabsTrigger>
               <TabsTrigger value="leaderboards" className={triggerClass}>Top Entities</TabsTrigger>
