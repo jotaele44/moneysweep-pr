@@ -291,7 +291,8 @@
           "scripts/validate_live_fetch_dispatch.py",
           "scripts/check_status_freshness.py",
           "scripts/run_automatable_sources_scoped.py",
-          "moneysweep/orchestrator/cli_legacy.py"
+          "moneysweep/orchestrator/cli_legacy.py",
+          "moneysweep/runtime/credential_registry.py"
         ]
       },
       "tests": {
@@ -299,9 +300,15 @@
           "tests/test_live_fetch_dispatch.py",
           "tests/test_materializer_credential_scope.py",
           "tests/test_status_freshness.py",
-          "tests/test_workflow_static_validation.py"
+          "tests/test_workflow_static_validation.py",
+          "tests/test_credential_registry.py"
         ]
-      }
+      },
+      "candidate_ids": [
+        "python_module:moneysweep/runtime/credential_registry.py",
+        "python_symbol:moneysweep/runtime/credential_registry.py:CredentialSpec",
+        "python_symbol:moneysweep/runtime/credential_registry.py:credential_spec"
+      ]
     },
     {
       "id": "entity-product-comparison-audit",
@@ -1506,17 +1513,24 @@
       "classification": "internal",
       "status": "active",
       "requires_terminal": false,
-      "rationale": "Additive cross-sector graph semantics, sector profiles, and fail-closed ingestion policy. This slice is backend infrastructure only and exposes no new human-facing workflow.",
+      "rationale": "Additive cross-sector graph semantics plus fail-closed MII v0.3 provisional ingestion/reconciliation. This remains internal backend/analysis infrastructure and exposes no new human-facing workflow.",
       "backend": {
         "files": [
           "moneysweep/entity_network/__init__.py",
           "moneysweep/entity_network/models.py",
-          "moneysweep/entity_network/policy.py"
+          "moneysweep/entity_network/policy.py",
+          "moneysweep/entity_network/mii_v03.py"
         ]
       },
       "tests": {
         "backend": [
-          "tests/test_entity_network_kernel.py"
+          "tests/test_entity_network_kernel.py",
+          "tests/test_mii_v03_reference_ingestion.py"
+        ]
+      },
+      "analysis": {
+        "files": [
+          "scripts/import_mii_v03_reference.py"
         ]
       }
     },
