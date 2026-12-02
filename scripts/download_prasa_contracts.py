@@ -19,7 +19,8 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.config import PROJECT_ROOT, setup_logging
+from scripts import config
+from scripts.config import setup_logging
 from scripts.ingest_prasa import _run as ingest_prasa
 
 SOURCE_URL = (
@@ -202,7 +203,7 @@ def run(root: Path | None = None, *, force: bool = False) -> dict[str, Any]:
     del (
         force
     )  # retained for producer compatibility; this fixed authoritative snapshot is re-fetched
-    root = Path(root) if root is not None else PROJECT_ROOT
+    root = Path(root) if root is not None else config.PROJECT_ROOT
     logger = setup_logging("download_prasa_contracts")
     raw_dir = root / "data/raw/PRASA"
     pdf_path = raw_dir / "Contratos_Vigentes_2024-09-24.pdf"
@@ -297,7 +298,7 @@ def run(root: Path | None = None, *, force: bool = False) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=PROJECT_ROOT)
+    parser.add_argument("--root", type=Path, default=config.PROJECT_ROOT)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     report = run(args.root, force=args.force)
