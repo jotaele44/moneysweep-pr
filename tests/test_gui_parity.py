@@ -147,6 +147,19 @@ router = APIRouter(prefix="/leaderboards", tags=["leaderboards"])
 
 @router.get("/top")
 def top():
+    return []
+""".strip()
+            + "\n",
+        )
+        manifest = self._manifest()
+        candidates = parity.discover_candidates(self.root, manifest)
+        endpoint_ids = {
+            item["id"]
+            for item in candidates
+            if item["kind"] == "backend_endpoint"
+        }
+        self.assertIn("backend_endpoint:GET:/leaderboards/top", endpoint_ids)
+
     def test_listing_symbols_narrows_the_file_binding(self) -> None:
         manifest = self._manifest()
         manifest["capabilities"][0]["backend"]["symbols"] = [
