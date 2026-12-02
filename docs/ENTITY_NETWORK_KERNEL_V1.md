@@ -57,7 +57,8 @@ proof.
 3. Sector membership is N:N and is not identity evidence.
 4. Dependency != money flow.
 5. Parent != beneficial owner.
-6. Unknown amount remains null; it is never rewritten as zero.
+6. Unknown amount remains null; it is never rewritten as zero. A known amount is an exact
+   decimal string; floats are rejected.
 7. Tied top identity evidence remains UNRESOLVED.
 8. Exact duplicate sector-membership observations fail closed.
 9. Unintended many-to-many joins fail closed.
