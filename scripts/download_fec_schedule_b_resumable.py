@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd
 import requests
 
-from scripts.config import PROJECT_ROOT, setup_logging
+import scripts.config as config
 
 FEC_URL = "https://api.open.fec.gov/v1/schedules/schedule_b/"
 START_CYCLE = 2000
@@ -166,7 +166,7 @@ def assemble(checkpoint_dir: Path, output: Path) -> pd.DataFrame:
 
 
 def run(root: Path, resume: bool) -> dict[str, Any]:
-    logger = setup_logging("download_fec_schedule_b_resumable")
+    logger = config.setup_logging("download_fec_schedule_b_resumable")
     processed = root / "data/staging/processed"
     committees = committee_ids(processed / "pr_fec_committees.csv")
     output = processed / "pr_fec_disbursements.csv"
@@ -288,7 +288,7 @@ def run(root: Path, resume: bool) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=PROJECT_ROOT)
+    parser.add_argument("--root", type=Path, default=config.PROJECT_ROOT)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     result = run(args.root, args.resume)
