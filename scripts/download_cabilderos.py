@@ -19,7 +19,7 @@ from lxml import html as lxml_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.config import PROJECT_ROOT, setup_logging
+import scripts.config as config
 from scripts.ingest_cabilderos import _run as ingest_cabilderos
 
 REGISTRY_URL = "https://registrodecabilderos.pr.gov/Lobbyist/Details"
@@ -192,8 +192,8 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
 
 def run(root: Path | None = None, *, force: bool = False) -> dict[str, Any]:
     del force  # retained for producer/CLI compatibility; authoritative acquisition always refreshes
-    root = Path(root) if root is not None else PROJECT_ROOT
-    logger = setup_logging("download_cabilderos")
+    root = Path(root) if root is not None else config.PROJECT_ROOT
+    logger = config.setup_logging("download_cabilderos")
     raw_dir = root / "data/raw/Cabilderos"
     html_path = raw_dir / "justice_registry.html"
     raw_csv = raw_dir / "justice_registry.csv"
@@ -287,7 +287,7 @@ def run(root: Path | None = None, *, force: bool = False) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=PROJECT_ROOT)
+    parser.add_argument("--root", type=Path, default=config.PROJECT_ROOT)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     report = run(args.root, force=args.force)
