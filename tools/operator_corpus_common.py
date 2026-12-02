@@ -254,8 +254,6 @@ def validate_receipt(receipt: dict[str, Any]) -> list[str]:
         if not isinstance(artifacts, list) or (required and not artifacts):
             errors.append(f"receipt_{key}_missing")
             return
-        if artifacts is None:
-            return
 
         seen_paths: set[str] = set()
         allowed_artifact = {"path", "sha256", "bytes", "rows", "content_type"}
