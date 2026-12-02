@@ -1,4 +1,5 @@
 {
+  "extension_id": "fec-schedule-b-reacquisition-v1",
   "capabilities": [
     {
       "id": "fec-schedule-b-certified-reacquisition",

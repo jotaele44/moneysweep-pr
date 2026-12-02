@@ -1,4 +1,5 @@
 {
+  "extension_id": "prasa-public-acquisition-v1",
   "capabilities": [
     {
       "id": "prasa-official-transition-contract-acquisition",

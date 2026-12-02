@@ -90,7 +90,8 @@ the `source_update_policy` overlay is authoritative at controller runtime.
 
 `file_drop` sources are operator-supplied — no credentialed scraping. Drop a
 file into the source's declared `watch_paths` (e.g. `data/raw/Cabilderos/` for
-`pr_cabilderos`). Then:
+`pr_cabilderos`, or `data/manual/legislapr/measure_urls.txt` for
+`legislapr_discovery`). Then:
 
 ```bash
 python3 scripts/update_sources.py scan-drops     # report candidate files + hashes (read-only)
