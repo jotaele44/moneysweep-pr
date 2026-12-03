@@ -117,10 +117,10 @@
       "sha256": "2ef854bfbf37e8b070485dd7cb1fcfb23136db126484327ede34adfdf5faeeaa"
     }
   ],
-  "generated_at": "2026-12-02T18:54:34Z",
+  "generated_at": "2026-12-03T01:45:27Z",
   "generated_by": {
-    "node": "v22.23.5",
-    "npm": "10.9.9"
+    "node": "v22.22.2",
+    "npm": "10.9.7"
   },
   "schema_version": "moneysweep_prebuilt_dashboard_v1",
   "source_fingerprint": "b3e22a5feab8190cba78e0d1b686d002c1d6266db4f3debfdd804d20a1dea009",
