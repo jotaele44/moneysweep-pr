@@ -111,7 +111,8 @@ def test_membership_batch_gates():
 def test_conflicting_manifestations_of_one_identity_fail_closed():
     with pytest.raises(FinancialIntelligenceError, match="conflicting manifestations"):
         unique_total([tx(), tx(amount="250.00")])
-    assert unique_total([tx(), tx()])["counted"] == 1
+    with pytest.raises(FinancialIntelligenceError, match="repeated"):
+        unique_total([tx(), tx()])
 
 
 # --- amounts, disclosure and valuation ---------------------------------------
@@ -217,6 +218,21 @@ def test_equivalent_amounts_compare_numerically():
 )
 def test_direction_comes_only_from_resolved_jurisdictions(origin, destination, expected):
     assert geographic_direction(origin, destination) is expected
+
+
+@pytest.mark.parametrize(
+    "origin,destination,performance,expected",
+    [
+        ("US", "US", "PR", FlowDirection.PERFORMED_IN_PR),
+        ("US", "US", "US", FlowDirection.NO_PR_NEXUS),
+        ("US", "US", None, FlowDirection.NO_PR_NEXUS),
+        ("US", "PR", "PR", FlowDirection.INBOUND),
+        ("PR", "US", "PR", FlowDirection.OUTBOUND),
+        ("US", None, "PR", FlowDirection.UNRESOLVED),
+    ],
+)
+def test_place_of_performance_only_refines_no_nexus(origin, destination, performance, expected):
+    assert geographic_direction(origin, destination, performance) is expected
 
 
 def test_guarantees_and_asset_swaps_never_enter_a_cash_total():
