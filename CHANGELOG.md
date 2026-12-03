@@ -26,6 +26,29 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **V2 source discovery for foreign agents and intellectual property.** Three candidates are
+  added to the not-yet-registered backlog (`reports/financial_source_coverage_gaps.{csv,md}`):
+  the Puerto Rico balance-of-payments IP charges, USPTO patent assignments and the DOJ FARA
+  bulk files. They are bound to domains in the coverage report; MS24 gains its first
+  candidates. Research only; nothing is registered or ingested. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 15.
+- **V3 relationship vocabulary crosswalk.** `scripts/build_relationship_vocabulary_crosswalk.py`
+  inventories every relationship term the repository declares or emits (151 terms in
+  8 vocabularies, plus 13 computed emitter sites) and
+  checks it against `registries/relationship_vocabulary_crosswalk_v1.yaml`, which maps each term to
+  one of 40 canonical concepts. Report: `reports/relationship_vocabulary_crosswalk_v1.md`.
+  A map only; no schema or emitter changes. See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
+  section 14.
+- **V1 real-data validation of the financial-intelligence kernel (MS03).**
+  `scripts/validate_financial_intelligence_ms03.py` runs FY2025 USAspending prime contracts and
+  subawards for Puerto Rico through the kernel and writes
+  `reports/financial_intelligence_ms03_validation_v1.{json,md}`. It found reused subaward ids that
+  collapse silently, a place-of-performance gap in flow direction, and two out-of-date USAspending
+  adapters. See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 13.
+- **Financial-intelligence decisions (2026-11-30).** Places the five domains the proposal left
+  unprioritized (MS04 and MS09 at P1, MS05 and MS20 at P2, MS23 at P3), binds `opm_fedscope` to
+  MS04 Public Expenditures, and records why `cms_open_payments` stays out of scope. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` sections 4 and 6.
 - **Financial and economic intelligence scope v1 (candidate, not adopted).** Adds a 25-domain
   ontology (`registries/financial_intelligence_ontology_v1.json`), an isolated
   `moneysweep.financial_intelligence` kernel (transaction identity with N:N domain projection,
@@ -34,6 +57,18 @@ A bump to the **federation export** version is what the release-tagging workflow
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
 
 ### Changed
+- **V1 decisions applied.** The financial-intelligence kernel refuses every repeated source
+  record identity, not only conflicting ones, so distinct rows can no longer collapse silently.
+  Flow direction takes place of performance as a tie-breaker and reports `PERFORMED_IN_PR` when
+  both parties are outside Puerto Rico but the work is done there.
+- **USAspending adapters fixed.** `usaspending_subawards` returned HTTP 422 from the live API; it
+  now sends one request per award-type group with `spending_level: "subawards"` and adds an
+  `award_type_group` column, `Sub-Recipient UEI` and `Sub-Award Primary Place of Performance`.
+  `usaspending_prime` and the grant adapters that share its fields now request `Recipient UEI`,
+  which the endpoint fills, and still output it as `recipient_uei`.
+- **`MoneyFlowObservation.amount` is an exact decimal string.** It was a `float`, which cannot
+  hold cents exactly and disagreed with `financial_classification_v1`. Floats, non-finite values
+  and negative amounts are rejected. No code outside the entity-network kernel used the field.
 - **Desktop runtime moves to `prii-desktop` 0.3.0, so the Launch Pad is live.**
   The template-drift pin moves from thehub-pr `76d3c08` to `f620d8d` (main,
   after thehub-pr#446 and #451), and the re-render changes four rendered files.

@@ -4,14 +4,14 @@
   "row_classification": "OPEN",
   "certification": "WITHHELD",
   "denominator": {
-    "audit_rows": 172,
+    "audit_rows": 175,
     "registry_sources": 167,
-    "not_considered_candidates": 5,
-    "bound": 164,
-    "explicitly_unbound": 8,
+    "not_considered_candidates": 8,
+    "bound": 168,
+    "explicitly_unbound": 7,
     "unclassified": 0,
     "conserved": true,
-    "audit_sha256": "26693aeb72b98e89fd0e247d19fc62944d78f9079ff1a49c23c42ae0671685d9",
+    "audit_sha256": "b4bf059695275190024ee8a74d6cdb5009554065b2f5b5a74143fa974470cc2f",
     "matches_frozen_bindings": true
   },
   "unclassified_sources": [],
@@ -33,7 +33,7 @@
     "MS24",
     "MS25"
   ],
-  "sources_in_multiple_domains": 25,
+  "sources_in_multiple_domains": 28,
   "domains": {
     "MS01": {
       "name": "Political Finance",
@@ -64,12 +64,14 @@
       "priority": "EXISTING_SCOPE",
       "registered_sources": 2,
       "materializing_sources": 1,
-      "not_considered_candidates": 0,
+      "not_considered_candidates": 1,
       "by_audit_status": {
+        "not_considered": 1,
         "queued_manual": 1,
         "wired_materializing": 1
       },
       "sources": [
+        "fara_efile_bulk",
         "lda",
         "pr_cabilderos"
       ]
@@ -111,14 +113,14 @@
     },
     "MS04": {
       "name": "Public Expenditures",
-      "priority": "UNASSIGNED",
-      "registered_sources": 10,
+      "priority": "P1",
+      "registered_sources": 11,
       "materializing_sources": 0,
       "not_considered_candidates": 0,
       "by_audit_status": {
         "queued_manual": 2,
         "wired_needs_key": 3,
-        "wired_ready_unmaterialized": 5
+        "wired_ready_unmaterialized": 6
       },
       "sources": [
         "ases_plan_vital",
@@ -128,6 +130,7 @@
         "legislative_fiscal_link_candidates",
         "municipal_finance",
         "oatrh_payroll",
+        "opm_fedscope",
         "pr_pensions",
         "sf133_budget_execution",
         "usace_civil_works"
@@ -135,7 +138,7 @@
     },
     "MS05": {
       "name": "Public Revenues",
-      "priority": "UNASSIGNED",
+      "priority": "P2",
       "registered_sources": 18,
       "materializing_sources": 0,
       "not_considered_candidates": 2,
@@ -195,8 +198,9 @@
       "priority": "P1",
       "registered_sources": 7,
       "materializing_sources": 1,
-      "not_considered_candidates": 0,
+      "not_considered_candidates": 1,
       "by_audit_status": {
+        "not_considered": 1,
         "queued_manual": 1,
         "wired_materializing": 1,
         "wired_needs_key": 1,
@@ -209,7 +213,8 @@
         "sam_entities",
         "sec_edgar",
         "sec_equity_identity_v2",
-        "sec_officers"
+        "sec_officers",
+        "uspto_patent_assignments"
       ]
     },
     "MS08": {
@@ -217,14 +222,16 @@
       "priority": "P1",
       "registered_sources": 5,
       "materializing_sources": 2,
-      "not_considered_candidates": 0,
+      "not_considered_candidates": 1,
       "by_audit_status": {
+        "not_considered": 1,
         "wired_materializing": 2,
         "wired_ready_unmaterialized": 3
       },
       "sources": [
         "estadisticas_pr_external_trade",
         "exim_bank",
+        "fara_efile_bulk",
         "ftz_board_pr",
         "gleif_lei",
         "ocif_guide_financial_classes"
@@ -232,7 +239,7 @@
     },
     "MS09": {
       "name": "US Mainland Connections",
-      "priority": "UNASSIGNED",
+      "priority": "P1",
       "registered_sources": 4,
       "materializing_sources": 0,
       "not_considered_candidates": 0,
@@ -451,14 +458,16 @@
       "priority": "P4",
       "registered_sources": 2,
       "materializing_sources": 1,
-      "not_considered_candidates": 0,
+      "not_considered_candidates": 1,
       "by_audit_status": {
+        "not_considered": 1,
         "wired_materializing": 1,
         "wired_ready_unmaterialized": 1
       },
       "sources": [
         "estadisticas_pr_external_trade",
-        "ftz_board_pr"
+        "ftz_board_pr",
+        "pr_bop_ip_charges"
       ]
     },
     "MS19": {
@@ -466,17 +475,19 @@
       "priority": "P4",
       "registered_sources": 1,
       "materializing_sources": 0,
-      "not_considered_candidates": 0,
+      "not_considered_candidates": 1,
       "by_audit_status": {
+        "not_considered": 1,
         "wired_needs_key": 1
       },
       "sources": [
-        "eia_power_sector"
+        "eia_power_sector",
+        "pr_bop_ip_charges"
       ]
     },
     "MS20": {
       "name": "Financial Compliance",
-      "priority": "UNASSIGNED",
+      "priority": "P2",
       "registered_sources": 8,
       "materializing_sources": 0,
       "not_considered_candidates": 0,
@@ -530,7 +541,7 @@
     },
     "MS23": {
       "name": "Nonprofit & Philanthropic Finance",
-      "priority": "UNASSIGNED",
+      "priority": "P3",
       "registered_sources": 2,
       "materializing_sources": 0,
       "not_considered_candidates": 0,
@@ -547,9 +558,14 @@
       "priority": "P5",
       "registered_sources": 0,
       "materializing_sources": 0,
-      "not_considered_candidates": 0,
-      "by_audit_status": {},
-      "sources": []
+      "not_considered_candidates": 2,
+      "by_audit_status": {
+        "not_considered": 2
+      },
+      "sources": [
+        "pr_bop_ip_charges",
+        "uspto_patent_assignments"
+      ]
     },
     "MS25": {
       "name": "Historical Economic Intelligence",
@@ -568,12 +584,11 @@
   },
   "unbound": {
     "centinelas_pre_official_signals": "Pre-official signal intake from another producer; not a financial record until officialized.",
-    "cms_open_payments": "Industry payments to clinicians; no domain in the 25 covers it without a decision.",
+    "cms_open_payments": "Private industry payments to named physicians and teaching hospitals: not public money, and binding it would admit individual-level records the person-data scope rule restricts. Out of scope until a health-sector influence lens is decided.",
     "fred_timeseries": "Macroeconomic reference series; context, not an entity-level relationship.",
     "legislapr_discovery": "Legislative discovery surface; supports fiscal-link candidates but carries no transaction.",
     "legislapr_sessions": "Legislative session metadata; no transaction.",
     "legislative_canonical_sources": "Legislative canonical-source registry; no transaction.",
-    "opm_fedscope": "Federal workforce statistics; no domain in the 25 covers it without a decision.",
     "osl_sutra_crosswalk": "Legislative identifier crosswalk; no transaction."
   }
 }
