@@ -1755,10 +1755,10 @@
     },
     {
       "id": "pr-grid-v2-cell-profile-api",
-      "classification": "internal",
+      "classification": "analysis",
       "status": "active",
       "requires_terminal": false,
-      "rationale": "Read-only, receipt-verified PR Grid V2 Cell_Profile access and immutable grid-identity exposure. It is an internal federation/spatial contract surface, not a separate operator GUI. Canonical cross-domain cell handoff remains TheHub; geometry remains Spiderweb-only.",
+      "rationale": "Read-only, receipt-verified PR Grid V2 Cell_Profile results and the immutable pinned grid identity, inspectable in the dashboard's Grid Cells tab: a Cell_ID entry validated against the pinned grid, the identity and provenance tiles, each profile's data, coverage and storage states (NO_DATA shown as not a verified zero), the fail-closed 503 detail with Retry, and the Spiderweb hand-off path. Canonical cross-domain cell handoff remains TheHub; geometry remains Spiderweb-only, and the view never draws or generates cells.",
       "backend": {
         "files": [
           "server/backend/grid_v2_api.py"
@@ -1772,14 +1772,41 @@
           "server/backend/grid_v2_api.py:grid_identity_response"
         ]
       },
+      "frontend": {
+        "routes": [
+          "/"
+        ],
+        "e2e_routes": [
+          "/"
+        ],
+        "components": [
+          "dashboard/src/components/GridCellProfile.jsx",
+          "dashboard/src/lib/gridCellId.js",
+          "dashboard/src/lib/api.js",
+          "dashboard/src/lib/hooks.js"
+        ],
+        "discoverability": [
+          "dashboard/src/pages/Dashboard.jsx"
+        ]
+      },
       "tests": {
         "backend": [
           "tests/test_pr_grid_v2_api.py"
         ],
         "contract": [
           "tests/test_gui_parity.py"
+        ],
+        "e2e": [
+          "dashboard/tests/grid-cell-profile.spec.mjs"
         ]
-      }
+      },
+      "candidate_ids": [
+        "gui_control:dashboard/src/components/GridCellProfile.jsx:button#06508ba82d7e",
+        "gui_control:dashboard/src/components/GridCellProfile.jsx:button#f78a8a5df88a",
+        "gui_control:dashboard/src/components/GridCellProfile.jsx:form#1cff81200bd3",
+        "gui_control:dashboard/src/components/GridCellProfile.jsx:input#4a650e1525f4",
+        "gui_control:dashboard/src/components/GridCellProfile.jsx:select#333880bdcdd9"
+      ]
     }
   ],
   "exceptions": [
