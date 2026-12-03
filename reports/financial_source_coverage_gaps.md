@@ -71,6 +71,9 @@ table because they were already promoted — see "Update (promotions)" above._
 | 3 | `hmda_ffiec` | Home Mortgage Disclosure Act loan-application register — mortgage credit flows in PR | The registry has institution-health sources (`fdic`, `ncua`, `fhlb`) but no **mortgage-origination** flow. Adjacent to the `lihtc` / `nmtc` / `opportunity_zones` housing-finance lens. | FFIEC/CFPB modified-LAR bulk + Data Browser | P2 |
 | 4 | `prac_pandemic_oversight` | PRAC consolidated pandemic spending (SLFRF, SVOG, RRF, PPP) + IG findings | **High overlap** with existing `slfrf` / `sba_ppp` / `usaspending`. Worth it only as a curated pandemic-tag crosswalk + oversight-findings layer, not a primary source. | PandemicOversight.gov Data Exports | P2 |
 | 5 | `pr_ui_trust_fund` | PR DOL Unemployment Insurance Trust Fund — employer payroll-tax contributions and fund balances | Federal Disaster Unemployment Assistance is already covered via FEMA; the territorial UI trust fund itself (contributions/balances) is not. | US DOL ETA UI financial data (oui.doleta.gov) + PR DOL | P2 |
+| 6 | `pr_bop_ip_charges` | Charges for the use of intellectual property in the Puerto Rico balance of payments: 6,068.5 paid and 76.1 received, USD millions, FY2023 (preliminary) | The only measured royalty flow found for Puerto Rico, and the first source for MS24 Intellectual Property & Royalties. Territory-level aggregate in PDF tables; FY2014–2017 print as 0.0, which reads as not measured. | Planning Board *Balanza de Pagos* PDF, Tables 1 and 4 | **P1** |
+| 7 | `uspto_patent_assignments` | Recorded patent ownership transfers with assignee state | Shows who acquires Puerto Rico patents, not royalty amounts. Puerto Rico row count not yet measured. | USPTO economic-research CSV (about 1.8 GB) | P2 |
+| 8 | `fara_efile_bulk` | Foreign agents and their foreign principals | No active record has a Puerto Rico nexus in structured fields (measured 2026-11-30): 20 historical foreign-principal rows (1943–1985) and 10 terminated registrants. Puerto Rico activity would appear only in filed document text. | DOJ FARA eFile bulk CSV, daily, no key | P3 |
 
 ## Notes on method & confidence
 
@@ -82,12 +85,18 @@ table because they were already promoted — see "Update (promotions)" above._
   is a scraper/bulk surface like the existing Hacienda SC-2225 series.
 - Item 4 is deliberately P2: it is mostly a re-cut of data the registry already
   ingests; recommend evaluating it as enrichment rather than a new primary table.
+- Items 6–8 were added on 2026-11-30 by vector V2 (foreign agents and intellectual property).
+  Each URL was fetched from the buildout environment that day; the FARA Puerto Rico counts
+  were measured on the bulk files, and the balance-of-payments values were read from the PDF.
 - Lower-confidence candidates not promoted to the table (need more scoping before
   intake): FFIEC bank Call Reports (institution-level, adjacent to `fdic`); FAA
   AIP airport grants (likely already inside `usaspending`).
 
 ## Sources
 
+- [Puerto Rico Planning Board — Balanza de Pagos 2023 (preliminary)](https://docs.pr.gov/files/JP-Junta%20de%20Planificacion/Programa%20de%20Planificaci%C3%B3n%20Econ%C3%B3mica%20y%20Social/Balanza%20de%20pagos/Balanza-de-Pagos-P2023.pdf)
+- [USPTO — Patent Assignment Dataset](https://www.uspto.gov/ip-policy/economic-research/research-datasets/patent-assignment-dataset)
+- [DOJ — FARA eFile Bulk Data](https://efile.fara.gov/ords/fara/f?p=API:BULKDATA)
 - [Hacienda — IVU/SUT Revenues](https://hacienda.pr.gov/inversionistas/estadisticas-y-recaudos-statistics-and-revenues/ingresos-del-impuesto-sobre-ventas-y-uso-ivu-sales-and-use-tax-sut-revenues)
 - [Census — State & Local Government Finances Datasets](https://www.census.gov/programs-surveys/gov-finances/data/datasets.html)
 - [Census — Data Developers / APIs](https://www.census.gov/data/developers/data-sets.html)

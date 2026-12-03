@@ -1,6 +1,6 @@
 # Financial Data-Source Audit
 
-Registry sources: **167** (financial: **158**, supporting/reference: **9**). Not-yet-considered candidates: **5**.
+Registry sources: **167** (financial: **158**, supporting/reference: **9**). Not-yet-considered candidates: **8**.
 
 _Read-only re-projection of `reports/source_recovery_matrix.csv` + live producer health into money-flow audit buckets. Regenerate with `python3 scripts/build_financial_source_audit.py`._
 
@@ -16,14 +16,14 @@ _Read-only re-projection of `reports/source_recovery_matrix.csv` + live producer
 | `queued_manual` | 39 | 39 | Wired, but waits on an operator-delivered manual export. |
 | `queued_scraper` | 1 | 1 | Declared, but needs a scraping adapter for a PR-gov HTML/PDF surface. |
 | `broken` | 0 | 0 | Producer is missing / fails import / has no callable entrypoint. |
-| `not_considered` | 5 | 0 | Real-world financial source with no registry entry yet. |
+| `not_considered` | 8 | 0 | Real-world financial source with no registry entry yet. |
 
 ## The four questions
 
 1. **Which financial sources are wired?** 155 are wired to a producer — 15 producing output now, 3 able to materialize fully offline from committed inputs, 97 automatable & ready to run (incl. key-gated), 40 wired but queued behind a manual export or scraper.
 2. **Which don't work?** 0 have a structural producer defect (missing / import error / no entrypoint). Runtime correctness beyond import is not verified offline — see caveat below.
 3. **Which aren't set to materialize anything?** 3 produce nothing by design (deferred stubs + semantic duplicates of sibling sources).
-4. **Which haven't even been considered?** 5 real-world financial sources have no registry entry (see `financial_source_coverage_gaps.md`).
+4. **Which haven't even been considered?** 8 real-world financial sources have no registry entry (see `financial_source_coverage_gaps.md`).
 
 > **Caveat:** `producer_importable` is a static import/entrypoint check — it does **not** confirm a producer yields valid rows at run time. With outbound egress blocked in this environment, live-API correctness is unverified; only offline-materializable sources are proven end-to-end.
 
