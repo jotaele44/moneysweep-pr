@@ -8,9 +8,11 @@ sector assignment is not an identity proof.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import Enum
 
 from moneysweep.capital_control.resolution_core import CertificationState, EvidenceBasis
+from moneysweep.financial_classification_v1 import decimal_string
 
 
 class Sector(str, Enum):
@@ -120,14 +122,18 @@ class RelationshipAssertion:
 
 @dataclass(frozen=True)
 class MoneyFlowObservation:
-    """Source observation of money movement; an unknown amount remains None."""
+    """Source observation of money movement; an unknown amount remains None.
+
+    A known amount is an exact decimal string such as "1250.00". Floats are
+    rejected because they cannot hold cents exactly.
+    """
 
     flow_id: str
     payer_entity_id: str
     payee_entity_id: str
     flow_type: str
     source_manifestation_id: str
-    amount: float | None = None
+    amount: str | None = None
     currency: str | None = None
     observed_date: str | None = None
     period_start: str | None = None
@@ -145,9 +151,13 @@ class MoneyFlowObservation:
             raise ValueError("flow_type is required")
         if not self.source_manifestation_id:
             raise ValueError("source_manifestation_id is required")
-        if self.amount is not None and self.amount < 0:
-            raise ValueError("amount cannot be negative")
         if self.amount is not None:
+            if not isinstance(self.amount, str):
+                raise ValueError("amount must be an exact decimal string")
+            normalized = decimal_string(self.amount)
+            if Decimal(normalized) < 0:
+                raise ValueError("amount cannot be negative")
+            object.__setattr__(self, "amount", normalized)
             valid_currency = (
                 self.currency is not None
                 and len(self.currency) == 3
