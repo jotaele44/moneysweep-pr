@@ -40,6 +40,7 @@ class FlowDirection(str, Enum):
     INTERNAL = "INTERNAL"
     UNRESOLVED = "UNRESOLVED"
     NO_PR_NEXUS = "NO_PR_NEXUS"
+    PERFORMED_IN_PR = "PERFORMED_IN_PR"
 
 
 class FlowCharacter(str, Enum):
@@ -164,12 +165,17 @@ def make_transaction(
 
 
 def geographic_direction(
-    origin_jurisdiction: str | None, destination_jurisdiction: str | None
+    origin_jurisdiction: str | None,
+    destination_jurisdiction: str | None,
+    performance_jurisdiction: str | None = None,
 ) -> FlowDirection:
-    """Direction relative to Puerto Rico from resolved party jurisdictions only.
+    """Direction relative to Puerto Rico from resolved party jurisdictions.
 
     The US mainland is external to Puerto Rico for this purpose. An unknown
-    jurisdiction yields UNRESOLVED; it is never defaulted to local or foreign.
+    party jurisdiction yields UNRESOLVED; it is never defaulted to local or
+    foreign. When both parties are outside Puerto Rico but the work is performed
+    there, the result is PERFORMED_IN_PR: the money does not enter Puerto Rico,
+    but the activity it pays for does.
     """
     if not origin_jurisdiction or not destination_jurisdiction:
         return FlowDirection.UNRESOLVED
@@ -181,6 +187,8 @@ def geographic_direction(
         return FlowDirection.INBOUND
     if origin_local:
         return FlowDirection.OUTBOUND
+    if performance_jurisdiction == PUERTO_RICO:
+        return FlowDirection.PERFORMED_IN_PR
     return FlowDirection.NO_PR_NEXUS
 
 
@@ -232,13 +240,24 @@ class TransactionEquivalence:
 
 
 def index_transactions(transactions: Iterable[Transaction]) -> dict[str, Transaction]:
-    """Index by identity; the same identity with different content fails closed."""
+    """Index by identity. Any repeated identity fails closed.
+
+    A source record identity must appear once per manifestation. Two rows with
+    the same identity and different content conflict; two with identical
+    content are still ambiguous, because a source that reuses its record
+    identifiers can describe two real events with the same mapped fields.
+    Refusing both prevents silent collapse.
+    """
     index: dict[str, Transaction] = {}
     for transaction in transactions:
         previous = index.get(transaction.transaction_id)
-        if previous is not None and previous != transaction:
+        if previous is not None:
+            if previous != transaction:
+                raise FinancialIntelligenceError(
+                    "one transaction identity carries conflicting manifestations"
+                )
             raise FinancialIntelligenceError(
-                "one transaction identity carries conflicting manifestations"
+                "a source record identity is repeated; the rows are ambiguous"
             )
         index[transaction.transaction_id] = transaction
     return index
