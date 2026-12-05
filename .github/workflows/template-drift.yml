@@ -15,6 +15,8 @@ jobs:
   drift:
     runs-on: ubuntu-latest
     env:
+      PRII_TEMPLATE_REF: 9adf06d31ddffef1010d3d6461373ca3300f48be
+      PRII_TEMPLATE_REF: 7f75e49e91e61cc704baabf43bf8bd0afaa4211a
       PRII_TEMPLATE_REF: 4f4e84abc999d8ca4d9a0d9329ff35c5225a228c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
