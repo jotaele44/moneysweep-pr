@@ -1,0 +1,1971 @@
+{
+  "code_term_locations": {
+    "AFFILIATED_WITH": [
+      "moneysweep/political_finance/completion.py"
+    ],
+    "AUTHORIZED_COMMITTEE_OF": [
+      "moneysweep/political_finance/completion.py"
+    ],
+    "BOARD_MEMBER_OF": [
+      "scripts/build_graph_export.py",
+      "scripts/build_influence_edges.py"
+    ],
+    "CONTRIBUTED_TO": [
+      "scripts/build_campaign_finance_entities.py"
+    ],
+    "CORPORATE_FAMILY_MEMBER": [
+      "moneysweep/forensics/seed.py"
+    ],
+    "DISBURSED_TO": [
+      "moneysweep/political_finance/flow_graph.py"
+    ],
+    "DONATED_TO": [
+      "moneysweep/political_finance/flow_graph.py"
+    ],
+    "FUNDED_BY": [
+      "scripts/build_edges.py"
+    ],
+    "HOLDS_DEBT": [
+      "scripts/build_edges.py"
+    ],
+    "HOLDS_ROLE_IN": [
+      "scripts/build_edges.py"
+    ],
+    "INDEPENDENT_EXPENDITURE_AGAINST": [
+      "moneysweep/political_finance/flow_graph.py"
+    ],
+    "INDEPENDENT_EXPENDITURE_FOR": [
+      "moneysweep/political_finance/flow_graph.py",
+      "scripts/build_campaign_finance_entities.py"
+    ],
+    "LOBBIES_FOR": [
+      "scripts/build_edges.py",
+      "scripts/build_influence_edges.py"
+    ],
+    "LOCATED_IN": [
+      "scripts/build_edges.py"
+    ],
+    "OPPOSED": [
+      "scripts/build_campaign_finance_entities.py"
+    ],
+    "PARENT_OF": [
+      "scripts/build_graph_export.py"
+    ],
+    "RECEIVES_CONTRACT": [
+      "scripts/build_edges.py"
+    ],
+    "REGISTERED_LOBBYING_FOR": [
+      "scripts/build_graph_export.py"
+    ],
+    "RELATED_TO": [
+      "scripts/build_graph_export.py"
+    ],
+    "RESOLVED_AS": [
+      "moneysweep/political_finance/flow_graph.py"
+    ],
+    "SUCCESSOR_OF": [
+      "moneysweep/forensics/seed.py"
+    ],
+    "SUPPORTED": [
+      "scripts/build_campaign_finance_entities.py"
+    ],
+    "TRANSFERRED_TO": [
+      "moneysweep/political_finance/completion.py"
+    ],
+    "award": [
+      "scripts/network_graph.py"
+    ],
+    "award_recipient": [
+      "scripts/prepare_uploaded_masters.py"
+    ],
+    "awards_to": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "contract_awarded_by": [
+      "scripts/prepare_uploaded_masters.py"
+    ],
+    "contributes_to": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "control": [
+      "scripts/network_graph.py"
+    ],
+    "declared_fiscal_sponsor": [
+      "scripts/ngo_integration.py"
+    ],
+    "direct_parent": [
+      "scripts/download_gleif.py"
+    ],
+    "executes": [
+      "scripts/ngo_integration.py"
+    ],
+    "executes_project": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "fiscal_sponsor_of": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "funded_at": [
+      "scripts/ngo_integration.py"
+    ],
+    "funds_asset": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "funds_ngo": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "group_exemption": [
+      "scripts/ngo_integration.py"
+    ],
+    "hierarchy": [
+      "scripts/network_graph.py"
+    ],
+    "lobbies_for": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "lobbying_client_context": [
+      "scripts/prepare_uploaded_masters.py"
+    ],
+    "located_in": [
+      "scripts/influence_graph_builder.py",
+      "scripts/run_contract_finance_geo_reasoning.py"
+    ],
+    "parent_of": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "received_award_from": [
+      "scripts/run_contract_finance_geo_reasoning.py"
+    ],
+    "received_payment_from": [
+      "scripts/run_contract_finance_geo_reasoning.py"
+    ],
+    "related_to": [
+      "scripts/build_export_streams.py"
+    ],
+    "subawards_to": [
+      "scripts/influence_graph_builder.py"
+    ],
+    "ultimate_parent": [
+      "scripts/download_gleif.py"
+    ],
+    "underwrites": [
+      "scripts/influence_graph_builder.py"
+    ]
+  },
+  "concepts": {
+    "ACTS_AS_AGENT_FOR": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:administers_program_for",
+        "config/government_entities/relationship_types.yml:fiscal_agent_for",
+        "config/government_entities/relationship_types.yml:procurement_agent_for",
+        "schemas/government_entity_relationships.schema.json:administers_program_for",
+        "schemas/government_entity_relationships.schema.json:fiscal_agent_for",
+        "schemas/government_entity_relationships.schema.json:procurement_agent_for"
+      ]
+    },
+    "ADVISES": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:ADVISES",
+        "schemas/graph_edges.schema.json:ADVISED_BY"
+      ]
+    },
+    "AFFILIATED_WITH": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:AFFILIATED_WITH",
+        "code:CORPORATE_FAMILY_MEMBER",
+        "code:group_exemption"
+      ]
+    },
+    "AMENDS": {
+      "family": "IDENTITY_LINEAGE",
+      "terms": [
+        "schemas/graph_edges.schema.json:AMENDED_BY"
+      ]
+    },
+    "AUTHORIZED_COMMITTEE_OF": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:AUTHORIZED_COMMITTEE_OF"
+      ]
+    },
+    "AWARDS": {
+      "family": "PROCUREMENT",
+      "terms": [
+        "code:RECEIVES_CONTRACT",
+        "code:award",
+        "code:award_recipient",
+        "code:awards_to",
+        "code:contract_awarded_by",
+        "code:received_award_from",
+        "schemas/canonical_v1/edges.schema.json:RECEIVES_CONTRACT",
+        "schemas/graph_edges.schema.json:AWARDED_TO",
+        "schemas/influence_edges.schema.json:CONTRACTED_WITH"
+      ]
+    },
+    "CANDIDATE_SUCCESSION": {
+      "family": "IDENTITY_LINEAGE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:possible_predecessor_of",
+        "config/government_entities/relationship_types.yml:possible_successor_of",
+        "schemas/government_entity_relationships.schema.json:possible_predecessor_of",
+        "schemas/government_entity_relationships.schema.json:possible_successor_of"
+      ]
+    },
+    "COMPONENT_OF": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:hierarchy",
+        "config/government_entities/relationship_types.yml:component_of",
+        "config/government_entities/relationship_types.yml:municipal_component_of",
+        "schemas/government_entity_relationships.schema.json:component_of",
+        "schemas/government_entity_relationships.schema.json:municipal_component_of"
+      ]
+    },
+    "FISCAL_SPONSOR_OF": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:declared_fiscal_sponsor",
+        "code:fiscal_sponsor_of"
+      ]
+    },
+    "HOLDS_DEBT_INSTRUMENT": {
+      "family": "OWNERSHIP_CONTROL",
+      "terms": [
+        "code:HOLDS_DEBT",
+        "schemas/canonical_v1/edges.schema.json:HOLDS_DEBT"
+      ]
+    },
+    "HOLDS_ROLE_IN": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:BOARD_MEMBER_OF",
+        "code:HOLDS_ROLE_IN",
+        "schemas/canonical_v1/edges.schema.json:HOLDS_ROLE_IN",
+        "schemas/graph_edges.schema.json:BOARD_MEMBER_OF",
+        "schemas/graph_edges.schema.json:EMPLOYED_BY",
+        "schemas/influence_edges.schema.json:AUTHORIZED_PERSONNEL_OF",
+        "schemas/influence_edges.schema.json:BOARD_MEMBER_OF",
+        "schemas/influence_edges.schema.json:EMPLOYED_BY"
+      ]
+    },
+    "ISSUES_DEBT_FOR": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:bond_issuer_for",
+        "schemas/government_entity_relationships.schema.json:bond_issuer_for"
+      ]
+    },
+    "LINEAGE_EVENT": {
+      "family": "IDENTITY_LINEAGE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:abolished_by",
+        "config/government_entities/relationship_types.yml:absorbed_functions_from",
+        "config/government_entities/relationship_types.yml:created_from",
+        "config/government_entities/relationship_types.yml:merged_into",
+        "config/government_entities/relationship_types.yml:renamed_to",
+        "config/government_entities/relationship_types.yml:split_into",
+        "config/government_entities/relationship_types.yml:transferred_functions_to",
+        "schemas/government_entity_relationships.schema.json:abolished_by",
+        "schemas/government_entity_relationships.schema.json:absorbed_functions_from",
+        "schemas/government_entity_relationships.schema.json:created_from",
+        "schemas/government_entity_relationships.schema.json:merged_into",
+        "schemas/government_entity_relationships.schema.json:renamed_to",
+        "schemas/government_entity_relationships.schema.json:split_into",
+        "schemas/government_entity_relationships.schema.json:transferred_functions_to"
+      ]
+    },
+    "LOBBIES_FOR": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:LOBBIES_FOR",
+        "code:REGISTERED_LOBBYING_FOR",
+        "code:lobbies_for",
+        "code:lobbying_client_context",
+        "schemas/canonical_v1/edges.schema.json:LOBBIES_FOR",
+        "schemas/graph_edges.schema.json:REGISTERED_LOBBYING_FOR",
+        "schemas/influence_edges.schema.json:CLIENT_OF",
+        "schemas/influence_edges.schema.json:LOBBIES_FOR",
+        "schemas/influence_edges.schema.json:REGISTERED_FOR"
+      ]
+    },
+    "LOCATED_IN": {
+      "family": "FACILITY",
+      "terms": [
+        "code:LOCATED_IN",
+        "code:located_in",
+        "schemas/canonical_v1/edges.schema.json:LOCATED_IN",
+        "schemas/graph_edges.schema.json:LOCATED_IN"
+      ]
+    },
+    "MONEY_CONTRIBUTION": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "code:CONTRIBUTED_TO",
+        "code:DONATED_TO",
+        "code:contributes_to",
+        "schemas/graph_edges.schema.json:DONATED_TO",
+        "schemas/influence_edges.schema.json:DONATED_TO"
+      ]
+    },
+    "MONEY_FUNDING": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "code:FUNDED_BY",
+        "code:funded_at",
+        "code:funds_asset",
+        "code:funds_ngo",
+        "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
+        "schemas/graph_edges.schema.json:FUNDED_BY",
+        "schemas/influence_edges.schema.json:FUNDED_BY"
+      ]
+    },
+    "MONEY_INDEPENDENT_EXPENDITURE": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "code:INDEPENDENT_EXPENDITURE_AGAINST",
+        "code:INDEPENDENT_EXPENDITURE_FOR",
+        "code:OPPOSED",
+        "code:SUPPORTED"
+      ]
+    },
+    "MONEY_INVESTMENT": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:INVESTS_IN"
+      ]
+    },
+    "MONEY_LENDING": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:LENDS_TO"
+      ]
+    },
+    "MONEY_PAYMENT": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "code:DISBURSED_TO",
+        "code:TRANSFERRED_TO",
+        "code:received_payment_from",
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:DISBURSES_TO",
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:PAYS",
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:RECEIVES"
+      ]
+    },
+    "MONEY_REIMBURSEMENT": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:REIMBURSES"
+      ]
+    },
+    "MONEY_REVENUE_ALLOCATION": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO"
+      ]
+    },
+    "MONEY_REVENUE_COLLECTION": {
+      "family": "MONEY_FLOW",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE"
+      ]
+    },
+    "NEGOTIATES_WITH": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:NEGOTIATES_WITH"
+      ]
+    },
+    "OPERATES": {
+      "family": "INFRASTRUCTURE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:concessionaire_for",
+        "config/government_entities/relationship_types.yml:operator_of",
+        "schemas/entity_parent_map.schema.json:CONCESSION_OPERATOR_OF",
+        "schemas/entity_parent_map.schema.json:P3_OPERATOR_OF",
+        "schemas/government_entity_relationships.schema.json:concessionaire_for",
+        "schemas/government_entity_relationships.schema.json:operator_of"
+      ]
+    },
+    "OWNS_OR_CONTROLS": {
+      "family": "OWNERSHIP_CONTROL",
+      "terms": [
+        "code:control",
+        "config/government_entities/relationship_types.yml:controlled_by",
+        "config/government_entities/relationship_types.yml:owns",
+        "schemas/canonical_v1/edges.schema.json:OWNS_OR_CONTROLS",
+        "schemas/government_entity_relationships.schema.json:controlled_by",
+        "schemas/government_entity_relationships.schema.json:owns",
+        "schemas/graph_edges.schema.json:OWNS",
+        "schemas/influence_edges.schema.json:OWNS_OR_CONTROLS"
+      ]
+    },
+    "PARENT_OF": {
+      "family": "OWNERSHIP_CONTROL",
+      "terms": [
+        "code:PARENT_OF",
+        "code:direct_parent",
+        "code:parent_of",
+        "code:ultimate_parent",
+        "config/government_entities/relationship_types.yml:parent_of",
+        "schemas/entity_parent_map.schema.json:INSTRUMENTALITY_OF",
+        "schemas/entity_parent_map.schema.json:SUBSIDIARY_OF",
+        "schemas/government_entity_relationships.schema.json:parent_of",
+        "schemas/graph_edges.schema.json:PARENT_OF",
+        "schemas/influence_edges.schema.json:SUBSIDIARY_OF"
+      ]
+    },
+    "PART_OF": {
+      "family": "INFRASTRUCTURE",
+      "terms": [
+        "schemas/graph_edges.schema.json:PART_OF_PROJECT"
+      ]
+    },
+    "PERFORMS_WORK_ON": {
+      "family": "PROCUREMENT",
+      "terms": [
+        "code:executes",
+        "code:executes_project"
+      ]
+    },
+    "REGULATES": {
+      "family": "REGULATORY",
+      "terms": [
+        "config/government_entities/relationship_types.yml:oversight_of",
+        "config/government_entities/relationship_types.yml:regulated_by",
+        "schemas/government_entity_relationships.schema.json:oversight_of",
+        "schemas/government_entity_relationships.schema.json:regulated_by"
+      ]
+    },
+    "REPORTS_TO": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "config/government_entities/relationship_types.yml:reports_to",
+        "schemas/government_entity_relationships.schema.json:reports_to"
+      ]
+    },
+    "REPRESENTS": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:REPRESENTS",
+        "schemas/graph_edges.schema.json:LEGAL_REPRESENTED_BY"
+      ]
+    },
+    "RESOLVED_AS": {
+      "family": "IDENTITY_LINEAGE",
+      "terms": [
+        "code:RESOLVED_AS"
+      ]
+    },
+    "REVENUE_PLEDGED_TO": {
+      "family": "OWNERSHIP_CONTROL",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:PLEDGED_TO_DEBT"
+      ]
+    },
+    "SHARES_PERSONNEL_WITH": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "schemas/canonical_v1/edges.schema.json:SHARES_PERSONNEL_WITH"
+      ]
+    },
+    "SUBAWARDS": {
+      "family": "PROCUREMENT",
+      "terms": [
+        "code:subawards_to",
+        "schemas/graph_edges.schema.json:SUBCONTRACTED_TO"
+      ]
+    },
+    "SUBJECT_OF_DECISION": {
+      "family": "REGULATORY",
+      "terms": [
+        "schemas/graph_edges.schema.json:AFFECTED_BY_DECISION"
+      ]
+    },
+    "SUCCEEDS": {
+      "family": "IDENTITY_LINEAGE",
+      "terms": [
+        "code:SUCCESSOR_OF",
+        "config/government_entities/relationship_types.yml:predecessor_of",
+        "config/government_entities/relationship_types.yml:successor_of",
+        "schemas/government_entity_relationships.schema.json:predecessor_of",
+        "schemas/government_entity_relationships.schema.json:successor_of"
+      ]
+    },
+    "UNDERWRITES": {
+      "family": "PROCUREMENT",
+      "terms": [
+        "code:underwrites"
+      ]
+    }
+  },
+  "conserved": true,
+  "dynamic_sites": [
+    "moneysweep/federation/canonical_v1_bridge.py:edge_type",
+    "moneysweep/federation/canonical_v1_bridge.py:relationship_type",
+    "moneysweep/political_finance/completion.py:relationship_type",
+    "scripts/build_edges.py:edge_type",
+    "scripts/build_entity_parent_map.py:relationship_type",
+    "scripts/build_export_streams.py:relationship_type",
+    "scripts/build_influence_edges.py:relationship_type",
+    "scripts/influence_graph_builder.py:edge_type",
+    "scripts/network_graph.py:edge_type",
+    "scripts/network_graph.py:relationship_type",
+    "scripts/ngo_integration.py:relationship_type",
+    "scripts/run_contract_finance_geo_reasoning.py:relationship_type",
+    "scripts/source_intake_tranche_b.py:relationship_type"
+  ],
+  "inverse_mappings": 29,
+  "match_counts": {
+    "BROADER": 3,
+    "CONFLICT": 4,
+    "EXACT": 88,
+    "NARROWER": 52,
+    "UNMAPPED": 4
+  },
+  "money_movement_terms_outside_kernel": [
+    "code:CONTRIBUTED_TO",
+    "code:DISBURSED_TO",
+    "code:DONATED_TO",
+    "code:FUNDED_BY",
+    "code:INDEPENDENT_EXPENDITURE_AGAINST",
+    "code:INDEPENDENT_EXPENDITURE_FOR",
+    "code:OPPOSED",
+    "code:SUPPORTED",
+    "code:TRANSFERRED_TO",
+    "code:contributes_to",
+    "code:funded_at",
+    "code:funds_asset",
+    "code:funds_ngo",
+    "code:received_payment_from",
+    "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO",
+    "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE",
+    "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
+    "schemas/graph_edges.schema.json:DONATED_TO",
+    "schemas/graph_edges.schema.json:FUNDED_BY",
+    "schemas/influence_edges.schema.json:DONATED_TO",
+    "schemas/influence_edges.schema.json:FUNDED_BY"
+  ],
+  "rows": [
+    {
+      "concept": "ADVISES",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "ADVISES",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "MONEY_REVENUE_ALLOCATION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "ALLOCATES_REVENUE_TO",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": null,
+      "family": null,
+      "inverse": false,
+      "match": "UNMAPPED",
+      "note": "Defined as 'benefits from a contract/funding/project'; it covers money and non-money benefit and names no mechanism.",
+      "term": "BENEFITS_FROM",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "MONEY_REVENUE_COLLECTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "COLLECTS_REVENUE",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "FUNDED_BY",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_DEBT_INSTRUMENT",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "CONFLICT",
+      "note": "The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor and issuer.",
+      "term": "HOLDS_DEBT",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "HOLDS_ROLE_IN",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOBBIES_FOR",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "LOCATED_IN",
+      "family": "FACILITY",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOCATED_IN",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "NEGOTIATES_WITH",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "NEGOTIATES_WITH",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "OWNS_OR_CONTROLS",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "REVENUE_PLEDGED_TO",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PLEDGED_TO_DEBT",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "RECEIVES_CONTRACT",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "REPRESENTS",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "REPRESENTS",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "SHARES_PERSONNEL_WITH",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "SHARES_PERSONNEL_WITH",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "CONCESSION_OPERATOR_OF",
+      "vocabulary": "schemas/entity_parent_map.schema.json"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "NARROWER",
+      "note": "A public instrumentality of a government; the child-to-parent direction.",
+      "term": "INSTRUMENTALITY_OF",
+      "vocabulary": "schemas/entity_parent_map.schema.json"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "P3_OPERATOR_OF",
+      "vocabulary": "schemas/entity_parent_map.schema.json"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "SUBSIDIARY_OF",
+      "vocabulary": "schemas/entity_parent_map.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "abolished_by",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "absorbed_functions_from",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "administers_program_for",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "ISSUES_DEBT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "bond_issuer_for",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "COMPONENT_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "component_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "concessionaire_for",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "NARROWER",
+      "note": "",
+      "term": "controlled_by",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "created_from",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "fiscal_agent_for",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "merged_into",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "COMPONENT_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "municipal_component_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "operator_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "REGULATES",
+      "family": "REGULATORY",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "oversight_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "owns",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "parent_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "CANDIDATE_SUCCESSION",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "possible_predecessor_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "CANDIDATE_SUCCESSION",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "possible_successor_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "SUCCEEDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "predecessor_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "procurement_agent_for",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "REGULATES",
+      "family": "REGULATORY",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "regulated_by",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "renamed_to",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "REPORTS_TO",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "reports_to",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "split_into",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "SUCCEEDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "successor_of",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "transferred_functions_to",
+      "vocabulary": "schemas/government_entity_relationships.schema.json"
+    },
+    {
+      "concept": "ADVISES",
+      "family": "GOVERNANCE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "ADVISED_BY",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "SUBJECT_OF_DECISION",
+      "family": "REGULATORY",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "AFFECTED_BY_DECISION",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "AMENDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "AMENDED_BY",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "AWARDED_TO",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "BOARD_MEMBER_OF",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "MONEY_CONTRIBUTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "DONATED_TO",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "EMPLOYED_BY",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "FUNDED_BY",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "REPRESENTS",
+      "family": "GOVERNANCE",
+      "inverse": true,
+      "match": "NARROWER",
+      "note": "",
+      "term": "LEGAL_REPRESENTED_BY",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "LOCATED_IN",
+      "family": "FACILITY",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOCATED_IN",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "OWNS",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PARENT_OF",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "PART_OF",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PART_OF_PROJECT",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "REGISTERED_LOBBYING_FOR",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": null,
+      "family": null,
+      "inverse": false,
+      "match": "UNMAPPED",
+      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "term": "RELATED_TO",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "SUBAWARDS",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "SUBCONTRACTED_TO",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "AUTHORIZED_PERSONNEL_OF",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "BOARD_MEMBER_OF",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "CLIENT_OF",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "BROADER",
+      "note": "States a contract between the parties without saying which side awarded it.",
+      "term": "CONTRACTED_WITH",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "MONEY_CONTRIBUTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "DONATED_TO",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "EMPLOYED_BY",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "FUNDED_BY",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOBBIES_FOR",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "CONFLICT",
+      "note": "build_influence_edges.py writes P3_OPERATOR_OF and CONCESSION_OPERATOR_OF rows from the parent map under this term. Operating an asset is not owning or controlling it.",
+      "term": "OWNS_OR_CONTROLS",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "REGISTERED_FOR",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "SUBSIDIARY_OF",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "abolished_by",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "absorbed_functions_from",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "administers_program_for",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "ISSUES_DEBT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "bond_issuer_for",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "COMPONENT_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "component_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "concessionaire_for",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "NARROWER",
+      "note": "",
+      "term": "controlled_by",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "created_from",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "fiscal_agent_for",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "merged_into",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "COMPONENT_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "municipal_component_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "operator_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "REGULATES",
+      "family": "REGULATORY",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "oversight_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "owns",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "parent_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "CANDIDATE_SUCCESSION",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "possible_predecessor_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "CANDIDATE_SUCCESSION",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "possible_successor_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "SUCCEEDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "predecessor_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "ACTS_AS_AGENT_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "procurement_agent_for",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "REGULATES",
+      "family": "REGULATORY",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "regulated_by",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "renamed_to",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "REPORTS_TO",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "reports_to",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "split_into",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "SUCCEEDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "successor_of",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "LINEAGE_EVENT",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "transferred_functions_to",
+      "vocabulary": "config/government_entities/relationship_types.yml"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "DISBURSES_TO",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "MONEY_INVESTMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "INVESTS_IN",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "MONEY_LENDING",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LENDS_TO",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PAYS",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "RECEIVES",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "MONEY_REIMBURSEMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "REIMBURSES",
+      "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
+    },
+    {
+      "concept": "AFFILIATED_WITH",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "AFFILIATED_WITH",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AUTHORIZED_COMMITTEE_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "AUTHORIZED_COMMITTEE_OF",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "BOARD_MEMBER_OF",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_CONTRIBUTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "CONTRIBUTED_TO",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AFFILIATED_WITH",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "CORPORATE_FAMILY_MEMBER",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "DISBURSED_TO",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_CONTRIBUTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "DONATED_TO",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "FUNDED_BY",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "HOLDS_DEBT_INSTRUMENT",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "CONFLICT",
+      "note": "The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor and issuer.",
+      "term": "HOLDS_DEBT",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "HOLDS_ROLE_IN",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "HOLDS_ROLE_IN",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "INDEPENDENT_EXPENDITURE_AGAINST",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "INDEPENDENT_EXPENDITURE_FOR",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOBBIES_FOR",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOCATED_IN",
+      "family": "FACILITY",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "LOCATED_IN",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "OPPOSED",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "PARENT_OF",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "RECEIVES_CONTRACT",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "REGISTERED_LOBBYING_FOR",
+      "vocabulary": "code"
+    },
+    {
+      "concept": null,
+      "family": null,
+      "inverse": false,
+      "match": "UNMAPPED",
+      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "term": "RELATED_TO",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "RESOLVED_AS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "RESOLVED_AS",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "SUCCEEDS",
+      "family": "IDENTITY_LINEAGE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "SUCCESSOR_OF",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "SUPPORTED",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "TRANSFERRED_TO",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "network_graph.py draws it from vendor to agency.",
+      "term": "award",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "prepare_uploaded_masters.py draws it from recipient to agency.",
+      "term": "award_recipient",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "awards_to",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "contract_awarded_by",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_CONTRIBUTION",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "contributes_to",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "OWNS_OR_CONTROLS",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "control",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "FISCAL_SPONSOR_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "declared_fiscal_sponsor",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "direct_parent",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PERFORMS_WORK_ON",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "executes",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PERFORMS_WORK_ON",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "executes_project",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "FISCAL_SPONSOR_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "fiscal_sponsor_of",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "CONFLICT",
+      "note": "ngo_integration.py asserts this money flow from a name-and-municipality match (confidence 55). A name match is discovery, not evidence of funding.",
+      "term": "funded_at",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "funds_asset",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_FUNDING",
+      "family": "MONEY_FLOW",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "funds_ngo",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AFFILIATED_WITH",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "",
+      "term": "group_exemption",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "COMPONENT_OF",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "BROADER",
+      "note": "Generic agency hierarchy edge; does not distinguish component, reporting line or parent.",
+      "term": "hierarchy",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "lobbies_for",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOBBIES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "BROADER",
+      "note": "A context edge from an uploaded master, not a registration.",
+      "term": "lobbying_client_context",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "LOCATED_IN",
+      "family": "FACILITY",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "located_in",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "parent_of",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "AWARDS",
+      "family": "PROCUREMENT",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "received_award_from",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "MONEY_PAYMENT",
+      "family": "MONEY_FLOW",
+      "inverse": true,
+      "match": "EXACT",
+      "note": "",
+      "term": "received_payment_from",
+      "vocabulary": "code"
+    },
+    {
+      "concept": null,
+      "family": null,
+      "inverse": false,
+      "match": "UNMAPPED",
+      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "term": "related_to",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "SUBAWARDS",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "subawards_to",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": true,
+      "match": "NARROWER",
+      "note": "GLEIF ultimate accounting-consolidation parent. Not beneficial ownership.",
+      "term": "ultimate_parent",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "UNDERWRITES",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "underwrites",
+      "vocabulary": "code"
+    }
+  ],
+  "same_term_different_concepts": {},
+  "schema_version": "relationship_vocabulary_crosswalk_v1",
+  "spellings_per_concept": {
+    "ACTS_AS_AGENT_FOR": 3,
+    "ADVISES": 2,
+    "AFFILIATED_WITH": 3,
+    "AMENDS": 1,
+    "AUTHORIZED_COMMITTEE_OF": 1,
+    "AWARDS": 8,
+    "CANDIDATE_SUCCESSION": 2,
+    "COMPONENT_OF": 3,
+    "FISCAL_SPONSOR_OF": 2,
+    "HOLDS_DEBT_INSTRUMENT": 1,
+    "HOLDS_ROLE_IN": 4,
+    "ISSUES_DEBT_FOR": 1,
+    "LINEAGE_EVENT": 7,
+    "LOBBIES_FOR": 5,
+    "LOCATED_IN": 1,
+    "MONEY_CONTRIBUTION": 3,
+    "MONEY_FUNDING": 4,
+    "MONEY_INDEPENDENT_EXPENDITURE": 4,
+    "MONEY_INVESTMENT": 1,
+    "MONEY_LENDING": 1,
+    "MONEY_PAYMENT": 6,
+    "MONEY_REIMBURSEMENT": 1,
+    "MONEY_REVENUE_ALLOCATION": 1,
+    "MONEY_REVENUE_COLLECTION": 1,
+    "NEGOTIATES_WITH": 1,
+    "OPERATES": 4,
+    "OWNS_OR_CONTROLS": 4,
+    "PARENT_OF": 5,
+    "PART_OF": 1,
+    "PERFORMS_WORK_ON": 2,
+    "REGULATES": 2,
+    "REPORTS_TO": 1,
+    "REPRESENTS": 2,
+    "RESOLVED_AS": 1,
+    "REVENUE_PLEDGED_TO": 1,
+    "SHARES_PERSONNEL_WITH": 1,
+    "SUBAWARDS": 2,
+    "SUBJECT_OF_DECISION": 1,
+    "SUCCEEDS": 2,
+    "UNDERWRITES": 1
+  },
+  "stale_mappings": [],
+  "terms_mapped": 151,
+  "terms_total": 151,
+  "unaccounted_dynamic_sites": [],
+  "unclassified": [],
+  "vocabularies": {
+    "code": 49,
+    "config/government_entities/relationship_types.yml": 25,
+    "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
+    "schemas/canonical_v1/edges.schema.json": 15,
+    "schemas/entity_parent_map.schema.json": 4,
+    "schemas/government_entity_relationships.schema.json": 25,
+    "schemas/graph_edges.schema.json": 16,
+    "schemas/influence_edges.schema.json": 11
+  }
+}
