@@ -1,5 +1,8 @@
 import styles from '../zip-design/Overview.module.css'
 import { useSearchParams } from 'react-router-dom'
+import { PanelLeft } from 'lucide-react'
+import GlassSidebar from '@/components/GlassSidebar'
+import { useGlassSidebar } from '@/lib/useGlassSidebar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import StatsBar from '@/components/StatsBar'
 import ContractsTable from '@/components/ContractsTable'
@@ -42,11 +45,30 @@ export default function Dashboard() {
     return prev
   }, { replace: true })
 
+  const sidebar = useGlassSidebar()
+
   const triggerClass = 'min-h-11 text-xs data-[state=active]:glow-border'
 
   return (
-    <div className={`zip-surface zip-money ${styles.appShell}`}>
+    <div
+      className={`zip-surface zip-money zip-money-pushed ${styles.appShell}`}
+      data-sidebar={sidebar.open ? 'open' : 'closed'}
+      data-instant={sidebar.instant ? 'true' : undefined}
+    >
+      <GlassSidebar sidebar={sidebar} id="app-sidebar" tab={tab} onSelect={setTab} />
       <header className={styles.header}>
+        <button
+          type="button"
+          ref={sidebar.toggleRef}
+          onClick={sidebar.toggle}
+          aria-label={sidebar.open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={sidebar.open}
+          aria-controls="app-sidebar"
+          aria-keyshortcuts="Control+Backslash Meta+Backslash"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground"
+        >
+          <PanelLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
         <img src={brandMark} alt="" aria-hidden="true" className="h-6 w-6 rounded-md" />
         <div className={styles.brandCopy}>
           <h1 className="text-sm font-semibold leading-none text-foreground">MoneySweep PR</h1>

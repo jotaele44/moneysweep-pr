@@ -9,6 +9,7 @@ import ErrorBoundary from '@/components/ErrorBoundary'
 import '@/index.css'
 import '@pr-federation/react/styles.css'
 import '@/styles/pilot.css'
+import '@/styles/glass-sidebar.css'
 
 // This app commits to its dark cyan console identity. Stamp the shared
 // federation.css signals so accent + dark tokens apply across the federation.

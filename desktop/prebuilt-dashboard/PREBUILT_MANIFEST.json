@@ -3,18 +3,18 @@
   "build_env": {
     "VITE_API_BASE": ""
   },
-  "bundle_tree_sha256": "f58d475eb37dd4e517fec56491b4471f724bb496415da49874be9f40c17a9b43",
+  "bundle_tree_sha256": "2acd3a845aae78b07b2f0c34ef58d6fff5e7781953dfe5bd266e69e744b5d085",
   "file_count": 22,
   "files": [
     {
-      "bytes": 856577,
-      "path": "assets/index-Ce2Ub6G6.js",
-      "sha256": "877873f6ebe02fb6d69d8a2e7986e8f16e972ec89826d30df6eb3291ac8d967b"
+      "bytes": 96361,
+      "path": "assets/index-B04vbsss.css",
+      "sha256": "0ab1ed054f6ea6ce1723c7e63eaa41dc213936268bf2e044a9b877a346fd400d"
     },
     {
-      "bytes": 89546,
-      "path": "assets/index-itZAwCOc.css",
-      "sha256": "74abaaf16d3e5b0a2f75478f78c041c506bd57f1ac2931761795fccd7da986c7"
+      "bytes": 866316,
+      "path": "assets/index-BR0Y7xM6.js",
+      "sha256": "76782b13120f60237d3068f1707099c642e7aaafd770949e271be10bb338cb13"
     },
     {
       "bytes": 25960,
@@ -114,15 +114,15 @@
     {
       "bytes": 3865,
       "path": "index.html",
-      "sha256": "2ef854bfbf37e8b070485dd7cb1fcfb23136db126484327ede34adfdf5faeeaa"
+      "sha256": "6025aa3f1a35fe0a8935e610e4f570a2d79e1c532201f028af2a86e6a6e4dd07"
     }
   ],
-  "generated_at": "2026-12-02T18:54:34Z",
+  "generated_at": "2026-12-05T23:45:49Z",
   "generated_by": {
     "node": "v22.23.5",
     "npm": "10.9.9"
   },
   "schema_version": "moneysweep_prebuilt_dashboard_v1",
-  "source_fingerprint": "b3e22a5feab8190cba78e0d1b686d002c1d6266db4f3debfdd804d20a1dea009",
-  "total_bytes": 1656609
+  "source_fingerprint": "06154bf1370e0f3221faafbc8707d89fcf9c564e656f86091e066c1817aba1b3",
+  "total_bytes": 1673163
 }
