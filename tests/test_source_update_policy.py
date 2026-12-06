@@ -108,6 +108,19 @@ def test_known_overrides_take_effect():
     assert POLICIES["pr_act_154_excise"].trigger_type == "disabled"
 
 
+def test_grants_gov_is_kept_off_the_hosted_weekly_cadence():
+    """download_grants.py runs 100+ bulk jobs; from a fresh runner it cannot
+    finish in the hosted 60-minute limit, so it must run self-hosted."""
+    from moneysweep.update_controller.planner import cadence_members
+
+    pol = POLICIES["grants_gov"]
+    assert pol.execution_backend == "self_hosted"
+    assert pol.trigger_type == "schedule"
+    assert pol.cadence == "weekly"
+    assert pol.timeout_minutes > 60
+    assert "grants_gov" not in cadence_members(POLICIES, "weekly")
+
+
 def test_legislapr_discovery_runs_only_on_an_operator_url_list():
     """The probe needs --url or --input; on a bare weekly schedule it exited 2.
 
