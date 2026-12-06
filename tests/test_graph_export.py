@@ -120,11 +120,17 @@ def test_known_edges_present(nodes, edges):
         and e["edge_type"] == "PARENT_OF"
         for e in edges
     )
-    # LUMA operates PREPA assets -> RELATED_TO with the precise relationship in notes
-    luma_edge = next(e for e in edges if e["to_node_id"] == luma)
-    assert luma_edge["from_node_id"] == prepa
-    assert luma_edge["edge_type"] == "RELATED_TO"
+    # LUMA operates PREPA's assets: OPERATES, from the operator to the owner, with the
+    # precise source relationship kept in the notes
+    luma_edge = next(e for e in edges if e["from_node_id"] == luma and e["to_node_id"] == prepa)
+    assert luma_edge["edge_type"] == "OPERATES"
     assert "P3_OPERATOR_OF" in luma_edge["notes"]
+    # no operator is written as a generic RELATED_TO, nor as owning what it operates
+    assert not any(e["edge_type"] == "RELATED_TO" for e in edges)
+    assert not any(
+        e["edge_type"] in {"OWNS", "PARENT_OF"} and luma in (e["from_node_id"], e["to_node_id"])
+        for e in edges
+    )
     # FOMB has board members
     assert any(e["to_node_id"] == fomb and e["edge_type"] == "BOARD_MEMBER_OF" for e in edges)
 

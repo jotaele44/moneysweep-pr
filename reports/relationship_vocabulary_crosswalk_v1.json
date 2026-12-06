@@ -45,6 +45,9 @@
     "LOCATED_IN": [
       "scripts/build_edges.py"
     ],
+    "OPERATES": [
+      "scripts/build_graph_export.py"
+    ],
     "OPPOSED": [
       "scripts/build_campaign_finance_entities.py"
     ],
@@ -381,12 +384,15 @@
     "OPERATES": {
       "family": "INFRASTRUCTURE",
       "terms": [
+        "code:OPERATES",
         "config/government_entities/relationship_types.yml:concessionaire_for",
         "config/government_entities/relationship_types.yml:operator_of",
         "schemas/entity_parent_map.schema.json:CONCESSION_OPERATOR_OF",
         "schemas/entity_parent_map.schema.json:P3_OPERATOR_OF",
         "schemas/government_entity_relationships.schema.json:concessionaire_for",
-        "schemas/government_entity_relationships.schema.json:operator_of"
+        "schemas/government_entity_relationships.schema.json:operator_of",
+        "schemas/graph_edges.schema.json:OPERATES",
+        "schemas/influence_edges.schema.json:OPERATES"
       ]
     },
     "OWNS_OR_CONTROLS": {
@@ -520,8 +526,8 @@
   "inverse_mappings": 29,
   "match_counts": {
     "BROADER": 3,
-    "CONFLICT": 4,
-    "EXACT": 88,
+    "CONFLICT": 3,
+    "EXACT": 92,
     "NARROWER": 52,
     "UNMAPPED": 4
   },
@@ -1036,6 +1042,15 @@
       "vocabulary": "schemas/graph_edges.schema.json"
     },
     {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "OPERATES",
+      "vocabulary": "schemas/graph_edges.schema.json"
+    },
+    {
       "concept": "OWNS_OR_CONTROLS",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
@@ -1076,7 +1091,7 @@
       "family": null,
       "inverse": false,
       "match": "UNMAPPED",
-      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "note": "Catch-all with no defined meaning. build_graph_export.py still writes it as the fallback for an unrecognised parent-map relationship.",
       "term": "RELATED_TO",
       "vocabulary": "schemas/graph_edges.schema.json"
     },
@@ -1162,11 +1177,20 @@
       "vocabulary": "schemas/influence_edges.schema.json"
     },
     {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "OPERATES",
+      "vocabulary": "schemas/influence_edges.schema.json"
+    },
+    {
       "concept": "OWNS_OR_CONTROLS",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
-      "match": "CONFLICT",
-      "note": "build_influence_edges.py writes P3_OPERATOR_OF and CONCESSION_OPERATOR_OF rows from the parent map under this term. Operating an asset is not owning or controlling it.",
+      "match": "EXACT",
+      "note": "",
       "term": "OWNS_OR_CONTROLS",
       "vocabulary": "schemas/influence_edges.schema.json"
     },
@@ -1594,6 +1618,15 @@
       "vocabulary": "code"
     },
     {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "OPERATES",
+      "vocabulary": "code"
+    },
+    {
       "concept": "MONEY_INDEPENDENT_EXPENDITURE",
       "family": "MONEY_FLOW",
       "inverse": false,
@@ -1634,7 +1667,7 @@
       "family": null,
       "inverse": false,
       "match": "UNMAPPED",
-      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "note": "Catch-all with no defined meaning. build_graph_export.py still writes it as the fallback for an unrecognised parent-map relationship.",
       "term": "RELATED_TO",
       "vocabulary": "code"
     },
@@ -1877,7 +1910,7 @@
       "family": null,
       "inverse": false,
       "match": "UNMAPPED",
-      "note": "Catch-all with no defined meaning. Emitters use it where a specific relationship was known: build_graph_export.py maps P3 and concession operators to it, losing OPERATES.",
+      "note": "Catch-all with no defined meaning. build_export_streams.py writes it as the default when a graph edge has no type.",
       "term": "related_to",
       "vocabulary": "code"
     },
@@ -1937,7 +1970,7 @@
     "MONEY_REVENUE_ALLOCATION": 1,
     "MONEY_REVENUE_COLLECTION": 1,
     "NEGOTIATES_WITH": 1,
-    "OPERATES": 4,
+    "OPERATES": 5,
     "OWNS_OR_CONTROLS": 4,
     "PARENT_OF": 5,
     "PART_OF": 1,
@@ -1954,18 +1987,18 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 151,
-  "terms_total": 151,
+  "terms_mapped": 154,
+  "terms_total": 154,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 49,
+    "code": 50,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 15,
     "schemas/entity_parent_map.schema.json": 4,
     "schemas/government_entity_relationships.schema.json": 25,
-    "schemas/graph_edges.schema.json": 16,
-    "schemas/influence_edges.schema.json": 11
+    "schemas/graph_edges.schema.json": 17,
+    "schemas/influence_edges.schema.json": 12
   }
 }

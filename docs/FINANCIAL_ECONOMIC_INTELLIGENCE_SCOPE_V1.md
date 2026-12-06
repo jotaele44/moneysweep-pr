@@ -48,7 +48,7 @@ candidate adds.
 
 **Several vocabularies describe relationships, and nothing reconciled them inside this
 repository.** The baseline audit counted five. V3 later measured them properly (section 14):
-151 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
+154 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
 candidate binds to the kernel and the resolution core; V3 maps the rest but migrates nothing.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
@@ -233,7 +233,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 |---|---|---|
 | Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
-| Consistency | PASS within the candidate; measured across legacy vocabularies | 151 legacy terms mapped in V3: 4 conflicts, 4 unmapped, 29 inverse (section 14) |
+| Consistency | PASS within the candidate; measured across legacy vocabularies | 154 legacy terms mapped in V3: 3 conflicts, 4 unmapped, 29 inverse (section 14) |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
@@ -260,9 +260,10 @@ performance) in V1; see section 13. No other domain has seen real data.
 
 1. Owners for the nine unassigned infrastructure classes. Deferred: a class is assigned when
    a vector needs it, starting with ports and roads.
-2. Whether to adopt the V3 concept set as the canonical relationship vocabulary, and in what
-   order to fix the conflicts it found (section 14).
-3. Whether `cms_open_payments` enters scope through a health-sector influence lens.
+2. Whether `cms_open_payments` enters scope through a health-sector influence lens.
+
+Decided on 2026-12-01: the 40 V3 concepts are the canonical relationship vocabulary, and the
+operator conflicts are fixed (section 14).
 
 Decided on 2026-11-30:
 - the five domain priorities (section 4);
@@ -361,17 +362,17 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 
 | Vocabulary | Terms |
 |---|---:|
-| `code` | 49 |
+| `code` | 50 |
 | `config/government_entities/relationship_types.yml` | 25 |
 | `_MONEY_FLOW_RELATION_TYPES` in `moneysweep/entity_network/policy.py` | 6 |
 | `schemas/canonical_v1/edges.schema.json` | 15 |
 | `schemas/entity_parent_map.schema.json` | 4 |
 | `schemas/government_entity_relationships.schema.json` | 25 |
-| `schemas/graph_edges.schema.json` | 16 |
-| `schemas/influence_edges.schema.json` | 11 |
+| `schemas/graph_edges.schema.json` | 17 |
+| `schemas/influence_edges.schema.json` | 12 |
 
-- **Coverage:** all 151 terms are accounted for, none unclassified.
-- **Code terms:** the 49 terms under `code` are what Python under `moneysweep/`, `scripts/`
+- **Coverage:** all 154 terms are accounted for, none unclassified.
+- **Code terms:** the 50 terms under `code` are what Python under `moneysweep/`, `scripts/`
   and `server/` writes into a relationship field. The extractor follows:
   - literals and conditionals;
   - local variables and function parameters;
@@ -401,27 +402,40 @@ the hub ontology's relationship family.
    terms describe money moving, but are used as relationship edges outside
    `MoneyFlowObservation`. Examples are `DONATED_TO`, `FUNDED_BY`, `CONTRIBUTED_TO` and
    `COLLECTS_REVENUE`. The kernel's own rule keeps these out of the relationship graph.
-5. **Four conflicting entries, three problems.**
+5. **Conflicts.** V3 found four conflicting entries covering three problems; three entries
+   remain.
    - `HOLDS_DEBT` is defined as "holds/issues", which conflates creditor and issuer. It appears
-     twice: in `canonical_v1` and as emitted by code.
-   - `build_influence_edges.py` writes P3 and concession operators as `OWNS_OR_CONTROLS`, but
-     operating is not owning.
-   - `funded_at` asserts funding from a name-and-municipality match.
+     twice: in `canonical_v1` and as emitted by code. Open.
+   - `build_influence_edges.py` wrote P3 and concession operators as `OWNS_OR_CONTROLS`, but
+     operating is not owning. **Fixed on 2026-12-01** (below).
+   - `funded_at` asserts funding from a name-and-municipality match. Open.
 6. **Four unmapped.** `BENEFITS_FROM` names no mechanism. `RELATED_TO` and `related_to` are
-   catch-alls; `build_graph_export.py` uses `RELATED_TO` for P3 and concession operators,
-   losing the operating relationship.
+   catch-alls. `build_graph_export.py` used `RELATED_TO` for P3 and concession operators,
+   losing the operating relationship; **fixed on 2026-12-01**, and it now keeps `RELATED_TO`
+   only as the fallback for an unrecognised parent-map type.
 
-### Recommendation (open decision 2)
+### Decision (2026-12-01)
 
-Adopt the 40 V3 concepts as the canonical relationship vocabulary, not any one
-existing vocabulary. No existing vocabulary covers more than a fraction of the concepts:
+The 40 V3 concepts are the canonical relationship vocabulary, and the registry's `status` is
+`ADOPTED`. The rule: new or changed emitters write a canonical concept id, keeping the
+`canonical_v1` spelling where `canonical_v1` already has the concept. Existing emitters migrate
+one change at a time, and `--check` fails on any unmapped term.
+
+The case for this rather than any one existing vocabulary: No existing vocabulary covers more than a fraction of the concepts:
 `canonical_v1` has 15 terms and no lineage, operating or subaward terms, and the
 government-entity set has no money or procurement terms. Where `canonical_v1` already has a
 spelling, keep it as the preferred one, because `build_edges.py` already enforces it.
 
-Suggested order, each its own change:
+Order of fixes, each its own change:
 
-1. Fix the two operator conflicts so operators are written as `OPERATES`.
+1. **Done (2026-12-01).** Operators are written as `OPERATES`, from the operator to the owner it
+   operates for.
+   - The concept is added to `schemas/graph_edges.schema.json` and
+     `schemas/influence_edges.schema.json`.
+   - `build_influence_edges.py` and `build_graph_export.py` write it for the three operator rows
+     in the parent map: LUMA and Genera for PREPA, and Metropistas for the highway authority.
+   - The source type stays in `relationship_subtype` or the edge note.
+   - Still open: `scripts/network_graph.py` writes the same rows as generic `control` edges.
 2. Split `HOLDS_DEBT` into holder and issuer.
 3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
