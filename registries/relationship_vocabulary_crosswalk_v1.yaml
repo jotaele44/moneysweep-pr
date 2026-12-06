@@ -2,7 +2,12 @@
 # scripts/build_relationship_vocabulary_crosswalk.py --check against every term the
 # repository declares or emits. A map, not a migration: no schema or emitter changes.
 schema_version: relationship_vocabulary_crosswalk_v1
-status: CANDIDATE_NOT_ADOPTED
+status: ADOPTED
+adopted:
+  date: '2026-12-01'
+  rule: New or changed emitters write a canonical concept id from this registry, keeping the canonical_v1
+    spelling where canonical_v1 already has the concept. Existing emitters migrate one change at a time;
+    scripts/build_relationship_vocabulary_crosswalk.py --check fails on any unmapped term.
 concept_basis: 'Each concept is placed on one entity-network kernel RelationshipFamily, or on MONEY_FLOW
   for money movement, which the kernel keeps out of the relationship graph (MoneyFlowObservation). hub_class
   follows thehub-pr federation/ontology/resolutions/priority-term-families.yaml: producer assertions versus
@@ -443,6 +448,9 @@ mappings:
     LOCATED_IN:
       concept: LOCATED_IN
       match: EXACT
+    OPERATES:
+      concept: OPERATES
+      match: EXACT
     OWNS:
       concept: OWNS_OR_CONTROLS
       match: NARROWER
@@ -458,8 +466,8 @@ mappings:
     RELATED_TO:
       concept: null
       match: UNMAPPED
-      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
-        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+      note: Catch-all with no defined meaning. build_graph_export.py still writes it as the fallback for
+        an unrecognised parent-map relationship.
     SUBCONTRACTED_TO:
       concept: SUBAWARDS
       match: EXACT
@@ -491,11 +499,12 @@ mappings:
     LOBBIES_FOR:
       concept: LOBBIES_FOR
       match: EXACT
+    OPERATES:
+      concept: OPERATES
+      match: EXACT
     OWNS_OR_CONTROLS:
       concept: OWNS_OR_CONTROLS
-      match: CONFLICT
-      note: build_influence_edges.py writes P3_OPERATOR_OF and CONCESSION_OPERATOR_OF rows from the parent
-        map under this term. Operating an asset is not owning or controlling it.
+      match: EXACT
     REGISTERED_FOR:
       concept: LOBBIES_FOR
       match: NARROWER
@@ -569,6 +578,9 @@ mappings:
     LOCATED_IN:
       concept: LOCATED_IN
       match: EXACT
+    OPERATES:
+      concept: OPERATES
+      match: EXACT
     OPPOSED:
       concept: MONEY_INDEPENDENT_EXPENDITURE
       match: NARROWER
@@ -585,8 +597,8 @@ mappings:
     RELATED_TO:
       concept: null
       match: UNMAPPED
-      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
-        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+      note: Catch-all with no defined meaning. build_graph_export.py still writes it as the fallback for
+        an unrecognised parent-map relationship.
     RESOLVED_AS:
       concept: RESOLVED_AS
       match: EXACT
@@ -680,8 +692,8 @@ mappings:
     related_to:
       concept: null
       match: UNMAPPED
-      note: 'Catch-all with no defined meaning. Emitters use it where a specific relationship was known:
-        build_graph_export.py maps P3 and concession operators to it, losing OPERATES.'
+      note: Catch-all with no defined meaning. build_export_streams.py writes it as the default when a
+        graph edge has no type.
     subawards_to:
       concept: SUBAWARDS
       match: EXACT

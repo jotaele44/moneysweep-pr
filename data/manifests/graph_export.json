@@ -27,9 +27,9 @@
   ],
   "edge_types": [
     "BOARD_MEMBER_OF",
+    "OPERATES",
     "PARENT_OF",
-    "REGISTERED_LOBBYING_FOR",
-    "RELATED_TO"
+    "REGISTERED_LOBBYING_FOR"
   ],
-  "generated_at": "2026-08-17T20:24:27.039837+00:00"
+  "generated_at": "2026-12-06T15:25:28.771029+00:00"
 }
