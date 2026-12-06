@@ -138,6 +138,28 @@ export default function Items() {
         self.assertTrue(symbol_ids)
         self.assertLessEqual(symbol_ids, mapped)
 
+    def test_prefixed_fastapi_router_endpoint_uses_public_path(self) -> None:
+        self._write(
+            "server/backend/leaderboards.py",
+            """
+from fastapi import APIRouter
+router = APIRouter(prefix="/leaderboards", tags=["leaderboards"])
+
+@router.get("/top")
+def top():
+    return []
+""".strip()
+            + "\n",
+        )
+        manifest = self._manifest()
+        candidates = parity.discover_candidates(self.root, manifest)
+        endpoint_ids = {
+            item["id"]
+            for item in candidates
+            if item["kind"] == "backend_endpoint"
+        }
+        self.assertIn("backend_endpoint:GET:/leaderboards/top", endpoint_ids)
+
     def test_listing_symbols_narrows_the_file_binding(self) -> None:
         manifest = self._manifest()
         manifest["capabilities"][0]["backend"]["symbols"] = [
@@ -161,6 +183,15 @@ def list_items():
             + "\n",
         )
         manifest = self._manifest()
+        candidates = parity.discover_candidates(self.root, manifest)
+        details = {
+            item.get("detail")
+            for item in candidates
+            if item["kind"] == "backend_endpoint"
+            and item["path"] == "server/backend/leaderboards.py"
+        }
+        self.assertIn("GET /leaderboards/top", details)
+        self.assertNotIn("GET /top", details)
         manifest["capabilities"][0]["backend"]["endpoints"] = ["GET /"]
 
         candidates = parity.discover_candidates(self.root, manifest)
