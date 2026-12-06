@@ -1,0 +1,36 @@
+{
+  "extension_id": "glass-sidebar-v1",
+  "capabilities": [
+    {
+      "id": "glass-sidebar-navigation",
+      "classification": "client_only",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Browser-only navigation chrome. It drives the existing ?tab= parameter and keeps its open state and opacity in localStorage; it makes no backend call.",
+      "frontend": {
+        "routes": [
+          "/"
+        ],
+        "e2e_routes": [
+          "/"
+        ],
+        "components": [
+          "dashboard/src/components/GlassSidebar.jsx",
+          "dashboard/src/lib/useGlassSidebar.js",
+          "dashboard/src/pages/Dashboard.jsx"
+        ],
+        "discoverability": [
+          "dashboard/src/pages/Dashboard.jsx"
+        ]
+      },
+      "tests": {
+        "contract": [
+          "tests/test_gui_parity.py"
+        ],
+        "e2e": [
+          "dashboard/tests/glass-sidebar.spec.mjs"
+        ]
+      }
+    }
+  ]
+}
