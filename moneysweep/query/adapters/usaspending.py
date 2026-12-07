@@ -36,7 +36,7 @@ MAX_PAGES = 200
 PRIME_FIELDS = [
     "Award ID",
     "Recipient Name",
-    "recipient_uei",
+    "Recipient UEI",
     "Awarding Agency",
     "Awarding Sub Agency",
     "Award Amount",
@@ -61,7 +61,14 @@ SUBAWARD_FIELDS = [
     "Place of Performance County Name",
     "Place of Performance City",
     "Description",
+    "Sub-Recipient UEI",
+    "Sub-Award Primary Place of Performance",
 ]
+
+# The endpoint returns the recipient UEI under the display name "Recipient UEI";
+# the snake_case "recipient_uei" field comes back null on every row. Downstream
+# consumers read the snake_case column, so the adapter renames it on output.
+OUTPUT_RENAMES = {"Recipient UEI": "recipient_uei"}
 
 
 def _municipalities_to_county_suffixes(municipalities: tuple[str, ...], root) -> list[str]:
@@ -127,8 +134,6 @@ def _build_filters(
         "time_period": [{"start_date": start, "end_date": end}],
         "place_of_performance_locations": locations,
     }
-    if subawards:
-        filters["subawards"] = True
     if query.agencies:
         filters["agencies"] = [
             {"type": "awarding", "tier": "toptier", "name": a} for a in query.agencies
@@ -183,7 +188,7 @@ class _USAspendingBase(SourceAdapter):
         return s
 
     def _payload(self, query: Query, page: int) -> dict[str, Any]:
-        return {
+        body: dict[str, Any] = {
             "filters": _build_filters(
                 query, root=self.root, type_codes=self.type_codes, subawards=self.subawards
             ),
@@ -193,6 +198,9 @@ class _USAspendingBase(SourceAdapter):
             "sort": self.sort_field,
             "order": "desc",
         }
+        if self.subawards:
+            body["spending_level"] = "subawards"
+        return body
 
     def _post(self, session, payload):
         resp = session.post(USASPENDING_URL, json=payload, timeout=60)
@@ -216,8 +224,10 @@ class _USAspendingBase(SourceAdapter):
 
         rows = list(paginate(fetch_page, start_marker=1, max_pages=MAX_PAGES))
         if not rows:
-            return pd.DataFrame(columns=self.fields)
-        return pd.DataFrame(rows)
+            frame = pd.DataFrame(columns=self.fields)
+        else:
+            frame = pd.DataFrame(rows)
+        return frame.rename(columns=OUTPUT_RENAMES)
 
 
 class USAspendingPrimeAdapter(_USAspendingBase):
@@ -228,16 +238,30 @@ class USAspendingPrimeAdapter(_USAspendingBase):
 
 
 class USAspendingSubawardsAdapter(_USAspendingBase):
-    """USAspending subawards (both grant and contract subawards merged)."""
+    """USAspending subawards (both grant and contract subawards merged).
+
+    The endpoint takes subaward requests as ``spending_level: "subawards"`` and
+    accepts award type codes from only one group per request, so contract and
+    grant subawards are fetched separately and concatenated. An
+    ``award_type_group`` column records which request each row came from.
+    """
 
     source_id = "usaspending_subawards"
-    # Subawards filter accepts either grant or contract type codes; the API
-    # then returns all subawards under prime awards of those types. Use the
-    # union to capture both flows.
-    type_codes = CONTRACT_TYPE_CODES + GRANT_TYPE_CODES
+    type_code_groups = {"contracts": CONTRACT_TYPE_CODES, "grants": GRANT_TYPE_CODES}
+    type_codes = CONTRACT_TYPE_CODES
     subawards = True
     fields = SUBAWARD_FIELDS
     sort_field = "Sub-Award Amount"
+
+    def fetch(self, query: Query) -> pd.DataFrame:
+        frames = []
+        for group, codes in self.type_code_groups.items():
+            self.type_codes = codes
+            frame = super().fetch(query)
+            frame["award_type_group"] = group
+            frames.append(frame)
+        self.type_codes = CONTRACT_TYPE_CODES
+        return pd.concat(frames, ignore_index=True)
 
 
 class USAspendingGrantsAdapter(_USAspendingBase):
