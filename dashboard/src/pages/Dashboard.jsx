@@ -47,6 +47,9 @@ export default function Dashboard() {
 
   const sidebar = useGlassSidebar()
 
+  // Behind the full-screen mobile overlay nothing may take focus.
+  const covered = sidebar.mobile && sidebar.open
+
   const triggerClass = 'min-h-11 text-xs data-[state=active]:glow-border'
 
   return (
@@ -56,7 +59,7 @@ export default function Dashboard() {
       data-instant={sidebar.instant ? 'true' : undefined}
     >
       <GlassSidebar sidebar={sidebar} id="app-sidebar" tab={tab} onSelect={setTab} />
-      <header className={styles.header}>
+      <header className={styles.header} inert={covered}>
         <button
           type="button"
           ref={sidebar.toggleRef}
@@ -76,9 +79,9 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <StatsBar />
+      <div style={{ display: 'contents' }} inert={covered}><StatsBar /></div>
 
-      <div className="zip-money-content min-h-0 flex-1 p-3">
+      <div className="zip-money-content min-h-0 flex-1 p-3" inert={covered}>
         <Tabs value={tab} onValueChange={setTab} className="flex h-full flex-col">
           <div {...scrollRegion('Dashboard tabs')} className="overflow-x-auto pb-1">
             <TabsList className={`grid h-auto min-w-[880px] ${OFFLINE ? 'grid-cols-9' : 'grid-cols-11'} bg-card`}>

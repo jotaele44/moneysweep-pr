@@ -103,7 +103,10 @@ export function useGlassSidebar() {
 
   const swipeStart = useRef(null);
   const swipe = useMemo(() => ({
-    onTouchStart: (event) => { swipeStart.current = event.touches[0].clientX; },
+    // A drag that starts on the opacity slider (or another field) adjusts it; it never dismisses.
+    onTouchStart: (event) => {
+      swipeStart.current = event.target.closest?.('input, select, textarea, [role="slider"]') ? null : event.touches[0].clientX;
+    },
     onTouchEnd: (event) => {
       if (mobile && swipeStart.current !== null && swipeStart.current - event.changedTouches[0].clientX >= 60) setMobileOpen(false);
       swipeStart.current = null;
