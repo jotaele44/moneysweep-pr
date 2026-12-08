@@ -52,6 +52,16 @@ updates:
     commit-message:
       prefix: "deps"
     groups:
+      # vite moves with its plugins. A plugin's peer range names the vite majors
+      # it supports, so a vite major proposed on its own fails `npm ci`:
+      # aguayluz-pr #446 raised vite to 8 while @vitejs/plugin-react stayed at 4,
+      # whose peers stop at vite 7. No update-types, so majors are grouped too.
+      # Listed first: Dependabot puts a dependency in the first group it matches.
+      vite:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vite-plugin-*"
       npm-minor-patch:
         update-types:
           - "minor"

@@ -85,6 +85,11 @@ def validate_ontology(data: dict[str, Any]) -> None:
         },
         "geographic axis drifted from FlowDirection",
     )
+    fallbacks = set(flow["geographic_fallbacks"])
+    _expect(
+        fallbacks | axis == {d.value for d in FlowDirection} and not fallbacks & axis,
+        "geographic fallbacks drifted from FlowDirection",
+    )
     characters = {item["id"] for item in flow["characters"]}
     _expect(
         characters == {c.value for c in FlowCharacter}, "flow characters drifted from FlowCharacter"
