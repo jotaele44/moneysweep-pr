@@ -205,7 +205,7 @@
       "id": "MS04",
       "name": "Public Expenditures",
       "coverage": "Government spending, appropriations and disbursements",
-      "priority": "UNASSIGNED",
+      "priority": "P1",
       "reuses_foundations": [
         "F03",
         "F05",
@@ -222,7 +222,7 @@
       "id": "MS05",
       "name": "Public Revenues",
       "coverage": "Taxes, fees, tariffs and government income",
-      "priority": "UNASSIGNED",
+      "priority": "P2",
       "reuses_foundations": [
         "F03",
         "F05",
@@ -292,7 +292,7 @@
       "id": "MS09",
       "name": "US Mainland Connections",
       "coverage": "External domestic ownership and capital",
-      "priority": "UNASSIGNED",
+      "priority": "P1",
       "reuses_foundations": [
         "F01",
         "F02",
@@ -470,7 +470,7 @@
       "id": "MS20",
       "name": "Financial Compliance",
       "coverage": "Documented sanctions, enforcement actions and regulatory violations",
-      "priority": "UNASSIGNED",
+      "priority": "P2",
       "reuses_foundations": [
         "F01",
         "F02",
@@ -517,7 +517,7 @@
       "id": "MS23",
       "name": "Nonprofit & Philanthropic Finance",
       "coverage": "Foundations, donations, grants and institutional funding",
-      "priority": "UNASSIGNED",
+      "priority": "P3",
       "reuses_foundations": [
         "F01",
         "F03",
@@ -563,13 +563,13 @@
   ],
   "priority_levels": {
     "P0": "Unified entity registry, evidence contract, transaction identity",
-    "P1": "Government contracts, corporate ownership, foreign connections, government-linked capital",
-    "P2": "Public debt, strategic infrastructure, concessions, tax incentives",
-    "P3": "Real estate, banking, investment funds, grants",
+    "P1": "Government contracts, corporate ownership, foreign connections, government-linked capital; added 2026-11-30: public expenditures, US mainland connections",
+    "P2": "Public debt, strategic infrastructure, concessions, tax incentives; added 2026-11-30: public revenues, financial compliance",
+    "P3": "Real estate, banking, investment funds, grants; added 2026-11-30: nonprofit and philanthropic finance",
     "P4": "Bankruptcy, trade, economic dependencies, historical ownership",
     "P5": "Insurance, royalties, advanced economic modeling",
     "EXISTING_SCOPE": "Already inside MoneySweep's scope before this expansion; not re-prioritized here",
-    "UNASSIGNED": "The proposal names no priority for this domain; a decision is open"
+    "UNASSIGNED": "No priority decided yet. No domain is in this state as of 2026-11-30; kept so a future domain can be added without a priority."
   },
   "foreign_connection_classes": [
     {
@@ -628,7 +628,7 @@
     }
   ],
   "flow_model": {
-    "note": "The eight flow kinds are not one exclusive list. Three describe where money moves relative to Puerto Rico and exclude one another; five describe what kind of movement it is and can combine with any direction.",
+    "note": "The eight flow kinds are not one exclusive list. Three describe where money moves relative to Puerto Rico and exclude one another; five describe what kind of movement it is and can combine with any direction. When the geographic axis does not apply, a flow is UNRESOLVED (a party's jurisdiction is unknown), NO_PR_NEXUS, or PERFORMED_IN_PR (both parties are outside Puerto Rico but the work is performed there).",
     "geographic_axis": [
       {
         "id": "INBOUND",
@@ -648,7 +648,8 @@
     ],
     "geographic_fallbacks": [
       "UNRESOLVED",
-      "NO_PR_NEXUS"
+      "NO_PR_NEXUS",
+      "PERFORMED_IN_PR"
     ],
     "characters": [
       {
