@@ -1,0 +1,22 @@
+{
+  "endpoint": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+  "fiscal_year": 2025,
+  "retrieved_utc": "2026-11-30T15:21:29+00:00",
+  "files": {
+    "prime": {
+      "file": "prime_contracts.jsonl",
+      "rows": 10,
+      "sha256": "7e221746231f5f5d40db0a1c09c7eb8ca7777a0aa33f71f49e3d7881acab386e"
+    },
+    "sub_contract": {
+      "file": "subawards_contracts.jsonl",
+      "rows": 3,
+      "sha256": "9d5972a498f4f38e654812b5405b0a4bb33d76e9671e1d95a635ab1c9e75d1e6"
+    },
+    "sub_grant": {
+      "file": "subawards_grants.jsonl",
+      "rows": 8,
+      "sha256": "cc5b57fddd2d63d15b2900355bca99702a09847bb45d56239deaceb6d8582859"
+    }
+  }
+}

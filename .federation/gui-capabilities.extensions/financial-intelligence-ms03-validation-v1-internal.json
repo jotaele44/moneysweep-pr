@@ -1,0 +1,39 @@
+{
+  "extension_id": "financial-intelligence-ms03-validation-v1-internal",
+  "capabilities": [
+    {
+      "id": "financial-intelligence-ms03-real-data-validation-v1",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Developer validation harness for the non-adopted financial-intelligence kernel (vector V1). It fetches a bounded USAspending query into a local, uncommitted snapshot and measures how real rows behave in the kernel; it writes only reports/financial_intelligence_ms03_validation_v1.{json,md}. It does not materialize sources, write canonical or export data, or feed any API or view. Any operator-facing financial-intelligence workflow needs its own API/GUI/E2E binding before adoption.",
+      "backend": {
+        "files": [
+          "scripts/validate_financial_intelligence_ms03.py"
+        ]
+      },
+      "tests": {
+        "backend": [
+          "tests/test_financial_intelligence_ms03_validation_v1.py"
+        ]
+      },
+      "candidate_ids": [
+        "analysis_module:scripts/validate_financial_intelligence_ms03.py",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:acquire",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:build_report",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:compare",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:jurisdiction",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:load_snapshot",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:main",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:map_row",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:measure_snapshot",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:observed_failure_modes",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:render_markdown",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:sha256",
+        "analysis_symbol:scripts/validate_financial_intelligence_ms03.py:write_snapshot",
+        "cli_surface:scripts/validate_financial_intelligence_ms03.py"
+      ]
+    }
+  ],
+  "exceptions": []
+}
