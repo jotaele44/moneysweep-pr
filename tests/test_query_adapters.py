@@ -216,14 +216,14 @@ def test_stub_adapter_raises_manual_only_with_producer_script():
 
 
 @pytest.mark.unit
-def test_usaspending_subawards_payload_includes_subawards_flag():
+def test_usaspending_subawards_filters_carry_no_deprecated_flag():
     filters = _build_filters(
         Query(municipalities=("San Juan",), fiscal_years=(2024,)),
         root=REPO_ROOT,
-        type_codes=["A", "B", "C", "D", "02", "03", "04", "05"],
+        type_codes=["A", "B", "C", "D"],
         subawards=True,
     )
-    assert filters["subawards"] is True
+    assert "subawards" not in filters
     assert {"country": "USA", "state": "PR", "county": "127"} in filters[
         "place_of_performance_locations"
     ]
@@ -246,10 +246,37 @@ def test_usaspending_subawards_adapter_fetches_with_subaward_fields():
     )
     adapter = USAspendingSubawardsAdapter(root=REPO_ROOT, session=session)
     df = adapter.fetch(Query(municipalities=("San Juan",), fiscal_years=(2024,)))
+    payloads = [call.kwargs["json"] for call in session.post.call_args_list]
+    # One request per award-type group: the live endpoint rejects mixed groups (HTTP 422).
+    assert [p["filters"]["award_type_codes"] for p in payloads] == [
+        ["A", "B", "C", "D"],
+        ["02", "03", "04", "05"],
+    ]
+    for payload in payloads:
+        assert payload["spending_level"] == "subawards"
+        assert "subawards" not in payload["filters"]
+        assert "Sub-Award ID" in payload["fields"]
+    assert len(df) == 2
+    assert list(df["award_type_group"]) == ["contracts", "grants"]
+    assert adapter.type_codes == ["A", "B", "C", "D"]
+
+
+@pytest.mark.unit
+def test_usaspending_prime_outputs_the_populated_recipient_uei():
+    session = MagicMock()
+    session.post.return_value = _mock_response(
+        {
+            "results": [{"Award ID": "W1", "Recipient UEI": "Z4XGALW7L9K6"}],
+            "page_metadata": {"hasNext": False},
+        }
+    )
+    adapter = USAspendingPrimeAdapter(root=REPO_ROOT, session=session)
+    df = adapter.fetch(Query(fiscal_years=(2025,)))
     sent_payload = session.post.call_args.kwargs["json"]
-    assert sent_payload["filters"]["subawards"] is True
-    assert "Sub-Award ID" in sent_payload["fields"]
-    assert len(df) == 1
+    assert "Recipient UEI" in sent_payload["fields"]
+    assert "recipient_uei" not in sent_payload["fields"]
+    assert "spending_level" not in sent_payload
+    assert list(df["recipient_uei"]) == ["Z4XGALW7L9K6"]
 
 
 # ---------------------------------------------------------------------------

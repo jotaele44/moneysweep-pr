@@ -1,0 +1,34 @@
+{
+  "extension_id": "relationship-vocabulary-crosswalk-v1-internal",
+  "capabilities": [
+    {
+      "id": "relationship-vocabulary-crosswalk-v1",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Developer consistency check (vector V3). It reads schemas, config and Python source, checks every relationship term against registries/relationship_vocabulary_crosswalk_v1.yaml, and writes only reports/relationship_vocabulary_crosswalk_v1.{json,md}. It changes no schema, emitter, export, API or view, and no operator workflow reads its output.",
+      "backend": {
+        "files": [
+          "scripts/build_relationship_vocabulary_crosswalk.py"
+        ]
+      },
+      "tests": {
+        "backend": [
+          "tests/test_relationship_vocabulary_crosswalk_v1.py"
+        ]
+      },
+      "candidate_ids": [
+        "analysis_module:scripts/build_relationship_vocabulary_crosswalk.py",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:CrosswalkError",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:build_report",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:extract",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:load_crosswalk",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:main",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:render_markdown",
+        "analysis_symbol:scripts/build_relationship_vocabulary_crosswalk.py:validate_crosswalk",
+        "cli_surface:scripts/build_relationship_vocabulary_crosswalk.py"
+      ]
+    }
+  ],
+  "exceptions": []
+}
