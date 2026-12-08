@@ -115,8 +115,6 @@ hiddenimports = sorted(
         + collect_submodules("keyring.backends")
         + producer_hiddenimports
         + [
-            "server.backend.grid_v2_api",
-            "pr_grid_v2_runtime",
             "scripts.run_automatable_sources",
             "scripts.build_source_recovery_matrix",
             "scripts.check_network_egress",
@@ -131,6 +129,8 @@ hiddenimports = sorted(
             "desktop.secrets",
             "server.backend.desktop_app",
             "server.backend.materialization",
+            "server.backend.grid_v2_api",
+            "pr_grid_v2_runtime",
             "prii_desktop",
             "prii_desktop.launcher",
             "prii_desktop.appserver",
