@@ -678,6 +678,10 @@ mappings:
     located_in:
       concept: LOCATED_IN
       match: EXACT
+    operates:
+      concept: OPERATES
+      match: EXACT
+      note: network_graph.py draws it from the operator to the owner it operates for.
     parent_of:
       concept: PARENT_OF
       match: EXACT

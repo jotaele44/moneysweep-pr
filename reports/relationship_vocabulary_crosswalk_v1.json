@@ -133,6 +133,9 @@
       "scripts/influence_graph_builder.py",
       "scripts/run_contract_finance_geo_reasoning.py"
     ],
+    "operates": [
+      "scripts/network_graph.py"
+    ],
     "parent_of": [
       "scripts/influence_graph_builder.py"
     ],
@@ -385,6 +388,7 @@
       "family": "INFRASTRUCTURE",
       "terms": [
         "code:OPERATES",
+        "code:operates",
         "config/government_entities/relationship_types.yml:concessionaire_for",
         "config/government_entities/relationship_types.yml:operator_of",
         "schemas/entity_parent_map.schema.json:CONCESSION_OPERATOR_OF",
@@ -527,7 +531,7 @@
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 3,
-    "EXACT": 92,
+    "EXACT": 93,
     "NARROWER": 52,
     "UNMAPPED": 4
   },
@@ -1879,6 +1883,15 @@
       "vocabulary": "code"
     },
     {
+      "concept": "OPERATES",
+      "family": "INFRASTRUCTURE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "network_graph.py draws it from the operator to the owner it operates for.",
+      "term": "operates",
+      "vocabulary": "code"
+    },
+    {
       "concept": "PARENT_OF",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
@@ -1987,12 +2000,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 154,
-  "terms_total": 154,
+  "terms_mapped": 155,
+  "terms_total": 155,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 50,
+    "code": 51,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 15,

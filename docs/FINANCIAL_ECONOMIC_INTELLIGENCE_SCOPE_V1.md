@@ -48,7 +48,7 @@ candidate adds.
 
 **Several vocabularies describe relationships, and nothing reconciled them inside this
 repository.** The baseline audit counted five. V3 later measured them properly (section 14):
-154 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
+155 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
 candidate binds to the kernel and the resolution core; V3 maps the rest but migrates nothing.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
@@ -233,7 +233,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 |---|---|---|
 | Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
-| Consistency | PASS within the candidate; measured across legacy vocabularies | 154 legacy terms mapped in V3: 3 conflicts, 4 unmapped, 29 inverse (section 14) |
+| Consistency | PASS within the candidate; measured across legacy vocabularies | 155 legacy terms mapped in V3: 3 conflicts, 4 unmapped, 29 inverse (section 14) |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
@@ -362,7 +362,7 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 
 | Vocabulary | Terms |
 |---|---:|
-| `code` | 50 |
+| `code` | 51 |
 | `config/government_entities/relationship_types.yml` | 25 |
 | `_MONEY_FLOW_RELATION_TYPES` in `moneysweep/entity_network/policy.py` | 6 |
 | `schemas/canonical_v1/edges.schema.json` | 15 |
@@ -371,8 +371,8 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 | `schemas/graph_edges.schema.json` | 17 |
 | `schemas/influence_edges.schema.json` | 12 |
 
-- **Coverage:** all 154 terms are accounted for, none unclassified.
-- **Code terms:** the 50 terms under `code` are what Python under `moneysweep/`, `scripts/`
+- **Coverage:** all 155 terms are accounted for, none unclassified.
+- **Code terms:** the 51 terms under `code` are what Python under `moneysweep/`, `scripts/`
   and `server/` writes into a relationship field. The extractor follows:
   - literals and conditionals;
   - local variables and function parameters;
@@ -435,7 +435,8 @@ Order of fixes, each its own change:
    - `build_influence_edges.py` and `build_graph_export.py` write it for the three operator rows
      in the parent map: LUMA and Genera for PREPA, and Metropistas for the highway authority.
    - The source type stays in `relationship_subtype` or the edge note.
-   - Still open: `scripts/network_graph.py` writes the same rows as generic `control` edges.
+   - `scripts/network_graph.py` writes the same rows as `operates` edges from operator to owner,
+     and types the operator nodes `operator_entity` (2026-12-08). All three emitters now agree.
 2. Split `HOLDS_DEBT` into holder and issuer.
 3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
