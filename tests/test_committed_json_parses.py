@@ -21,15 +21,16 @@ CONFLICT_MARKER = re.compile(rb"^(<{7}|>{7}) ", re.MULTILINE)
 
 def _tracked(*patterns: str) -> list[Path]:
     try:
-        out = subprocess.run(
+        result = subprocess.run(
             ["git", "ls-files", "-z", "--", *patterns],
             cwd=REPO,
             capture_output=True,
             check=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError):
-        pytest.skip("not a git checkout")
-    return [REPO / p.decode() for p in out.split(b"\0") if p]
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        pytest.skip(f"not a git checkout: {exc}")
+        raise AssertionError("unreachable") from exc  # pytest.skip raises
+    return [REPO / p.decode() for p in result.stdout.split(b"\0") if p]
 
 
 def test_every_committed_json_file_parses() -> None:
