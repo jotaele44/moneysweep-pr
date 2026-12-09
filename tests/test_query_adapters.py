@@ -569,17 +569,29 @@ def test_nfip_claims_adapter_uses_state_pr_filter_and_data_key():
     short_page = [{"reportedCity": "Ponce", "amountPaidOnBuildingClaim": "200"}]
     session = MagicMock()
     session.get.side_effect = [
-        _mock_response({"FimaNfipClaims": big_page}),
-        _mock_response({"FimaNfipClaims": short_page}),
+        _mock_response({"NfipClaims": big_page}),
+        _mock_response({"NfipClaims": short_page}),
     ]
     adapter = OpenFEMANfipClaimsAdapter(root=REPO_ROOT, session=session)
     df = adapter.fetch(Query(municipalities=("San Juan",)))
     assert len(df) == 1001
-    # Both calls carried state=PR and the san-juan county fips clause.
+    # Both calls went to v3 and carried state=PR and the San Juan countyCode clause
+    # (v3 NfipClaims has countyCode, not countyFips).
     for call_args in session.get.call_args_list:
+        assert call_args.args[0].endswith("/api/open/v3/NfipClaims")
         params = call_args.kwargs.get("params") or call_args[1]["params"]
         assert "state eq 'PR'" in params["$filter"]
-        assert "countyFips eq '72127'" in params["$filter"]
+        assert "countyCode eq '72127'" in params["$filter"]
+        assert "countyFips" not in params["$filter"]
+
+
+@pytest.mark.unit
+def test_nfip_filter_maps_fiscal_years_to_year_of_loss():
+    from moneysweep.query.adapters.openfema import build_nfip_filter
+
+    f = build_nfip_filter(Query(fiscal_years=(2018, 2017)), root=REPO_ROOT)
+    assert f == "state eq 'PR' and (yearOfLoss eq 2017 or yearOfLoss eq 2018)"
+    assert "declarationFY" not in f
 
 
 # ---------------------------------------------------------------------------

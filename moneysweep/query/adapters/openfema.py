@@ -23,7 +23,8 @@ from .base import SourceAdapter
 FEMA_BASE = "https://www.fema.gov/api/open/v2/"
 OPENFEMA_PA_URL = FEMA_BASE + "PublicAssistanceFundedProjectsDetails"
 OPENFEMA_HMGP_URL = FEMA_BASE + "HazardMitigationGrantProgramDisasterSummaries"
-OPENFEMA_NFIP_URL = FEMA_BASE + "FimaNfipClaims"
+# OpenFEMA retired v2 FimaNfipClaims; v3 NfipClaims carries countyCode, not countyFips.
+OPENFEMA_NFIP_URL = "https://www.fema.gov/api/open/v3/NfipClaims"
 PAGE_SIZE = 1000
 MAX_PAGES = 200
 
@@ -58,6 +59,25 @@ def build_filter(query: Query, *, root) -> str:
     if query.fiscal_years:
         years = sorted({int(y) for y in query.fiscal_years})
         clause = " or ".join(f"declarationFY eq {y}" for y in years)
+        parts.append(f"({clause})")
+    return " and ".join(parts)
+
+
+def build_nfip_filter(query: Query, *, root) -> str:
+    """NFIP claims (v3) filter: PR state, plus 5-digit countyCode per municipality.
+
+    v3 has no countyFips or declarationFY. Fiscal years are applied to
+    yearOfLoss, the calendar year of the flood loss, which is the closest field.
+    Many PR claims have no countyCode, so a municipality filter drops them.
+    """
+    parts: list[str] = ["state eq 'PR'"]
+    fips = _municipalities_to_fips(query.municipalities, root)
+    if fips:
+        clause = " or ".join(f"countyCode eq '{c}'" for c in fips)
+        parts.append(f"({clause})")
+    if query.fiscal_years:
+        years = sorted({int(y) for y in query.fiscal_years})
+        clause = " or ".join(f"yearOfLoss eq {y}" for y in years)
         parts.append(f"({clause})")
     return " and ".join(parts)
 
@@ -142,8 +162,8 @@ class OpenFEMAHmgpAdapter(_OpenFEMABase):
 class OpenFEMANfipClaimsAdapter(_OpenFEMABase):
     source_id = "nfip_claims"
     endpoint_url = OPENFEMA_NFIP_URL
-    data_key = "FimaNfipClaims"
+    data_key = "NfipClaims"
 
     def fetch(self, query: Query) -> pd.DataFrame:
-        rows = self._paginate(build_filter(query, root=self.root))
+        rows = self._paginate(build_nfip_filter(query, root=self.root))
         return pd.DataFrame(rows) if rows else pd.DataFrame()
