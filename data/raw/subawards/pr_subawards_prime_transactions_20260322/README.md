@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # PR subawards + prime transactions (retrieved 2026-03-22)
 
 USASpending subaward and prime-transaction export scoped to Puerto Rico.
@@ -21,24 +20,23 @@ linkage (prime recipient → subrecipient) is not.
 - **Tracking:** CSVs stay OUT of git (205 MB as measured 2026-07-28; matched by
   the `data/**` deny-all, with no allow-list entry). Only this README is
   tracked.
-=======
-# USASpending Subawards + Prime Transactions — Puerto Rico (export 2026-03-22)
 
-Consolidated union of **10** USASpending Advanced-Search "All Subawards and Prime
-Transactions" bundles (exported 2026-03-22, 15:29–16:21). Scope: **place-of-performance
-= Puerto Rico** (subaward pop = PR 100%; contract prime-transaction pop = PR 100%).
+## Notes from an earlier draft
 
-| File | Rows | Notes |
-|---|---|---|
-| `All_Contracts_Subawards.csv` | 102 | contract subawards, subaward pop = PR |
-| `All_Assistance_Subawards.csv` | 632 | assistance (grant/loan) subawards |
-| `All_Contracts_PrimeTransactions.csv` | 56,055 | prime contract transactions, pop = PR |
-| `All_Assistance_PrimeTransactions.csv` | 122,272 | prime assistance transactions |
+These lines come from an earlier draft of this README that a stash pop committed
+alongside the text above (removed 2026-12-08). They are kept as written; they
+were not re-checked.
 
-## Dedup / union
-The 10 bundles are **distinct slices** of one query (paginated / split downloads), not
-duplicates — every bundle's PrimeTransactions CSV differed. Consolidated by **row-level
-union with exact-duplicate removal** per file type (subaward data was concentrated in 3
-bundles; the rest carried unique prime-transaction rows). Feeds `usaspending_subawards`
-/ `fsrs_subawards`.
->>>>>>> Stashed changes
+- **Conflicting row counts.** The earlier draft recorded
+  `All_Contracts_Subawards.csv` = 102 and `All_Assistance_Subawards.csv` = 632
+  rows, against 245 and 4,895 in the table above. The prime-transaction counts
+  agree. The CSVs are not in git, so which pair is current is unverified:
+  recount before relying on either.
+- Scope: place of performance = Puerto Rico (subaward and contract
+  prime-transaction place of performance = PR, 100%).
+- Built from 10 USASpending Advanced-Search "All Subawards and Prime
+  Transactions" bundles exported 2026-03-22, 15:29–16:21. The bundles are
+  distinct slices of one query (paginated or split downloads), not duplicates;
+  they were combined by row-level union with exact-duplicate removal per file
+  type. Subaward data was concentrated in 3 bundles.
+- Feeds `usaspending_subawards` / `fsrs_subawards`.
