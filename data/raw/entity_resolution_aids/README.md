@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Dropzone: entity_resolution_aids
 
 Crosswalk and alias aids used to resolve vendor/recipient names across sources.
@@ -20,15 +19,14 @@ Current contents:
 - **Tracking:** the `.xlsx`/`.rtf` files stay OUT of git by policy (binary
   blobs — see the `.gitignore` note on committing derived CSVs instead). Only
   this README is tracked.
-=======
-# Entity-resolution aids (consolidated 2026-07-05)
 
-Reference/crosswalk data used for entity resolution — NOT asserted as PR spending.
+## Notes from an earlier draft
 
-- `employer_data_cumulative2001-2024_redacted.xlsx` — employer registry (name/UEI
-  crosswalk aid).
-- `Contractor Index.rtf` — contractor name index.
+These lines come from an earlier draft of this README that a stash pop committed
+alongside the text above (removed 2026-12-08). They are kept as written; they
+were not re-checked.
 
-No dedicated producer; consumed opportunistically by alias/entity-resolution
-tooling (`scripts/build_entity_aliases.py`, `scripts/alias_registry_builder.py`).
->>>>>>> Stashed changes
+- `employer_data_cumulative2001-2024_redacted.xlsx` was described as an employer
+  registry used as a name/UEI crosswalk aid.
+- Alias and entity-resolution tooling consumes these files opportunistically:
+  `scripts/build_entity_aliases.py`, `scripts/alias_registry_builder.py`.
