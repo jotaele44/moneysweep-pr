@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # USASpending prime awards + transactions — PR (retrieved 2026-07-07)
 
 Custom Award Data export from USASpending, scoped to Puerto Rico. Part of the
@@ -20,26 +19,20 @@ assistance coverage is needed.
 - **Provenance:** USASpending Custom Award Data download, retrieved 2026-07-07.
   Record the date range and filters used for any re-pull.
 - **Tracking:** CSVs stay OUT of git; only this README is tracked.
-=======
-# USASpending Prime Awards & Transactions — Puerto Rico (export 2026-07-07)
 
-USASpending.gov Advanced-Search "Prime Awards, Transactions and Subawards" export,
-**scope: place-of-performance = Puerto Rico** (recipients are nationwide — federal
-money performed in PR). Consolidated 2026-07-07.
+## Notes from an earlier draft
 
-| File | Rows | Notes |
-|---|---|---|
-| `Contracts_PrimeAwardSummaries.csv` | 524 | award-level, PR place-of-performance |
-| `Contracts_PrimeTransactions.csv` | 1,692 | transaction-level detail for the 524 awards |
-| `Assistance_PrimeAwardSummaries.csv` | 0 | header-only (no PR assistance awards in this export) |
-| `Assistance_PrimeTransactions.csv` | 0 | header-only |
+These lines come from an earlier draft of this README that a stash pop committed
+alongside the text above (removed 2026-12-08). They are kept as written; they
+were not re-checked.
 
-## Dedup (3 uploaded bundles → 1)
-- `…H15M10S11243615.zip` (b3) — **byte-identical** to `…H15M08S23196692.zip` (b2). Dropped.
-- `…H15M07S06026675.zip` (b1) — 17 contracts, a **strict subset** of b2's 524 (b1∩b2 = 17, b1-only = 0). Superseded.
-- Assistance CSVs identical across all three bundles.
-- **Kept: b2** (the 524-contract superset).
-
-Supplements `usaspending_prime`; distinct export type from `FY2026_All_Contracts_PR.csv`
-(advanced-search award+transaction detail vs. the bulk FY2026 archive slice).
->>>>>>> Stashed changes
+- Export type: USASpending Advanced-Search "Prime Awards, Transactions and
+  Subawards", scope place of performance = Puerto Rico (recipients nationwide:
+  federal money performed in PR). Consolidated 2026-07-07.
+- Three bundles were uploaded and reduced to one: `…H15M10S11243615.zip` (b3)
+  was byte-identical to `…H15M08S23196692.zip` (b2) and dropped;
+  `…H15M07S06026675.zip` (b1), 17 contracts, was a strict subset of b2's 524
+  and superseded. The assistance CSVs were identical across all three. b2 was
+  kept.
+- A distinct export type from `../FY2026_All_Contracts_PR.csv` (award and
+  transaction detail vs. the bulk FY2026 archive slice).
