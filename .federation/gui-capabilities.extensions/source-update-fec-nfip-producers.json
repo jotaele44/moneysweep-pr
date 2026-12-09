@@ -1,0 +1,36 @@
+{
+  "extension_id": "source-update-fec-nfip-producers",
+  "capabilities": [
+    {
+      "id": "source-update-fec-cycle-scope",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Parses the FEC producers' --since-cycle option (an even election year, or 'current'). The monthly source-update schedule passes '--since-cycle current' to scripts/download_fec.py and scripts/download_fec_committees.py (registries/source_update_policy.yaml) because a full 13-cycle pull does not fit the 60-minute hosted runner. It is a scheduler argument with no route, control or operator workflow of its own; campaign-finance data reaches the GUI through campaign-finance-observatory.",
+      "tests": {
+        "contract": [
+          "tests/test_fec_since_cycle.py"
+        ]
+      },
+      "candidate_ids": [
+        "analysis_symbol:scripts/download_fec.py:parse_since_cycle"
+      ]
+    },
+    {
+      "id": "query-openfema-nfip-claims-filter",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Builds the OData filter for the NFIP claims query adapter against OpenFEMA's v3 NfipClaims dataset (state PR, countyCode per municipality, fiscal years applied to yearOfLoss). OpenFEMA retired the v2 FimaNfipClaims dataset, which had countyFips and no yearOfLoss filter. It is an internal helper of the query adapter, with no route or control of its own.",
+      "tests": {
+        "contract": [
+          "tests/test_query_adapters.py"
+        ]
+      },
+      "candidate_ids": [
+        "python_symbol:moneysweep/query/adapters/openfema.py:build_nfip_filter"
+      ]
+    }
+  ],
+  "exceptions": []
+}
