@@ -92,16 +92,19 @@ EDGE_COLUMNS = [
 MUNI_NODE_TYPE = "municipality"
 PERSON_NODE_TYPE = "person"
 
-# entity_parent_map.relationship_type -> graph edge_type. Operator relationships
-# have no dedicated controlled verb, so they map to the generic RELATED_TO and
-# preserve the precise relationship in the edge note (asserting OWNS/PARENT_OF of
-# an operator would be false — the Commonwealth, not the operator, owns the asset).
+# entity_parent_map.relationship_type -> graph edge_type. Operator relationships map
+# to OPERATES, the canonical concept in registries/relationship_vocabulary_crosswalk_v1.yaml,
+# and are written from the operator (child) to the owner it operates for (parent). Asserting
+# OWNS/PARENT_OF of an operator would be false: the Commonwealth, not the operator, owns the
+# asset. The precise source type stays in the edge note.
 PARENT_EDGE_TYPE = {
     "INSTRUMENTALITY_OF": "PARENT_OF",
     "SUBSIDIARY_OF": "PARENT_OF",
-    "P3_OPERATOR_OF": "RELATED_TO",
-    "CONCESSION_OPERATOR_OF": "RELATED_TO",
+    "P3_OPERATOR_OF": "OPERATES",
+    "CONCESSION_OPERATOR_OF": "OPERATES",
 }
+# Edge types written from child to parent rather than parent to child.
+CHILD_TO_PARENT_EDGE_TYPES = frozenset({"OPERATES"})
 
 
 def _load_schema(root: Path, rel: str) -> dict[str, Any]:
@@ -216,10 +219,13 @@ def build_edges(root: Path | None = None, node_ids: set[str] | None = None) -> l
         note = r.get("notes") or ""
         if rel not in ("INSTRUMENTALITY_OF", "SUBSIDIARY_OF"):
             note = f"{rel}: {note}".strip(": ")
+        source, target = r["parent_entity_id"], r["child_entity_id"]
+        if edge_type in CHILD_TO_PARENT_EDGE_TYPES:
+            source, target = target, source
         edges.append(
             _edge(
-                r["parent_entity_id"],
-                r["child_entity_id"],
+                source,
+                target,
                 edge_type,
                 "entity_parent_map",
                 r["evidence_tier"],
