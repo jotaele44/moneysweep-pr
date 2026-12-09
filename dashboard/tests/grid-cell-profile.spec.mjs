@@ -79,7 +79,7 @@ test("malformed, out-of-range and wrong-level Cell_IDs are refused before any re
 });
 
 for (const width of [390, 1440]) {
-  test(`a fail-closed 503 shows its detail and Retry reads the profile again (${width}px)`, async ({ page }) => {
+  test(`a fail-closed 503 shows its detail, and Retry and resubmitting read the profile again (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const failures = runtimeFailures(page);
     let calls = 0;
@@ -93,6 +93,8 @@ for (const width of [390, 1440]) {
         });
         return;
       }
+      // The profile is re-materialised between the second and third reads.
+      const count = calls === 2 ? 4 : 5;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -102,11 +104,11 @@ for (const width of [390, 1440]) {
           Cell_ID: CELL,
           Data_State: "HAS_RECORDS",
           Coverage_State: "VERIFIED",
-          Record_Count: 4,
+          Record_Count: count,
           Geometry_Included: false,
           Grid_Deep_Link: `/grid/PR_GRID_GEOGRAPHIC_V2/2.0.0-rc1/L1/${CELL}`,
           Profile_Storage_State: "CONFIGURED",
-          Contract_Count: 4,
+          Contract_Count: count,
         }),
       });
     });
@@ -128,6 +130,11 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("cell", { name: "Contract_Count" })).toBeVisible();
     await expect(page.getByTestId("grid-profile-error")).toHaveCount(0);
     expect(calls).toBe(2);
+
+    // Resubmitting the cell already shown must read it again, not reuse the cached profile.
+    await page.getByRole("button", { name: "Read profile" }).click();
+    await expect(page.getByTestId("grid-profile-record-count")).toHaveText("5");
+    expect(calls).toBe(3);
     expect(failures, failures.join("\n")).toEqual([]);
   });
 }

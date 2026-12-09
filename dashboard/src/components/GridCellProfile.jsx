@@ -159,7 +159,14 @@ export default function GridCellProfile() {
     const cellId = draft.trim()
     const problem = validateCellId(cellId, level)
     setValidationError(problem)
-    if (!problem) setRequest({ level, cellId })
+    if (problem) return
+    // The same cell keeps the same query key, which would not refetch; a
+    // profile can be materialised or replaced after the first lookup.
+    if (request?.level === level && request?.cellId === cellId) {
+      profileQuery.refetch()
+      return
+    }
+    setRequest({ level, cellId })
   }
 
   return (
