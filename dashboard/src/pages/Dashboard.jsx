@@ -12,6 +12,7 @@ import GovernmentChanges from '@/components/GovernmentChanges'
 import DataSources from '@/components/DataSources'
 import ApiKeysPanel from '@/components/ApiKeysPanel'
 import OwnershipDeepDive from '@/components/OwnershipDeepDive'
+import GridCellProfile from '@/components/GridCellProfile'
 import ProgramTimeline from '@/components/ProgramTimeline'
 import brandMark from "@/assets/icon-64.png?inline";
 import { scrollRegion } from '@/lib/scrollRegion'
@@ -24,14 +25,16 @@ const PROGRAM_TIMELINE = [
   { id:'money-receipt', phase:'BLOCKED', title:'Federation handoff receipts', detail:'Production acknowledgement and final LOCKSTEP receipts wait on upstream producer freshness and credentials.', category:'Federation' },
 ]
 
-// API Keys writes to a local backend .env file — no backend exists in the
-// OFFLINE/standalone export, so the tab is hidden entirely there.
+// API Keys writes to a local backend .env file, and Grid Cells queries the
+// backend per cell — no backend exists in the OFFLINE/standalone export, so
+// both tabs are hidden entirely there.
 const OFFLINE = import.meta.env.VITE_OFFLINE === '1'
 
 const TABS = [
   'activity', 'contracts', 'leaderboards', 'entities', 'government-changes', 'graph', 'municipios', 'campaign-finance',
   ...(OFFLINE ? [] : ['data-sources', 'api-keys']),
   'ownership',
+  ...(OFFLINE ? [] : ['grid-cells']),
 ]
 
 export default function Dashboard() {
@@ -60,7 +63,7 @@ export default function Dashboard() {
       <div className="zip-money-content min-h-0 flex-1 p-3">
         <Tabs value={tab} onValueChange={setTab} className="flex h-full flex-col">
           <div {...scrollRegion('Dashboard tabs')} className="overflow-x-auto pb-1">
-            <TabsList className={`grid h-auto min-w-[880px] ${OFFLINE ? 'grid-cols-9' : 'grid-cols-11'} bg-card`}>
+            <TabsList className={`grid h-auto ${OFFLINE ? 'min-w-[880px] grid-cols-9' : 'min-w-[960px] grid-cols-12'} bg-card`}>
               <TabsTrigger value="activity" className={triggerClass}>Activity</TabsTrigger>
               <TabsTrigger value="contracts" className={triggerClass}>Contracts</TabsTrigger>
               <TabsTrigger value="leaderboards" className={triggerClass}>Top Entities</TabsTrigger>
@@ -72,6 +75,7 @@ export default function Dashboard() {
               {!OFFLINE && <TabsTrigger value="data-sources" className={triggerClass}>Data Sources</TabsTrigger>}
               {!OFFLINE && <TabsTrigger value="api-keys" className={triggerClass}>API Keys</TabsTrigger>}
               <TabsTrigger value="ownership" className={triggerClass}>Ownership</TabsTrigger>
+              {!OFFLINE && <TabsTrigger value="grid-cells" className={triggerClass}>Grid Cells</TabsTrigger>}
             </TabsList>
           </div>
           <div className="mt-2 min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background/40">
@@ -86,6 +90,7 @@ export default function Dashboard() {
             {!OFFLINE && <TabsContent value="data-sources" className="m-0 h-full"><DataSources /></TabsContent>}
             {!OFFLINE && <TabsContent value="api-keys" className="m-0 h-full"><ApiKeysPanel /></TabsContent>}
             <TabsContent value="ownership" className="m-0 h-full"><OwnershipDeepDive /></TabsContent>
+            {!OFFLINE && <TabsContent value="grid-cells" className="m-0 h-full"><GridCellProfile /></TabsContent>}
           </div>
         </Tabs>
       </div>

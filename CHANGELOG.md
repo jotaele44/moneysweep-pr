@@ -57,6 +57,17 @@ A bump to the **federation export** version is what the release-tagging workflow
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
 
 ### Changed
+- **Canonical relationship vocabulary adopted; operators written as `OPERATES`.** The 40 concepts
+  in `registries/relationship_vocabulary_crosswalk_v1.yaml` are now the canonical vocabulary
+  (`status: ADOPTED`). `OPERATES` is added to the graph and influence edge schemas.
+  `build_influence_edges.py` (was `OWNS_OR_CONTROLS`) and `build_graph_export.py` (was
+  `RELATED_TO`) now write the three P3 and concession operator rows as `OPERATES`, from the
+  operator to the owner. The regenerated outputs are `data/reference/influence_edges.csv` and
+  `exports/graph/{edges,neo4j_edges}.csv`; their edge ids change for those rows.
+  `scripts/network_graph.py` (was owner-to-operator `control`) writes them as `operates` from
+  operator to owner; `data/staging/processed/graph/` is updated for those 3 edges, its summary
+  counts 17 `control` and 3 `operates` edges, and the committed conflict markers in
+  `network_summary.json` are resolved. The crosswalk now maps 155 terms with 3 conflicts.
 - **V1 decisions applied.** The financial-intelligence kernel refuses every repeated source
   record identity, not only conflicting ones, so distinct rows can no longer collapse silently.
   Flow direction takes place of performance as a tie-breaker and reports `PERFORMED_IN_PR` when
