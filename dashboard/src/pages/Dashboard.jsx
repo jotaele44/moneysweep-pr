@@ -1,5 +1,8 @@
 import styles from '../zip-design/Overview.module.css'
 import { useSearchParams } from 'react-router-dom'
+import { PanelLeft } from 'lucide-react'
+import GlassSidebar from '@/components/GlassSidebar'
+import { useGlassSidebar } from '@/lib/useGlassSidebar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import StatsBar from '@/components/StatsBar'
 import ContractsTable from '@/components/ContractsTable'
@@ -42,11 +45,33 @@ export default function Dashboard() {
     return prev
   }, { replace: true })
 
+  const sidebar = useGlassSidebar()
+
+  // Behind the full-screen mobile overlay nothing may take focus.
+  const covered = sidebar.mobile && sidebar.open
+
   const triggerClass = 'min-h-11 text-xs data-[state=active]:glow-border'
 
   return (
-    <div className={`zip-surface zip-money ${styles.appShell}`}>
-      <header className={styles.header}>
+    <div
+      className={`zip-surface zip-money zip-money-pushed ${styles.appShell}`}
+      data-sidebar={sidebar.open ? 'open' : 'closed'}
+      data-instant={sidebar.instant ? 'true' : undefined}
+    >
+      <GlassSidebar sidebar={sidebar} id="app-sidebar" tab={tab} onSelect={setTab} />
+      <header className={styles.header} inert={covered}>
+        <button
+          type="button"
+          ref={sidebar.toggleRef}
+          onClick={sidebar.toggle}
+          aria-label={sidebar.open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={sidebar.open}
+          aria-controls="app-sidebar"
+          aria-keyshortcuts="Control+Backslash Meta+Backslash"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground"
+        >
+          <PanelLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
         <img src={brandMark} alt="" aria-hidden="true" className="h-6 w-6 rounded-md" />
         <div className={styles.brandCopy}>
           <h1 className="text-sm font-semibold leading-none text-foreground">MoneySweep PR</h1>
@@ -54,9 +79,9 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <StatsBar />
+      <div style={{ display: 'contents' }} inert={covered}><StatsBar /></div>
 
-      <div className="zip-money-content min-h-0 flex-1 p-3">
+      <div className="zip-money-content min-h-0 flex-1 p-3" inert={covered}>
         <Tabs value={tab} onValueChange={setTab} className="flex h-full flex-col">
           <div {...scrollRegion('Dashboard tabs')} className="overflow-x-auto pb-1">
             <TabsList className={`grid h-auto min-w-[880px] ${OFFLINE ? 'grid-cols-9' : 'grid-cols-11'} bg-card`}>
