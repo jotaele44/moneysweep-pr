@@ -5,7 +5,10 @@ Post-Maria (2017) flood claims are the largest single insurance payout event in 
 history. This dataset maps the geographic and financial scope of flood damage and
 can be cross-referenced with FEMA PA contractor award locations.
 
-Source: OpenFEMA API — fimaNfipClaims dataset (anonymized, zip/county level)
+Source: OpenFEMA API — NfipClaims v3 dataset (anonymized, zip/county level).
+OpenFEMA retired v2 FimaNfipClaims (404 since at least 2026-12-01); v3 renamed
+floodZone to ratedFloodZone (the zone the policy was rated on), which feeds the
+flood_zone column.
 
 Output:
   data/staging/processed/pr_nfip_claims.csv
@@ -28,7 +31,7 @@ import requests
 from scripts.config import PROJECT_ROOT, setup_logging
 from scripts._download_utils import file_has_data as _file_has_data
 
-OPENFEMA_URL = "https://www.fema.gov/api/open/v2/fimaNfipClaims"
+OPENFEMA_URL = "https://www.fema.gov/api/open/v3/NfipClaims"
 PAGE_SIZE = 10_000
 MAX_RETRIES = 3
 RETRY_BACKOFF = [2, 4, 8]
@@ -38,7 +41,7 @@ NFIP_COLUMNS = [
     "reportedCity",
     "reportedZipCode",
     "countyCode",
-    "floodZone",
+    "ratedFloodZone",
     "occupancyType",
     "dateOfLoss",
     "yearOfLoss",
@@ -145,7 +148,7 @@ def _run(root=None, force=False):
         if data is None:
             errors.append(f"Fetch failed at skip={skip}")
             break
-        records = data.get("FimaNfipClaims", data.get("data", []))
+        records = data.get("NfipClaims", data.get("data", []))
         if not records:
             break
         df = _records_to_df(records)
