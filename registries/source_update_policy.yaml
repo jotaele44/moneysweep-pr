@@ -137,6 +137,30 @@ sources:
     dedupe_method: sha256
     freshness_sla_hours: 2880
 
+  # FEC: a full pull is 13 two-year cycles at 100 rows per request and the FEC
+  # limit of 1,000 requests an hour, which does not fit the 60-minute hosted
+  # runner (both producers timed out on the 2026-12-01 monthly run). Older
+  # cycles do not change, so the monthly run fetches only the current cycle.
+  # A full backfill is a manual run without --since-cycle.
+  - source_id: fec
+    runner_args:
+      - "--since-cycle"
+      - "current"
+    notes: >-
+      Monthly run fetches only the current FEC cycle (--since-cycle current), so
+      its output artifact holds that cycle only. Backfill all cycles with a
+      manual run of scripts/download_fec.py --force.
+
+  - source_id: fec_committees
+    runner_args:
+      - "--since-cycle"
+      - "current"
+    notes: >-
+      Monthly run fetches Schedule B/E for the current FEC cycle only
+      (--since-cycle current); the committee list is still fetched whole.
+      Backfill all cycles with a manual run of
+      scripts/download_fec_committees.py --force.
+
   # legislapr.com is a JavaScript-rendered app, so a scheduled probe with no
   # input fetches page-shell noise (docs/CERTIFICATION_STATUS.md). The probe
   # only produces records from an operator-supplied list of measure URLs, so
