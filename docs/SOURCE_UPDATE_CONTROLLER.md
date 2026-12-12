@@ -129,7 +129,7 @@ only the known secret names (see the workflow files).
 ## Long-running / checkpointed sources
 
 Sources that need a durable context (`ocpr_contracts`, `sam_entities`
-full-registry mode) set `execution_backend: self_hosted` and are **excluded from
+full-registry mode, `grants_gov`) set `execution_backend: self_hosted` and are **excluded from
 the GitHub-hosted cron schedules**. Run them via `source-update-dispatch` (which
 can target a self-hosted runner) or locally. They may declare a
 `checkpoint_strategy` (`page_cursor`, `entity_queue`) and `max_pages_per_run`; a
