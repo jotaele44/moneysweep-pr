@@ -65,6 +65,29 @@ def _current_fec_cycle() -> int:
 
 END_CYCLE = _current_fec_cycle()
 
+
+def parse_since_cycle(value: str) -> int:
+    """Parse ``--since-cycle``: an even election year, or ``current``.
+
+    ``current`` resolves to the current two-year cycle when the script runs, so
+    a schedule can say "only this cycle" without hard-coding a year.
+    """
+    if value.strip().lower() == "current":
+        return _current_fec_cycle()
+    try:
+        cycle = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"--since-cycle must be an even year or 'current', not {value!r}"
+        ) from None
+    if cycle % 2 or not START_CYCLE <= cycle <= _current_fec_cycle():
+        raise argparse.ArgumentTypeError(
+            f"--since-cycle must be an even year from {START_CYCLE} to "
+            f"{_current_fec_cycle()}, not {cycle}"
+        )
+    return cycle
+
+
 OUTPUT_COLUMNS = [
     "cycle",
     "contributor_name",
@@ -177,8 +200,13 @@ def _fetch_cycle(
 # ---------------------------------------------------------------------------
 
 
-def run(root: Path | None = None, api_key: str | None = None, force: bool = False) -> dict:
-    return _run(root=root, api_key=api_key, force=force)
+def run(
+    root: Path | None = None,
+    api_key: str | None = None,
+    force: bool = False,
+    since_cycle: int | None = None,
+) -> dict:
+    return _run(root=root, api_key=api_key, force=force, since_cycle=since_cycle)
 
 
 def _run(
@@ -210,8 +238,9 @@ def _run(
             "for a free key from https://api.data.gov/signup/"
         )
 
+    first_cycle = since_cycle if since_cycle is not None else START_CYCLE
     logger.info(
-        f"Starting FEC Schedule A download for Puerto Rico (cycles {START_CYCLE}-{END_CYCLE})..."
+        f"Starting FEC Schedule A download for Puerto Rico (cycles {first_cycle}-{END_CYCLE})..."
     )
 
     if not force and raw_path.exists():
@@ -298,9 +327,13 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="Re-download even if raw file exists")
     parser.add_argument(
         "--since-cycle",
-        type=int,
+        type=parse_since_cycle,
         default=None,
-        help="Only fetch cycles >= this even year (e.g. 2022); default: all cycles from 2000",
+        help=(
+            "Only fetch cycles >= this even year (e.g. 2022), or 'current' for the "
+            "current cycle only. The output then holds only those cycles. "
+            "Default: all cycles from 2000"
+        ),
     )
     parser.add_argument(
         "--max-pages",
