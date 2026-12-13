@@ -302,9 +302,22 @@ def test_usaspending_grants_uses_grant_type_codes():
 
 
 @pytest.mark.unit
-def test_openfema_hmgp_filter_uses_state_code():
+def test_openfema_hmgp_filter_uses_v3_disaster_state():
     f = build_hmgp_filter(Query())
-    assert f == "stateCode eq 'PR'"
+    assert f == "disasterState eq 'Puerto Rico'"
+
+
+@pytest.mark.unit
+def test_openfema_hmgp_filter_maps_fiscal_years():
+    f = build_hmgp_filter(Query(fiscal_years=[2022, 2019]))
+    assert f == "disasterState eq 'Puerto Rico' and (fiscalYear eq 2019 or fiscalYear eq 2022)"
+
+
+@pytest.mark.unit
+def test_openfema_hmgp_endpoint_is_v3():
+    from moneysweep.query.adapters.openfema import OPENFEMA_HMGP_URL
+
+    assert OPENFEMA_HMGP_URL.startswith("https://www.fema.gov/api/open/v3/")
 
 
 @pytest.mark.unit

@@ -38,11 +38,14 @@ PA_DATA_KEY = "PublicAssistanceFundedProjectsDetails"
 DISASTER_SUMMARIES_ENDPOINT = FEMA_BASE + "DisasterDeclarationsSummaries"
 DISASTER_SUMMARIES_DATA_KEY = "DisasterDeclarationsSummaries"
 
-HMGP_ENDPOINT = FEMA_BASE + "HazardMitigationGrantProgramDisasterSummaries"
+# HMGP Disaster Summaries moved to v3 (v2 returns 404); HmaSubapplications is still v2.
+HMGP_ENDPOINT = "https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries"
 HMGP_DATA_KEY = "HazardMitigationGrantProgramDisasterSummaries"
+HMGP_PR_FILTER = "disasterState eq 'Puerto Rico'"
 
 HMA_ENDPOINT = FEMA_BASE + "HmaSubapplications"
 HMA_DATA_KEY = "HmaSubapplications"
+HMA_PR_FILTER = "subapplicantStateAbbreviation eq 'PR'"
 
 PA_DISASTER_BATCH = 15  # disaster numbers per OData OR-filter batch
 
@@ -318,38 +321,26 @@ def download_pa(force: bool, logger) -> tuple[int, str]:
 
 def _fetch_hmgp_records(logger) -> tuple[list[dict], str]:
     """
-    Try HMGP Disaster Summaries first; if empty fall back to HmaSubapplications.
-    Returns (records, dataset_label).
-    """
-    # --- Attempt 1: HazardMitigationGrantProgramDisasterSummaries ---
-    logger.info("Trying HazardMitigationGrantProgramDisasterSummaries endpoint...")
-    for filter_expr in (
-        "stateName eq 'Puerto Rico'",
-        "stateName eq 'PR'",
-        "state eq 'Puerto Rico'",
-        "state eq 'PR'",
-        "stateCode eq 'PR'",
-    ):
-        logger.info("  Filter: %s", filter_expr)
-        records = _paginate(HMGP_ENDPOINT, HMGP_DATA_KEY, {"$filter": filter_expr}, logger)
-        if records:
-            logger.info("HMGP disaster summaries returned %d records.", len(records))
-            return records, "hmgp_summaries"
+    Fetch PR hazard-mitigation records. Returns (records, dataset_label).
 
-    # --- Attempt 2: HmaSubapplications ---
-    logger.info("Falling back to HmaSubapplications endpoint...")
-    for filter_expr in (
-        "stateName eq 'Puerto Rico'",
-        "stateName eq 'PR'",
-        "state eq 'Puerto Rico'",
-        "state eq 'PR'",
-        "stateCode eq 'PR'",
-    ):
-        logger.info("  Filter: %s", filter_expr)
-        records = _paginate(HMA_ENDPOINT, HMA_DATA_KEY, {"$filter": filter_expr}, logger)
-        if records:
-            logger.info("HmaSubapplications returned %d records.", len(records))
-            return records, "hma_subapplications"
+    HmaSubapplications (one row per funded project) comes first because it matches the
+    award-level master schema. HMGP Disaster Summaries (one row per disaster, totals only)
+    is the fallback when the subapplication dataset returns nothing.
+    """
+    logger.info("Trying HmaSubapplications endpoint (filter: %s)...", HMA_PR_FILTER)
+    records = _paginate(HMA_ENDPOINT, HMA_DATA_KEY, {"$filter": HMA_PR_FILTER}, logger)
+    if records:
+        logger.info("HmaSubapplications returned %d records.", len(records))
+        return records, "hma_subapplications"
+
+    logger.info(
+        "Falling back to HazardMitigationGrantProgramDisasterSummaries (filter: %s)...",
+        HMGP_PR_FILTER,
+    )
+    records = _paginate(HMGP_ENDPOINT, HMGP_DATA_KEY, {"$filter": HMGP_PR_FILTER}, logger)
+    if records:
+        logger.info("HMGP disaster summaries returned %d records.", len(records))
+        return records, "hmgp_summaries"
 
     logger.warning("All HMGP/HMA endpoints returned no records.")
     return [], "none"
@@ -365,22 +356,44 @@ def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -
 
     for r in records:
         if is_hma:
-            recipient_name = r.get("subapplicantName", "")
-            description = r.get("projectTitle", "")
-            amount = r.get("projectAmount") or r.get("grantAmount") or 0
-            disaster_num = str(r.get("disasterNumber", "")).strip()
-            county = r.get("county", "")
+            recipient_name = r.get("subapplicantName") or ""
+            description = (
+                r.get("subapplicationTitle")
+                or " / ".join(
+                    str(x) for x in (r.get("primaryActivity"), r.get("primarySubactivity")) if x
+                )
+                or r.get("projectTitle")
+                or ""
+            )
+            amount = (
+                r.get("totalObligatedAmount")
+                or r.get("federalShareAmount")
+                or r.get("projectAmount")
+                or r.get("grantAmount")
+                or 0
+            )
+            disaster_num = str(r.get("disasterNumber") or "").strip()
+            county = r.get("benefitingCounties") or r.get("county") or ""
             award_id_suffix = f"FEMA-HMGP-HMA-{disaster_num}" if disaster_num else "FEMA-HMGP-HMA"
         else:
             # HazardMitigationGrantProgramDisasterSummaries fields
             recipient_name = (
-                r.get("applicantName") or r.get("subrecipientName") or r.get("programTitle") or ""
+                r.get("applicantName")
+                or r.get("subrecipientName")
+                or r.get("programTitle")
+                or r.get("programName")
+                or ""
             )
             description = (
-                r.get("projectTitle") or r.get("programTitle") or r.get("projectDescription") or ""
+                r.get("declarationTitle")
+                or r.get("projectTitle")
+                or r.get("programTitle")
+                or r.get("projectDescription")
+                or ""
             )
             amount = (
-                r.get("projectAmount")
+                r.get("totalProjectFundsObligation")
+                or r.get("projectAmount")
                 or r.get("grantAmount")
                 or r.get("federalShareObligated")
                 or r.get("totalObligated")
@@ -391,7 +404,9 @@ def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -
             award_id_suffix = f"FEMA-HMGP-{disaster_num}" if disaster_num else "FEMA-HMGP"
 
         raw_date = (
-            r.get("projectWorksheetDate")
+            r.get("dateSubmittedToFema")
+            or r.get("declarationDate")
+            or r.get("projectWorksheetDate")
             or r.get("approvalDate")
             or r.get("applicationDate")
             or r.get("obligationDate")
@@ -400,10 +415,21 @@ def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -
         award_date = raw_date.split("T")[0] if raw_date else ""
 
         # award_id: include subapplication or project number if available
-        sub_num = r.get("subapplicationId") or r.get("projectNumber") or ""
+        sub_num = (
+            r.get("subapplicationIdentifier")
+            or r.get("subapplicationId")
+            or r.get("projectNumber")
+            or ""
+        )
         award_id = f"{award_id_suffix}-{sub_num}" if sub_num else award_id_suffix
 
-        state_raw = r.get("stateName") or r.get("state") or ""
+        state_raw = (
+            r.get("subapplicantStateAbbreviation")
+            or r.get("disasterState")
+            or r.get("stateName")
+            or r.get("state")
+            or ""
+        )
         pop_state = (
             "PR"
             if "puerto rico" in str(state_raw).lower() or str(state_raw).upper() == "PR"

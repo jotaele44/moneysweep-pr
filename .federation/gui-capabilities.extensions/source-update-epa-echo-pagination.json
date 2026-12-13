@@ -1,0 +1,21 @@
+{
+  "extension_id": "source-update-epa-echo-pagination",
+  "capabilities": [
+    {
+      "id": "source-update-epa-echo-query-pages",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Fetches PR enforcement cases for the eqb_epa_icis source in scripts/download_epa_echo_icis.py. ECHO's get_cases answers with a query id only (p_state=PR; the p_st parameter it used before is ignored), so the producer pages get_qid by that id, 1,000 cases a page. It is a producer step run by the monthly source update, with no route, control or operator workflow of its own; its output reaches the GUI through the existing source datasets.",
+      "tests": {
+        "contract": [
+          "tests/test_epa_echo_icis.py"
+        ]
+      },
+      "candidate_ids": [
+        "analysis_symbol:scripts/download_epa_echo_icis.py:fetch_records"
+      ]
+    }
+  ],
+  "exceptions": []
+}
