@@ -6,6 +6,7 @@ import {
   getCampaignFinanceEntities, getCampaignFinanceReports,
   getApiKeys,
   getOwnershipDeepDive, getOwnershipDeepDiveStatus,
+  getGridV2Identity, getGridV2CellProfile,
 } from '@/lib/api'
 
 export const useHealth = () => useQuery({ queryKey: ['health'], queryFn: getHealth, refetchInterval: 15_000 })
@@ -51,4 +52,20 @@ export const useOwnershipDeepDive = (ticker = 'BPOP') =>
     queryKey: ['ownership-deep-dive', ticker],
     queryFn: () => getOwnershipDeepDive(ticker),
     enabled: ticker === 'BPOP',
+  })
+
+export const useGridV2Identity = (level) =>
+  useQuery({
+    queryKey: ['grid-v2-identity', level],
+    queryFn: () => getGridV2Identity(level),
+    enabled: Boolean(level),
+  })
+// A profile 503 is a deterministic fail-closed verdict, so it is shown at once
+// rather than retried; the view offers an explicit Retry.
+export const useGridV2CellProfile = (level, cellId) =>
+  useQuery({
+    queryKey: ['grid-v2-cell-profile', level, cellId],
+    queryFn: () => getGridV2CellProfile(level, cellId),
+    enabled: Boolean(level && cellId),
+    retry: false,
   })

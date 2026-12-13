@@ -33,6 +33,7 @@
         "AFFECTED_BY_DECISION",
         "ADVISED_BY",
         "LEGAL_REPRESENTED_BY",
+        "OPERATES",
         "RELATED_TO"
       ]
     },

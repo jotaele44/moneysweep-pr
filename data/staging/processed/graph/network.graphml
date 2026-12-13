@@ -21131,15 +21131,15 @@
   <data key="d1">ENT_AGENCY_e73c9879d715653a</data>
 </node>
 <node id="ENT_ORG_299e165490469537">
-  <data key="d0">controlled_entity</data>
+  <data key="d0">operator_entity</data>
   <data key="d1">ENT_ORG_299e165490469537</data>
 </node>
 <node id="ENT_ORG_0f8f1789b2c687ed">
-  <data key="d0">controlled_entity</data>
+  <data key="d0">operator_entity</data>
   <data key="d1">ENT_ORG_0f8f1789b2c687ed</data>
 </node>
 <node id="ENT_ORG_3719113e87688e83">
-  <data key="d0">controlled_entity</data>
+  <data key="d0">operator_entity</data>
   <data key="d1">ENT_ORG_3719113e87688e83</data>
 </node>
 <edge source="100 CALLE BRUMBAUGH OWNER PR, LLC" target="Department of Defense">
@@ -70782,24 +70782,24 @@
   <data key="d9">0.9</data>
   <data key="d10">REL_PARENT_d6165b6dfb2d45b4</data>
 </edge>
-<edge source="ENT_AGENCY_6c1d858c1babe390" target="ENT_ORG_299e165490469537">
-  <data key="d6">control</data>
+<edge source="ENT_ORG_299e165490469537" target="ENT_AGENCY_6c1d858c1babe390">
+  <data key="d6">operates</data>
   <data key="d7">P3_OPERATOR_OF</data>
   <data key="d2">1.0</data>
   <data key="d8">T2</data>
   <data key="d9">0.85</data>
   <data key="d10">REL_PARENT_7736b8bc98c27cc1</data>
 </edge>
-<edge source="ENT_AGENCY_6c1d858c1babe390" target="ENT_ORG_0f8f1789b2c687ed">
-  <data key="d6">control</data>
+<edge source="ENT_ORG_0f8f1789b2c687ed" target="ENT_AGENCY_6c1d858c1babe390">
+  <data key="d6">operates</data>
   <data key="d7">P3_OPERATOR_OF</data>
   <data key="d2">1.0</data>
   <data key="d8">T2</data>
   <data key="d9">0.85</data>
   <data key="d10">REL_PARENT_fa31848d001a6231</data>
 </edge>
-<edge source="ENT_AGENCY_b182f85acf46f69b" target="ENT_ORG_3719113e87688e83">
-  <data key="d6">control</data>
+<edge source="ENT_ORG_3719113e87688e83" target="ENT_AGENCY_b182f85acf46f69b">
+  <data key="d6">operates</data>
   <data key="d7">CONCESSION_OPERATOR_OF</data>
   <data key="d2">1.0</data>
   <data key="d8">T2</data>

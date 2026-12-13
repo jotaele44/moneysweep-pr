@@ -35,6 +35,7 @@ export default defineConfig({
     "org-change-monitor.spec.mjs",
     "financial-leaderboards.spec.mjs",
     "ownership-deep-dive.spec.mjs",
+    "grid-cell-profile.spec.mjs",
   ],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
@@ -62,6 +63,9 @@ export default defineConfig({
         ...process.env,
         ALLOWED_ORIGINS: frontendUrl,
         MONEYSWEEP_CORS_ORIGINS: frontendUrl,
+        // grid-cell-profile.spec.mjs asserts the real NOT_CONFIGURED boundary, so a
+        // profile root exported in the developer's shell must not leak in.
+        PRII_GRID_V2_PROFILE_ROOT: "",
         PYTHONPATH: [
           path.join(repositoryRoot, "src"),
           repositoryRoot,

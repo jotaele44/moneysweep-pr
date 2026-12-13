@@ -70,6 +70,21 @@ def _profile_file_stem(level: str) -> str:
     raise GridV2PinError(f"unsupported grid level {level!r}")
 
 
+def _contained_profile_paths(root_value: str, consumer: str, file_stem: str) -> tuple[Path, Path]:
+    """Return the profile artifact and its receipt, refusing any path outside the root.
+
+    ``file_stem`` is an allow-listed level constant and ``consumer`` comes from
+    federation.json, but a malformed repository name (``owner/..``) would still
+    leave the configured root, so the joined path is normalised and checked.
+    """
+    root = os.path.abspath(root_value)
+    profile = os.path.normpath(os.path.join(root, consumer, f"{file_stem}.jsonl"))
+    if not profile.startswith(os.path.join(root, "")):
+        raise HTTPException(503, "profile path escapes the configured profile root")
+    receipt = profile[: -len(".jsonl")] + ".receipt.json"
+    return Path(profile), Path(receipt)
+
+
 def _validated_pin(*, level: str):
     consumer = _local_repository()
     return load_pin(PIN_PATH, expected_consumer=consumer, required_level=level)
@@ -153,8 +168,7 @@ def cell_profile(level: str, cell_id: str) -> dict[str, Any]:
             storage_state="NOT_CONFIGURED",
         )
 
-    path = Path(root_value) / consumer / f"{file_stem}.jsonl"
-    receipt_path = path.with_suffix(".receipt.json")
+    path, receipt_path = _contained_profile_paths(root_value, consumer, file_stem)
     if not path.exists() or not receipt_path.exists():
         return _no_data_response(
             consumer=consumer,

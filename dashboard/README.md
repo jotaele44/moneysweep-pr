@@ -46,6 +46,13 @@ Its inlining step is `scripts/inline-single-file.mjs`, covered by a unit test.
 - **Relationships** — the 64 canonical edges as a labelled adjacency list
   (`Commonwealth of Puerto Rico —LOCATED_IN→ San Juan`, …).
 - **Municipios** — per-municipality contract counts (recharts) + null-safe totals.
+- **Grid Cells** — reads one PR Grid V2 Cell_Profile through the read-only
+  `/api/grid/v2` API (`server/backend/grid_v2_api.py`). A Cell_ID is checked
+  against the pinned grid before any request. The pinned grid identity, the
+  profile's data, coverage and storage states, and the Spiderweb hand-off path
+  are shown. `NO_DATA` is never presented as a verified zero, and a fail-closed
+  503 is shown with its detail and a Retry. Hidden in the offline export, which
+  has no backend.
 
 ## Backend (`server/backend/main.py`)
 Reads `data/canonical_v1/*.csv` with pandas (no legacy-pipeline import). Resolves
