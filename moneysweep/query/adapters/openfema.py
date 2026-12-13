@@ -22,7 +22,8 @@ from .base import SourceAdapter
 
 FEMA_BASE = "https://www.fema.gov/api/open/v2/"
 OPENFEMA_PA_URL = FEMA_BASE + "PublicAssistanceFundedProjectsDetails"
-OPENFEMA_HMGP_URL = FEMA_BASE + "HazardMitigationGrantProgramDisasterSummaries"
+# HMGP Disaster Summaries moved to v3 (v2 returns 404); v3 has disasterState, fiscalYear.
+OPENFEMA_HMGP_URL = "https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries"
 # OpenFEMA retired v2 FimaNfipClaims; v3 NfipClaims carries countyCode, not countyFips.
 OPENFEMA_NFIP_URL = "https://www.fema.gov/api/open/v3/NfipClaims"
 PAGE_SIZE = 1000
@@ -83,20 +84,16 @@ def build_nfip_filter(query: Query, *, root) -> str:
 
 
 def build_hmgp_filter(query: Query) -> str:
-    """HMGP records carry stateCode but no countyFips; filter by state only.
+    """HMGP v3 summaries carry ``disasterState`` (full name) and ``fiscalYear``.
 
-    Caller-supplied municipalities are still useful — the dispatcher's
-    post_ingest step attributes geo on the returned rows so callers can
-    filter client-side.
+    There is no county field, so the filter is state-level only. Caller-supplied
+    municipalities are still useful: the dispatcher's post_ingest step attributes geo
+    on the returned rows so callers can filter client-side.
     """
-    parts: list[str] = ["stateCode eq 'PR'"]
+    parts: list[str] = ["disasterState eq 'Puerto Rico'"]
     if query.fiscal_years:
         years = sorted({int(y) for y in query.fiscal_years})
-        clause = " or ".join(
-            f"projectAmount ne null and disasterNumber ne null and incidentDate ge '{y}-01-01' and incidentDate le '{y}-12-31'"
-            for y in years
-        )
-        parts.append(f"({clause})")
+        parts.append("(" + " or ".join(f"fiscalYear eq {y}" for y in years) + ")")
     return " and ".join(parts)
 
 
