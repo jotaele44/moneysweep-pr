@@ -22,7 +22,7 @@ idna==3.18
     # via requests
 iniconfig==2.3.0
     # via pytest
-lxml==6.1.2
+lxml==6.2.1
     # via -r requirements.in
 networkx==3.6.1
     # via -r requirements.in
@@ -32,13 +32,13 @@ openpyxl==3.1.5
     # via -r requirements.in
 packaging==26.2
     # via pytest
-pandas==3.0.5
+pandas==3.1.2
     # via -r requirements.in
 pdfminer-six==20260107
     # via pdfplumber
-pdfplumber==0.11.10
+pdfplumber==0.11.11
     # via -r requirements.in
-pillow==12.2.0
+pillow==13.0.0
     # via pdfplumber
 pluggy==1.6.0
     # via
@@ -54,9 +54,9 @@ pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementatio
     # via cffi
 pygments==2.20.0
     # via pytest
-pypdfium2==5.9.0
+pypdfium2==5.15.2
     # via pdfplumber
-pytest==9.1.1
+pytest==9.2.0
     # via
     #   -r requirements.in
     #   pytest-cov
@@ -64,13 +64,13 @@ pytest-cov==7.1.0
     # via -r requirements.in
 python-dateutil==2.9.0.post0
     # via pandas
-python-dotenv==1.2.3
+python-dotenv==1.2.4
     # via -r requirements.in
-pytz==2026.3.post1
+pytz==2026.6
     # via -r requirements.in
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via -r requirements.in
-rapidfuzz==3.14.5
+rapidfuzz==3.14.7
     # via -r requirements.in
 requests==2.34.2
     # via -r requirements.in
