@@ -126,9 +126,16 @@ options; the app restarts on the page. `--smoke` and `--selftest` never show it.
 Guest mode keeps a shared desktop tidy. It does not stop someone who can already
 run programs under your account.
 
-`requirements-desktop.txt` pins `prii-desktop` 0.3.0 (thehub-pr `dc79dc0`), the
-first runtime that includes the Launch Pad. An environment that still has an
-older runtime installed ignores the declaration and opens the app directly.
+`requirements-desktop.txt` pins `prii-desktop` 0.4.0 (thehub-pr `92d91b4`). The
+Launch Pad first shipped in 0.3.0; an environment that still has an older
+runtime installed ignores the declaration and opens the app directly.
+
+Every non-GET route the desktop app serves writes, so `LAUNCHPAD["guest_guard"]`
+allows a guest none of them. `tests/test_desktop_launchpad.py` pins that: it
+counts every non-GET route under `server/backend` (except the separate case
+manager app) and fails until a new one is classified as a write or as a
+read-only route a guest may call. It needs the pinned `prii-desktop`, so it
+skips in the ordinary test job and runs in `desktop-build`.
 
 ## First boot
 

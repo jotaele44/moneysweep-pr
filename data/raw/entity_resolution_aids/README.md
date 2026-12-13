@@ -19,14 +19,3 @@ Current contents:
 - **Tracking:** the `.xlsx`/`.rtf` files stay OUT of git by policy (binary
   blobs — see the `.gitignore` note on committing derived CSVs instead). Only
   this README is tracked.
-
-## Notes from an earlier draft
-
-These lines come from an earlier draft of this README that a stash pop committed
-alongside the text above (removed 2026-12-08). They are kept as written; they
-were not re-checked.
-
-- `employer_data_cumulative2001-2024_redacted.xlsx` was described as an employer
-  registry used as a name/UEI crosswalk aid.
-- Alias and entity-resolution tooling consumes these files opportunistically:
-  `scripts/build_entity_aliases.py`, `scripts/alias_registry_builder.py`.
