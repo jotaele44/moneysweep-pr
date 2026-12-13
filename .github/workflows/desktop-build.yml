@@ -25,6 +25,8 @@ on:
       - "reports/materialization_readiness.json"
       - "data/exports/production_status.json"
       - "dashboard/**"
+      - "tests/test_desktop_launchpad.py"
+      - "tests/test_launchpad_declaration.py"
       - ".github/workflows/desktop-build.yml"
 
 permissions:
@@ -148,6 +150,15 @@ jobs:
             -r server/backend/requirements.txt \
             -r requirements-desktop.txt \
             pyinstaller
+
+      # This app's Launch Pad tests need the pinned prii-desktop, which only this
+      # job installs; everywhere else they skip. They pin which non-GET routes a
+      # guest may call, so a new route cannot go unclassified. pytest comes from
+      # requirements.lock; -o addopts="" drops pytest.ini's suite-wide coverage
+      # floor, which two files cannot meet.
+      - name: This app's Launch Pad declaration and Guest guard
+        shell: bash
+        run: python -m pytest -o addopts="" tests/test_desktop_launchpad.py tests/test_launchpad_declaration.py -q
 
       - name: Recompute production status on exact checkout
         shell: bash
