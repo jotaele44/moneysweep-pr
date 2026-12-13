@@ -39,7 +39,8 @@ from scripts.config import PROJECT_ROOT, setup_logging
 _USER_AGENT = "ContractSweeper/1.0 (PR federal spending research)"
 SEARCH_URL = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
 PAGE_SIZE = 100
-USDA_TOPTIER_CODE = "012"  # Department of Agriculture
+# USASpending matches agency filters by name; a toptier_code key is rejected with HTTP 422.
+USDA_DEPARTMENT_NAME = "Department of Agriculture"
 
 OUTPUT_COLUMNS = [
     "award_id",
@@ -77,9 +78,7 @@ def _fetch(session, logger) -> list[dict]:
             "filters": {
                 # Direct payments (10) + insurance (06): producer support, not grants.
                 "award_type_codes": ["06", "10"],
-                "agencies": [
-                    {"type": "awarding", "tier": "toptier", "toptier_code": USDA_TOPTIER_CODE}
-                ],
+                "agencies": [{"type": "awarding", "tier": "toptier", "name": USDA_DEPARTMENT_NAME}],
                 "recipient_locations": [{"country": "USA", "state": "PR"}],
             },
             "fields": _REQUEST_FIELDS,
