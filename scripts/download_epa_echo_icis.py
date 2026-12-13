@@ -8,10 +8,14 @@ assessed) from EPA's ECHO Enforcement Case Search REST API and materializes
 ECHO is a public, keyless REST API. ``X_API_KEY`` (an api.data.gov rate-limit key) is sent
 as the ``X-Api-Key`` header opportunistically when set, but the producer works without it.
 
-  GET https://echodata.epa.gov/echo/case_rest_services.get_cases?output=JSON&p_st=PR
+  GET https://echodata.epa.gov/echo/case_rest_services.get_cases?output=JSON&p_state=PR
+      -> {"Results": {"QueryID": ..., "QueryRows": ...}}   (no case rows)
+  GET https://echodata.epa.gov/echo/case_rest_services.get_qid?output=JSON&qid=<id>&pageno=<n>
+      -> {"Results": {"Cases": [...]}}                     (up to 1,000 rows per page)
 
-Response shape varies; a tolerant extractor locates the results list and an alias map
-projects records onto the canonical schema.
+ECHO ignores the ``p_st`` parameter (it returns every state), so the state filter is
+``p_state``. A tolerant extractor locates the results list and an alias map projects
+records onto the canonical schema.
 
 No-egress safe: any HTTP/network failure writes an empty-schema CSV and returns
 ``status="EMPTY"`` without raising — the readiness preflight imports this module without
@@ -41,6 +45,9 @@ from scripts.config import PROJECT_ROOT, setup_logging
 
 ECHO_BASE = "https://echodata.epa.gov/echo"
 ECHO_ENDPOINT = os.environ.get("ECHO_ENDPOINT", "case_rest_services.get_cases")
+ECHO_QID_ENDPOINT = "case_rest_services.get_qid"
+ECHO_PAGE_SIZE = 1000  # rows per get_qid page
+MAX_QID_PAGES = 50  # safety cap: 50,000 rows
 USER_AGENT = "ContractSweeper/1.0 (+https://github.com/jotaele44/moneysweep-pr)"
 MAX_RETRIES = 3
 RETRY_BACKOFF = (5, 15, 30)
@@ -49,6 +56,8 @@ OUTPUT = "data/staging/processed/pr_epa_echo_icis.csv"
 CANONICAL_COLUMNS = ["period", "category", "amount_usd", "source_system"]
 
 PERIOD_ALIASES = (
+    "settlementdate",
+    "dateclosed",
     "enf_concluded_date",
     "settled_date",
     "fy",
@@ -57,6 +66,7 @@ PERIOD_ALIASES = (
     "case_concluded_year",
 )
 CATEGORY_ALIASES = (
+    "casename",
     "defendant_entity",
     "fac_name",
     "facility_name",
@@ -66,6 +76,7 @@ CATEGORY_ALIASES = (
     "category",
 )
 AMOUNT_ALIASES = (
+    "fedpenalty",
     "fed_penalty_assessed_amt",
     "federal_penalty",
     "total_penalty_assessed_amt",
@@ -163,6 +174,43 @@ def normalize(records: list[dict]) -> list[dict]:
     return out
 
 
+def fetch_records(session, logger) -> list[dict]:
+    """Run the PR case query, then page through its results by query id."""
+    payload = _get_json(
+        session,
+        f"{ECHO_BASE}/{ECHO_ENDPOINT}",
+        {"output": "JSON", "p_state": "PR"},
+        logger,
+    )
+    direct = extract_records(payload)
+    if direct:
+        return direct
+    results = payload.get("Results") if isinstance(payload, dict) else None
+    if not isinstance(results, dict) or not results.get("QueryID"):
+        return []
+    qid = str(results["QueryID"])
+    try:
+        total = int(str(results.get("QueryRows", "0")).replace(",", ""))
+    except ValueError:
+        total = 0
+    pages = min(MAX_QID_PAGES, max(1, -(-total // ECHO_PAGE_SIZE)))
+    records: list[dict] = []
+    for pageno in range(1, pages + 1):
+        page = extract_records(
+            _get_json(
+                session,
+                f"{ECHO_BASE}/{ECHO_QID_ENDPOINT}",
+                {"output": "JSON", "qid": qid, "pageno": pageno},
+                logger,
+            )
+        )
+        if not page:
+            break
+        records.extend(page)
+    logger.info(f"  ECHO query {qid}: {len(records)} of {total} PR cases fetched")
+    return records
+
+
 def _write_csv(rows: list[dict], out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8", newline="") as f:
@@ -177,15 +225,10 @@ def run(root: Path | None = None) -> dict:
     out_path = root / OUTPUT
     session = _session()
     try:
-        payload = _get_json(
-            session,
-            f"{ECHO_BASE}/{ECHO_ENDPOINT}",
-            {"output": "JSON", "p_st": "PR"},
-            logger,
-        )
+        records = fetch_records(session, logger)
     finally:
         session.close()
-    rows = normalize(extract_records(payload))
+    rows = normalize(records)
     _write_csv(rows, out_path)
     status = "OK" if rows else "EMPTY"
     logger.info(f"  eqb_epa_icis: {len(rows)} PR enforcement rows — {status}")
