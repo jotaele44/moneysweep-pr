@@ -103,3 +103,22 @@ def test_normalize_v3_summary_fields():
     assert row["award_date"] == "2022-09-21"
     assert row["pop_state"] == "PR"
     assert row["description"] == "HURRICANE FIONA"
+
+
+def test_normalize_keeps_an_explicit_zero_obligation():
+    """A reported obligation of 0 must not fall through to the federal share."""
+    zero = {**HMA_ROW, "totalObligatedAmount": 0, "federalShareAmount": 28635.75}
+    df = fema._normalize_hmgp([zero], "hma_subapplications", "raw.csv")
+    assert df.iloc[0]["obligated_amount"] == 0
+
+
+def test_normalize_falls_back_when_obligation_is_absent():
+    missing = {**HMA_ROW, "totalObligatedAmount": None, "federalShareAmount": 28635.75}
+    df = fema._normalize_hmgp([missing], "hma_subapplications", "raw.csv")
+    assert df.iloc[0]["obligated_amount"] == 28635.75
+
+
+def test_normalize_summary_keeps_an_explicit_zero_obligation():
+    zero = {**SUMMARY_ROW, "totalProjectFundsObligation": 0, "projectAmount": 1000}
+    df = fema._normalize_hmgp([zero], "hmgp_summaries", "raw.csv")
+    assert df.iloc[0]["obligated_amount"] == 0

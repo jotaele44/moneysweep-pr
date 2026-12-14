@@ -143,3 +143,23 @@ def test_run_stops_on_empty_qid_page(tmp_path, monkeypatch):
     result = run(root=tmp_path)
     assert result["rows"] == 1
     assert session.get.call_count == 3
+
+
+def test_run_fails_and_keeps_previous_csv_when_a_qid_page_is_lost(tmp_path, monkeypatch):
+    """A page that exhausts its retries must fail the run, not publish a partial download."""
+    out_path = tmp_path / echo.OUTPUT
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("previous,contents\n", encoding="utf-8")
+    payloads = iter(
+        [
+            {"Results": {"QueryRows": "3", "QueryID": "77"}},
+            {"Results": {"Cases": [{"CaseName": "A", "FedPenalty": "$1.00"}]}},
+            None,  # _get_json's "all retries failed" result
+        ]
+    )
+    monkeypatch.setattr(echo, "ECHO_PAGE_SIZE", 1)
+    monkeypatch.setattr(echo, "_get_json", lambda *a, **k: next(payloads))
+    monkeypatch.setattr(echo, "_session", MagicMock)
+    with pytest.raises(RuntimeError, match=r"page 2 failed after retries; 1 of 3 cases"):
+        run(root=tmp_path)
+    assert out_path.read_text(encoding="utf-8") == "previous,contents\n"

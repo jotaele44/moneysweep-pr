@@ -346,6 +346,19 @@ def _fetch_hmgp_records(logger) -> tuple[list[dict], str]:
     return [], "none"
 
 
+def _first_present(record: dict, *keys: str, default=0):
+    """Return the first value among keys that the record actually reports.
+
+    An explicit 0 is a reported value: an obligation of zero must not fall
+    through to a different field such as the federal share.
+    """
+    for key in keys:
+        value = record.get(key)
+        if value is not None and value != "":
+            return value
+    return default
+
+
 def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -> pd.DataFrame:
     """
     Map raw HMGP/HMA records to the canonical master schema.
@@ -365,12 +378,8 @@ def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -
                 or r.get("projectTitle")
                 or ""
             )
-            amount = (
-                r.get("totalObligatedAmount")
-                or r.get("federalShareAmount")
-                or r.get("projectAmount")
-                or r.get("grantAmount")
-                or 0
+            amount = _first_present(
+                r, "totalObligatedAmount", "federalShareAmount", "projectAmount", "grantAmount"
             )
             disaster_num = str(r.get("disasterNumber") or "").strip()
             county = r.get("benefitingCounties") or r.get("county") or ""
@@ -391,13 +400,13 @@ def _normalize_hmgp(records: list[dict], dataset_label: str, source_file: str) -
                 or r.get("projectDescription")
                 or ""
             )
-            amount = (
-                r.get("totalProjectFundsObligation")
-                or r.get("projectAmount")
-                or r.get("grantAmount")
-                or r.get("federalShareObligated")
-                or r.get("totalObligated")
-                or 0
+            amount = _first_present(
+                r,
+                "totalProjectFundsObligation",
+                "projectAmount",
+                "grantAmount",
+                "federalShareObligated",
+                "totalObligated",
             )
             disaster_num = str(r.get("disasterNumber", "")).strip()
             county = r.get("county") or r.get("subrecipientCounty") or ""
