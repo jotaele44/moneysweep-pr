@@ -1,0 +1,146 @@
+name: Dependabot prebuilt dashboard
+
+# Dependabot's npm bumps change dashboard/package-lock.json, which is part of the
+# prebuilt bundle's source fingerprint (desktop/prebuilt.py FINGERPRINT_FILES).
+# Dependabot cannot run the build, so its PRs fail
+# tests/test_desktop_prebuilt_dashboard.py until someone regenerates the bundle
+# by hand. This workflow does that regeneration on the PR branch.
+#
+# Two jobs keep the push credential away from `npm ci`: the build job installs
+# the bumped packages (and runs their install scripts) with a read-only token
+# and no secrets, and the push job, which holds the write token, never runs npm.
+#
+# The push uses DASHBOARD_REBUILD_TOKEN (a fine-grained token or GitHub App
+# token with contents:write on this repository), not GITHUB_TOKEN: a push made
+# with GITHUB_TOKEN does not start CI, so the new head would have no checks and
+# the required checks would never report. Store it as a Dependabot secret (for
+# runs Dependabot starts) and as an Actions secret (for runs a maintainer starts
+# by updating the branch). Without it the push job fails with an error naming it.
+#
+# The loop ends on its own: the run that the pushed commit starts finds the
+# committed bundle current (`--check` passes) and builds and pushes nothing.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "dashboard/package.json"
+      - "dashboard/package-lock.json"
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Rebuild bundle (no write access)
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]'
+      && startsWith(github.event.pull_request.head.ref, 'dependabot/npm_and_yarn/')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - name: Check out the PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.22.2"
+      # Decide from the manifest's fingerprints, not from `git status`: every
+      # build stamps a new generated_at, so a diff-based test would push a
+      # commit on every run and never stop.
+      - name: Check whether the committed bundle is stale
+        id: diff
+        run: |
+          if python3 scripts/build_prebuilt_dashboard.py --check; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Rebuild committed prebuilt dashboard
+        if: steps.diff.outputs.changed == 'true'
+        run: python3 scripts/build_prebuilt_dashboard.py --build
+      - name: Verify the rebuilt bundle is current
+        if: steps.diff.outputs.changed == 'true'
+        run: python3 scripts/build_prebuilt_dashboard.py --check
+      - name: Upload regenerated bundle
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: prebuilt-dashboard
+          path: desktop/prebuilt-dashboard
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  push:
+    name: Commit bundle to the Dependabot branch
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require the push token
+        env:
+          REBUILD_TOKEN: ${{ secrets.DASHBOARD_REBUILD_TOKEN }}
+        run: |
+          if [ -z "$REBUILD_TOKEN" ]; then
+            echo "::error::DASHBOARD_REBUILD_TOKEN is not set. Add a token with contents:write on this repository as a Dependabot secret and an Actions secret; see this workflow's header."
+            exit 1
+          fi
+      - name: Check out the PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.DASHBOARD_REBUILD_TOKEN }}
+      - name: Stop if the branch moved since the build
+        env:
+          BUILT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          head="$(git rev-parse HEAD)"
+          if [ "$head" != "$BUILT_SHA" ]; then
+            echo "::notice::Branch is at $head, not the built $BUILT_SHA; the run for the newer head will rebuild."
+            echo "STALE=1" >> "$GITHUB_ENV"
+          fi
+      - name: Replace the bundle with the regenerated one
+        if: env.STALE != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          rm -rf desktop/prebuilt-dashboard
+          mkdir -p desktop/prebuilt-dashboard
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name prebuilt-dashboard --dir desktop/prebuilt-dashboard
+      - name: Commit and push
+        if: env.STALE != '1'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -z "$(git status --porcelain -- desktop/prebuilt-dashboard)" ]; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- desktop/prebuilt-dashboard
+          git commit -m "build(desktop): regenerate the prebuilt dashboard for this dependency bump"
+          git push origin "HEAD:refs/heads/${HEAD_REF}"
