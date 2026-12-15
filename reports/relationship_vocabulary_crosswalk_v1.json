@@ -2029,5 +2029,27 @@
     "schemas/government_entity_relationships.schema.json": 25,
     "schemas/graph_edges.schema.json": 17,
     "schemas/influence_edges.schema.json": 12
-  }
+  },
+  "write_time_exceptions": {
+    "config/government_entities/relationship_types.yml": 25,
+    "moneysweep/forensics/seed.py": 2,
+    "moneysweep/political_finance/completion.py": 1,
+    "moneysweep/political_finance/flow_graph.py": 4,
+    "schemas/canonical_v1/edges.schema.json": 1,
+    "schemas/entity_parent_map.schema.json": 4,
+    "schemas/government_entity_relationships.schema.json": 25,
+    "schemas/graph_edges.schema.json": 13,
+    "schemas/influence_edges.schema.json": 8,
+    "scripts/build_campaign_finance_entities.py": 4,
+    "scripts/build_export_streams.py": 1,
+    "scripts/build_graph_export.py": 3,
+    "scripts/build_influence_edges.py": 1,
+    "scripts/download_gleif.py": 2,
+    "scripts/influence_graph_builder.py": 11,
+    "scripts/network_graph.py": 4,
+    "scripts/ngo_integration.py": 4,
+    "scripts/prepare_uploaded_masters.py": 3,
+    "scripts/run_contract_finance_geo_reasoning.py": 3
+  },
+  "write_time_violations": []
 }

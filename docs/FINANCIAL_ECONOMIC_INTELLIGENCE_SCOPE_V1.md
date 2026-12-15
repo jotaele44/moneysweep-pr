@@ -449,6 +449,23 @@ Order of fixes, each its own change:
      is next run.
 3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
+   **The check is in place (2026-12-15); the migration is not.**
+   - A term is canonical when it is the id of the concept it maps to, in the same direction, or
+     an EXACT `canonical_v1` edge type. That second case is why `RECEIVES_CONTRACT` and
+     `FUNDED_BY` count, although they point against their concepts.
+   - A write site is the file that emits a code term, or the schema or config that declares a
+     term.
+   - On 2026-12-15, 119 non-canonical terms were written at 19 sites: 43 in 13 code files and 76
+     in six declared vocabularies, 50 of them in the government-entity config and schema. They
+     are listed in the registry's `write_time_exceptions`.
+   - `--check` fails on a non-canonical term at any site not listed. A listed site that stops
+     writing its term is reported stale, so the list only shrinks as emitters migrate.
+   - The check reads terms statically. A dynamic site is covered only through the vocabulary it
+     draws from, and the kernel's blocked money verbs are not write sites.
+   - Step 3 has not run. Of the 21 money-movement terms used as edges, 15 are exceptions and 6
+     pass because they are `canonical_v1` spellings (`FUNDED_BY`, `COLLECTS_REVENUE`,
+     `ALLOCATES_REVENUE_TO`). The check governs spelling, not whether money movement belongs on
+     an edge.
 
 ## 15. Source discovery for foreign agents and intellectual property (V2)
 

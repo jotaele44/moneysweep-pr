@@ -128,6 +128,32 @@ The kernel keeps money movement out of the relationship graph (`MoneyFlowObserva
 - `code:funded_at` (CONFLICT): ngo_integration.py asserts this money flow from a name-and-municipality match (confidence 55). A name match is discovery, not evidence of funding.
 - `code:related_to` (UNMAPPED): Catch-all with no defined meaning. build_export_streams.py writes it as the default when a graph edge has no type.
 
+## Write-time vocabulary check
+
+A canonical term is the id of the concept it maps to, in the same direction, or an EXACT `canonical_v1` edge type. 119 non-canonical terms are written at 19 sites listed as exceptions in the registry. A non-canonical term at any other site fails the check; 0 do now.
+
+| Write site | Non-canonical terms |
+|---|---:|
+| `config/government_entities/relationship_types.yml` | 25 |
+| `moneysweep/forensics/seed.py` | 2 |
+| `moneysweep/political_finance/completion.py` | 1 |
+| `moneysweep/political_finance/flow_graph.py` | 4 |
+| `schemas/canonical_v1/edges.schema.json` | 1 |
+| `schemas/entity_parent_map.schema.json` | 4 |
+| `schemas/government_entity_relationships.schema.json` | 25 |
+| `schemas/graph_edges.schema.json` | 13 |
+| `schemas/influence_edges.schema.json` | 8 |
+| `scripts/build_campaign_finance_entities.py` | 4 |
+| `scripts/build_export_streams.py` | 1 |
+| `scripts/build_graph_export.py` | 3 |
+| `scripts/build_influence_edges.py` | 1 |
+| `scripts/download_gleif.py` | 2 |
+| `scripts/influence_graph_builder.py` | 11 |
+| `scripts/network_graph.py` | 4 |
+| `scripts/ngo_integration.py` | 4 |
+| `scripts/prepare_uploaded_masters.py` | 3 |
+| `scripts/run_contract_finance_geo_reasoning.py` | 3 |
+
 ## Dynamic sites
 
 Code that sets a relationship term from a computed value. Each is accounted for in the crosswalk registry by the vocabulary it draws from.

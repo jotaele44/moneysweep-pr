@@ -64,6 +64,13 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Write-time relationship vocabulary check.** `scripts/build_relationship_vocabulary_crosswalk.py
+  --check` now also fails when a non-canonical relationship term is written at a site the
+  registry does not list. A site is an emitting file or a declaring schema or config. The 119
+  non-canonical terms already written at 19 sites are recorded in
+  `write_time_exceptions` in `registries/relationship_vocabulary_crosswalk_v1.yaml`. The list
+  only shrinks: an entry whose emitter migrates is reported stale. No emitter changes. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14, step 4.
 - **`HOLDS_DEBT` split into holder and issuer.** `scripts/build_edges.py` now writes the 20
   issuer-to-instrument edges from `debt_instruments.csv` as the new `canonical_v1` edge type
   `ISSUES_DEBT`; their edge ids change. `HOLDS_DEBT` keeps only the creditor meaning and nothing
