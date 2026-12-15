@@ -16,6 +16,15 @@ Read-only over the repository. Terms come from four places:
 Code that sets a relationship key from any other expression is a *dynamic site*. Its terms
 cannot be read statically, so the crosswalk must name the vocabulary each dynamic site draws
 from. The check fails on any term or dynamic site the crosswalk does not account for.
+
+Write-time vocabulary check: a term is *canonical* when it is the id of the concept it maps to
+EXACTly in the same direction, or an EXACT ``canonical_v1`` edge type (the adopted rule keeps the
+``canonical_v1`` spelling where it already has the concept). Every other term is written at a
+*write site*: the emitting file for a code term, or the vocabulary itself for a declared term.
+The registry's ``write_time_exceptions`` lists the non-canonical write sites that existed when
+the check was introduced. The check fails on a non-canonical term at any site not listed, and
+reports a listed site that no longer writes the term as stale, so the list only shrinks. The
+kernel's money-movement verbs are excluded: the kernel blocks them; it does not write them.
 """
 
 from __future__ import annotations
@@ -44,6 +53,7 @@ OUT_MD = REPO_ROOT / "reports" / "relationship_vocabulary_crosswalk_v1.md"
 GOV_CONFIG = "config/government_entities/relationship_types.yml"
 KERNEL_MONEY_VERBS = "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
 CODE_VOCABULARY = "code"
+CANONICAL_V1 = "schemas/canonical_v1/edges.schema.json"
 SCHEMA_KEYS = frozenset({"edge_type", "relationship_type", "relation_type"})
 CODE_KEYS = SCHEMA_KEYS | {"rel_type"}
 CODE_ROOTS = ("moneysweep", "scripts", "server")
@@ -368,10 +378,46 @@ def validate_crosswalk(crosswalk: dict[str, Any]) -> None:
                 and not str(mapping.get("note", "")).strip()
             ):
                 raise CrosswalkError(f"{where}: {mapping['match']} needs a note")
+    exceptions = crosswalk.get("write_time_exceptions") or {}
+    if not isinstance(exceptions, dict) or not all(
+        isinstance(terms, list) and all(isinstance(term, str) for term in terms)
+        for terms in exceptions.values()
+    ):
+        raise CrosswalkError("write_time_exceptions must map each write site to a list of terms")
     for term in _MONEY_FLOW_RELATION_TYPES:
         mapping = crosswalk["mappings"].get(KERNEL_MONEY_VERBS, {}).get(term)
         if mapping is None or concepts[mapping["concept"]]["family"] != MONEY_FLOW:
             raise CrosswalkError(f"kernel money verb {term} must map to a MONEY_FLOW concept")
+
+
+def is_canonical(crosswalk: dict[str, Any], vocabulary: str, term: str) -> bool:
+    """True when ``term`` is the canonical spelling of the concept it maps to."""
+    mapping = crosswalk["mappings"].get(vocabulary, {}).get(term)
+    if mapping is None or mapping["match"] != "EXACT":
+        return False
+    if mapping.get("concept") == term and not mapping.get("inverse", False):
+        return True
+    v1 = crosswalk["mappings"].get(CANONICAL_V1, {}).get(term)
+    return v1 is not None and v1["match"] == "EXACT"
+
+
+def noncanonical_write_sites(
+    inventory: dict[str, Any], crosswalk: dict[str, Any]
+) -> dict[str, list[str]]:
+    """Location -> non-canonical terms written there (files for code, else the vocabulary)."""
+    sites: dict[str, set[str]] = defaultdict(set)
+    for vocabulary, terms in inventory["vocabularies"].items():
+        if vocabulary == KERNEL_MONEY_VERBS:
+            continue
+        for term in terms:
+            if is_canonical(crosswalk, vocabulary, term):
+                continue
+            if vocabulary == CODE_VOCABULARY:
+                for location in inventory["code_term_locations"].get(term, []):
+                    sites[location].add(term)
+            else:
+                sites[vocabulary].add(term)
+    return {location: sorted(terms) for location, terms in sorted(sites.items())}
 
 
 def build_report(inventory: dict[str, Any], crosswalk: dict[str, Any]) -> dict[str, Any]:
@@ -410,6 +456,21 @@ def build_report(inventory: dict[str, Any], crosswalk: dict[str, Any]) -> dict[s
         if info["draws_from"] not in inventory["vocabularies"] and info["draws_from"] != "data":
             raise CrosswalkError(f"{site}: draws_from names no known vocabulary")
 
+    written = noncanonical_write_sites(inventory, crosswalk)
+    excepted = crosswalk.get("write_time_exceptions") or {}
+    write_time_violations = [
+        f"{location}:{term}"
+        for location, terms in written.items()
+        for term in terms
+        if term not in excepted.get(location, [])
+    ]
+    stale += [
+        f"write_time:{location}:{term}"
+        for location, terms in excepted.items()
+        for term in terms
+        if term not in written.get(location, [])
+    ]
+
     by_term: dict[str, set[str]] = defaultdict(set)
     for row in rows:
         if row["concept"]:
@@ -442,6 +503,12 @@ def build_report(inventory: dict[str, Any], crosswalk: dict[str, Any]) -> dict[s
         "dynamic_sites": inventory["dynamic_sites"],
         "unaccounted_dynamic_sites": unaccounted_dynamic,
         "conserved": not unclassified and not unaccounted_dynamic and len(rows) == total,
+        "write_time_violations": write_time_violations,
+        "write_time_exceptions": {
+            loc: n
+            for loc, terms in written.items()
+            if (n := sum(1 for term in terms if term in excepted.get(loc, [])))
+        },
         "concepts": {
             c: {"family": concepts[c]["family"], "terms": sorted(by_concept.get(c, []))}
             for c in sorted(concepts)
@@ -512,6 +579,22 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines += [f"- `{r['vocabulary']}:{r['term']}` ({r['match']}): {r['note']}" for r in flagged]
     if not flagged:
         lines.append("None.")
+    excepted = report["write_time_exceptions"]
+    lines += [
+        "",
+        "## Write-time vocabulary check",
+        "",
+        "A canonical term is the id of the concept it maps to, in the same direction, or an "
+        "EXACT `canonical_v1` edge type. "
+        f"{sum(excepted.values())} non-canonical terms are written at {len(excepted)} sites "
+        "listed as exceptions in the registry. A non-canonical term at any other site fails "
+        f"the check; {len(report['write_time_violations'])} do now.",
+        "",
+        "| Write site | Non-canonical terms |",
+        "|---|---:|",
+    ]
+    lines += [f"| `{loc}` | {n} |" for loc, n in excepted.items()]
+    lines += [f"- Not excepted: `{v}`" for v in report["write_time_violations"]]
     lines += ["", "## Dynamic sites", ""]
     lines += [
         "Code that sets a relationship term from a computed value. Each is accounted for in the crosswalk registry by the vocabulary it draws from.",
@@ -533,6 +616,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     if args.check:
         ok = (
             report["conserved"]
+            and not report["write_time_violations"]
             and not report["stale_mappings"]
             and OUT_JSON.exists()
             and OUT_JSON.read_text(encoding="utf-8") == rendered_json
@@ -542,6 +626,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         if not report["conserved"]:
             print("unclassified:", *report["unclassified"], sep="\n  ")
             print("unaccounted dynamic sites:", *report["unaccounted_dynamic_sites"], sep="\n  ")
+        if report["write_time_violations"]:
+            print(
+                "non-canonical terms at new write sites:",
+                *report["write_time_violations"],
+                sep="\n  ",
+            )
         if report["stale_mappings"]:
             print("stale mappings:", *report["stale_mappings"], sep="\n  ")
         print("current" if ok else "stale")
