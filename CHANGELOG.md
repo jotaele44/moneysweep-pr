@@ -64,6 +64,14 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **`HOLDS_DEBT` split into holder and issuer.** `scripts/build_edges.py` now writes the 20
+  issuer-to-instrument edges from `debt_instruments.csv` as the new `canonical_v1` edge type
+  `ISSUES_DEBT`; their edge ids change. `HOLDS_DEBT` keeps only the creditor meaning and nothing
+  emits it, since no source records holders. Adds `ISSUES_DEBT` to
+  `schemas/canonical_v1/edges.schema.json` (additive enum value) and the crosswalk concept
+  `ISSUES_DEBT_INSTRUMENT` (41 concepts). The federation exports still carry these rows as
+  `HOLDS_DEBT` until the federation bridge is next run. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14.
 - **Canonical relationship vocabulary adopted; operators written as `OPERATES`.** The 40 concepts
   in `registries/relationship_vocabulary_crosswalk_v1.yaml` are now the canonical vocabulary
   (`status: ADOPTED`). `OPERATES` is added to the graph and influence edge schemas.

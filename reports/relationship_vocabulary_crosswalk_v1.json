@@ -25,9 +25,6 @@
     "FUNDED_BY": [
       "scripts/build_edges.py"
     ],
-    "HOLDS_DEBT": [
-      "scripts/build_edges.py"
-    ],
     "HOLDS_ROLE_IN": [
       "scripts/build_edges.py"
     ],
@@ -37,6 +34,9 @@
     "INDEPENDENT_EXPENDITURE_FOR": [
       "moneysweep/political_finance/flow_graph.py",
       "scripts/build_campaign_finance_entities.py"
+    ],
+    "ISSUES_DEBT": [
+      "scripts/build_edges.py"
     ],
     "LOBBIES_FOR": [
       "scripts/build_edges.py",
@@ -240,7 +240,6 @@
     "HOLDS_DEBT_INSTRUMENT": {
       "family": "OWNERSHIP_CONTROL",
       "terms": [
-        "code:HOLDS_DEBT",
         "schemas/canonical_v1/edges.schema.json:HOLDS_DEBT"
       ]
     },
@@ -262,6 +261,13 @@
       "terms": [
         "config/government_entities/relationship_types.yml:bond_issuer_for",
         "schemas/government_entity_relationships.schema.json:bond_issuer_for"
+      ]
+    },
+    "ISSUES_DEBT_INSTRUMENT": {
+      "family": "OWNERSHIP_CONTROL",
+      "terms": [
+        "code:ISSUES_DEBT",
+        "schemas/canonical_v1/edges.schema.json:ISSUES_DEBT"
       ]
     },
     "LINEAGE_EVENT": {
@@ -530,8 +536,8 @@
   "inverse_mappings": 29,
   "match_counts": {
     "BROADER": 3,
-    "CONFLICT": 3,
-    "EXACT": 93,
+    "CONFLICT": 1,
+    "EXACT": 96,
     "NARROWER": 52,
     "UNMAPPED": 4
   },
@@ -608,8 +614,8 @@
       "concept": "HOLDS_DEBT_INSTRUMENT",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
-      "match": "CONFLICT",
-      "note": "The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor and issuer.",
+      "match": "EXACT",
+      "note": "Narrowed on 2026-12-15 to the creditor side only. Issuers are written as ISSUES_DEBT. No source records holders yet, so nothing emits it.",
       "term": "HOLDS_DEBT",
       "vocabulary": "schemas/canonical_v1/edges.schema.json"
     },
@@ -620,6 +626,15 @@
       "match": "EXACT",
       "note": "",
       "term": "HOLDS_ROLE_IN",
+      "vocabulary": "schemas/canonical_v1/edges.schema.json"
+    },
+    {
+      "concept": "ISSUES_DEBT_INSTRUMENT",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "ISSUES_DEBT",
       "vocabulary": "schemas/canonical_v1/edges.schema.json"
     },
     {
@@ -1568,15 +1583,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "HOLDS_DEBT_INSTRUMENT",
-      "family": "OWNERSHIP_CONTROL",
-      "inverse": false,
-      "match": "CONFLICT",
-      "note": "The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor and issuer.",
-      "term": "HOLDS_DEBT",
-      "vocabulary": "code"
-    },
-    {
       "concept": "HOLDS_ROLE_IN",
       "family": "GOVERNANCE",
       "inverse": false,
@@ -1601,6 +1607,15 @@
       "match": "NARROWER",
       "note": "",
       "term": "INDEPENDENT_EXPENDITURE_FOR",
+      "vocabulary": "code"
+    },
+    {
+      "concept": "ISSUES_DEBT_INSTRUMENT",
+      "family": "OWNERSHIP_CONTROL",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "ISSUES_DEBT",
       "vocabulary": "code"
     },
     {
@@ -1970,6 +1985,7 @@
     "HOLDS_DEBT_INSTRUMENT": 1,
     "HOLDS_ROLE_IN": 4,
     "ISSUES_DEBT_FOR": 1,
+    "ISSUES_DEBT_INSTRUMENT": 1,
     "LINEAGE_EVENT": 7,
     "LOBBIES_FOR": 5,
     "LOCATED_IN": 1,
@@ -2000,15 +2016,15 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 155,
-  "terms_total": 155,
+  "terms_mapped": 156,
+  "terms_total": 156,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
     "code": 51,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
-    "schemas/canonical_v1/edges.schema.json": 15,
+    "schemas/canonical_v1/edges.schema.json": 16,
     "schemas/entity_parent_map.schema.json": 4,
     "schemas/government_entity_relationships.schema.json": 25,
     "schemas/graph_edges.schema.json": 17,

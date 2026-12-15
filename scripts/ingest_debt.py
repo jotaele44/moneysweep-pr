@@ -8,7 +8,7 @@ instrument (EMMA registry filing), referenced by ``evidence_id``.
 
 ``debt_class`` is mapped from the issuer to the schema enum
 (GO / COFINA / PREPA / PRASA / HTA / other). Issuer entity resolution for
-HOLDS_DEBT edges happens later in ``build_edges.py``.
+ISSUES_DEBT edges happens later in ``build_edges.py``.
 
 Roadmap: WS-J, tasks T135-T146. Stdlib only.
 

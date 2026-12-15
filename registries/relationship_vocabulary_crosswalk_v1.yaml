@@ -33,6 +33,11 @@ concepts:
     family: OWNERSHIP_CONTROL
     hub_class: prii:AssertedRelationship
     meaning: Subject (a creditor) holds the object (a debt instrument).
+  ISSUES_DEBT_INSTRUMENT:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (the issuer) issued the object (a debt instrument). Not a creditor relation, and
+      not conduit issuance on another body's behalf (ISSUES_DEBT_FOR).
   REVENUE_PLEDGED_TO:
     family: OWNERSHIP_CONTROL
     hub_class: prii:AssertedRelationship
@@ -206,11 +211,14 @@ mappings:
       inverse: true
     HOLDS_DEBT:
       concept: HOLDS_DEBT_INSTRUMENT
-      match: CONFLICT
-      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
-        and issuer.
+      match: EXACT
+      note: Narrowed on 2026-12-15 to the creditor side only. Issuers are written as ISSUES_DEBT. No
+        source records holders yet, so nothing emits it.
     HOLDS_ROLE_IN:
       concept: HOLDS_ROLE_IN
+      match: EXACT
+    ISSUES_DEBT:
+      concept: ISSUES_DEBT_INSTRUMENT
       match: EXACT
     LOBBIES_FOR:
       concept: LOBBIES_FOR
@@ -558,11 +566,6 @@ mappings:
       concept: MONEY_FUNDING
       match: EXACT
       inverse: true
-    HOLDS_DEBT:
-      concept: HOLDS_DEBT_INSTRUMENT
-      match: CONFLICT
-      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
-        and issuer.
     HOLDS_ROLE_IN:
       concept: HOLDS_ROLE_IN
       match: EXACT
@@ -572,6 +575,9 @@ mappings:
     INDEPENDENT_EXPENDITURE_FOR:
       concept: MONEY_INDEPENDENT_EXPENDITURE
       match: NARROWER
+    ISSUES_DEBT:
+      concept: ISSUES_DEBT_INSTRUMENT
+      match: EXACT
     LOBBIES_FOR:
       concept: LOBBIES_FOR
       match: EXACT
