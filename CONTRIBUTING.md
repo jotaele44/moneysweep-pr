@@ -34,6 +34,7 @@ Run these locally before pushing — CI enforces every one:
 | Tests | `pytest -q` | `ci.yml`, `tests.yml` (3.10–3.12) |
 | Lockfile | `uv pip compile requirements.in --universal --python-version 3.10 -o requirements.lock` (no diff) | `lockfile.yml` |
 | Docs sync | `python3 tools/check_docs_sync.py --base origin/main` | `docs-sync.yml` |
+| Merge integrity | `python3 tools/check_merge_integrity.py`: no tracked JSON file that fails to parse, no key written twice in one object, no leftover conflict marker | `merge-integrity.yml` |
 
 Notes:
 - Pin parity matters: CI uses the versions in `requirements-dev.txt` (e.g. mypy
@@ -101,9 +102,10 @@ by [`uv`](https://github.com/astral-sh/uv). If you change a dependency, edit
 `requirements.in` and regenerate the lock with the command above — the
 `lockfile.yml` check fails on drift. Dependabot proposes weekly updates. It
 skips the workflows rendered from `thehub-pr` (`codeql.yml`, `docs-sync.yml`,
-`gui-capability-parity.yml`, `secret-scan.yml`): their action pins change only
-in `thehub-pr/federation-templates/` and arrive here in a template sync pull
-request, because a bump in a rendered copy fails `template-drift.yml`.
+`gui-capability-parity.yml`, `merge-integrity.yml`, `secret-scan.yml`): their
+action pins change only in `thehub-pr/federation-templates/` and arrive here in a
+template sync pull request, because a bump in a rendered copy fails
+`template-drift.yml`.
 
 ## Tests
 
