@@ -22,12 +22,13 @@ import os
 import shutil
 import subprocess
 import sys
-import venv
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from desktop import config, prebuilt, preflight  # noqa: E402
+# venv, desktop.prebuilt and desktop.preflight are imported inside the functions
+# that use them: only first-time setup needs them, not every launch's --ensure.
+from desktop import config  # noqa: E402
 from desktop.config import DIST_DIR, FRONTEND_DIR, REPO_ROOT, REQUIREMENT_FILES  # noqa: E402
 
 VENV_DIR = REPO_ROOT / ".venv"
@@ -106,6 +107,8 @@ def setup_python() -> None:
         raise SystemExit(f"Python 3.11+ required, found {sys.version.split()[0]}")
     if not venv_python().exists():
         print(f"Creating virtual environment at {VENV_DIR} …")
+        import venv
+
         venv.EnvBuilder(with_pip=True, clear=False).create(VENV_DIR)
     pip = [str(venv_python()), "-m", "pip", "install", "--upgrade", "pip", "--quiet"]
     if not has_wheelhouse():
@@ -162,6 +165,8 @@ def setup_frontend(*, force_build: bool = False) -> None:
     is never clobbered), then the prebuilt bundle, and only then npm -- which is
     the step that used to make Node.js a hard prerequisite of every first run.
     """
+    from desktop import prebuilt
+
     if not force_build:
         if (DIST_DIR / "index.html").exists():
             return
@@ -204,6 +209,8 @@ def _build_frontend_from_source() -> None:
 
 def report_blocking_prerequisites() -> str:
     """Human-readable reason setup cannot proceed, or '' when nothing blocks it."""
+    from desktop import preflight
+
     try:
         report = preflight.run_checks(REPO_ROOT)
     except Exception:  # pragma: no cover - diagnostics must never mask the real error
