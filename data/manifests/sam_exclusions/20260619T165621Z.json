@@ -44,7 +44,6 @@
         "state": 0.0
       },
       "notes": "700 records fetched; rate-limit on later pages capped this run. Re-run with --force after rate window resets to extend coverage. classification, active_date, termination_date, state sparsity is data-source normal for many SAM exclusion record types.",
-      "empty_or_header_only": false,
       "duplicate_rate": null,
       "pk_field": null,
       "year_coverage_pct": null,
