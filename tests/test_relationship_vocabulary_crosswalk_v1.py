@@ -189,3 +189,30 @@ def test_a_migrated_emitter_leaves_its_exception_stale(inventory, crosswalk):
 
 def test_the_kernel_blocklist_is_not_a_write_site(crosswalk):
     assert KERNEL_MONEY_VERBS not in crosswalk["write_time_exceptions"]
+
+
+@pytest.mark.parametrize(
+    "vocabulary,term",
+    [
+        ("code", "FUNDED_BY"),  # EXACT to MONEY_FUNDING, still a money movement
+        ("schemas/canonical_v1/edges.schema.json", "FUNDED_BY"),
+        ("schemas/canonical_v1/edges.schema.json", "COLLECTS_REVENUE"),
+    ],
+)
+def test_a_money_flow_term_is_never_canonical(crosswalk, vocabulary, term):
+    assert is_canonical(crosswalk, vocabulary, term) is False
+
+
+def test_a_money_edge_at_a_new_file_fails_the_check(inventory, crosswalk):
+    grown = copy.deepcopy(inventory)
+    grown["code_term_locations"]["FUNDED_BY"].append("scripts/new_emitter.py")
+    report = build_report(grown, crosswalk)
+    assert report["write_time_violations"] == ["scripts/new_emitter.py:FUNDED_BY"]
+
+
+def test_migrated_political_finance_flows_are_not_relationship_terms(inventory, crosswalk):
+    for term in ("DONATED_TO", "DISBURSED_TO", "TRANSFERRED_TO"):
+        assert "moneysweep/political_finance/flow_graph.py" not in inventory[
+            "code_term_locations"
+        ].get(term, [])
+    assert "moneysweep/political_finance/completion.py" not in crosswalk["write_time_exceptions"]

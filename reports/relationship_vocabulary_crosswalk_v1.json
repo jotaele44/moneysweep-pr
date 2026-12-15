@@ -16,12 +16,6 @@
     "CORPORATE_FAMILY_MEMBER": [
       "moneysweep/forensics/seed.py"
     ],
-    "DISBURSED_TO": [
-      "moneysweep/political_finance/flow_graph.py"
-    ],
-    "DONATED_TO": [
-      "moneysweep/political_finance/flow_graph.py"
-    ],
     "FUNDED_BY": [
       "scripts/build_edges.py"
     ],
@@ -71,9 +65,6 @@
     ],
     "SUPPORTED": [
       "scripts/build_campaign_finance_entities.py"
-    ],
-    "TRANSFERRED_TO": [
-      "moneysweep/political_finance/completion.py"
     ],
     "award": [
       "scripts/network_graph.py"
@@ -316,7 +307,6 @@
       "family": "MONEY_FLOW",
       "terms": [
         "code:CONTRIBUTED_TO",
-        "code:DONATED_TO",
         "code:contributes_to",
         "schemas/graph_edges.schema.json:DONATED_TO",
         "schemas/influence_edges.schema.json:DONATED_TO"
@@ -358,8 +348,6 @@
     "MONEY_PAYMENT": {
       "family": "MONEY_FLOW",
       "terms": [
-        "code:DISBURSED_TO",
-        "code:TRANSFERRED_TO",
         "code:received_payment_from",
         "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:DISBURSES_TO",
         "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:PAYS",
@@ -537,20 +525,17 @@
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 1,
-    "EXACT": 96,
-    "NARROWER": 52,
+    "EXACT": 95,
+    "NARROWER": 50,
     "UNMAPPED": 4
   },
   "money_movement_terms_outside_kernel": [
     "code:CONTRIBUTED_TO",
-    "code:DISBURSED_TO",
-    "code:DONATED_TO",
     "code:FUNDED_BY",
     "code:INDEPENDENT_EXPENDITURE_AGAINST",
     "code:INDEPENDENT_EXPENDITURE_FOR",
     "code:OPPOSED",
     "code:SUPPORTED",
-    "code:TRANSFERRED_TO",
     "code:contributes_to",
     "code:funded_at",
     "code:funds_asset",
@@ -1556,24 +1541,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "MONEY_PAYMENT",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "DISBURSED_TO",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_CONTRIBUTION",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "EXACT",
-      "note": "",
-      "term": "DONATED_TO",
-      "vocabulary": "code"
-    },
-    {
       "concept": "MONEY_FUNDING",
       "family": "MONEY_FLOW",
       "inverse": true,
@@ -1715,15 +1682,6 @@
       "match": "NARROWER",
       "note": "",
       "term": "SUPPORTED",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_PAYMENT",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "TRANSFERRED_TO",
       "vocabulary": "code"
     },
     {
@@ -1994,7 +1952,7 @@
     "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
     "MONEY_LENDING": 1,
-    "MONEY_PAYMENT": 6,
+    "MONEY_PAYMENT": 4,
     "MONEY_REIMBURSEMENT": 1,
     "MONEY_REVENUE_ALLOCATION": 1,
     "MONEY_REVENUE_COLLECTION": 1,
@@ -2016,12 +1974,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 156,
-  "terms_total": 156,
+  "terms_mapped": 153,
+  "terms_total": 153,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 51,
+    "code": 48,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 16,
@@ -2033,14 +1991,14 @@
   "write_time_exceptions": {
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/forensics/seed.py": 2,
-    "moneysweep/political_finance/completion.py": 1,
-    "moneysweep/political_finance/flow_graph.py": 4,
-    "schemas/canonical_v1/edges.schema.json": 1,
+    "moneysweep/political_finance/flow_graph.py": 2,
+    "schemas/canonical_v1/edges.schema.json": 4,
     "schemas/entity_parent_map.schema.json": 4,
     "schemas/government_entity_relationships.schema.json": 25,
-    "schemas/graph_edges.schema.json": 13,
-    "schemas/influence_edges.schema.json": 8,
+    "schemas/graph_edges.schema.json": 14,
+    "schemas/influence_edges.schema.json": 9,
     "scripts/build_campaign_finance_entities.py": 4,
+    "scripts/build_edges.py": 1,
     "scripts/build_export_streams.py": 1,
     "scripts/build_graph_export.py": 3,
     "scripts/build_influence_edges.py": 1,
