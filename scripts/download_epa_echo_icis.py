@@ -196,14 +196,20 @@ def fetch_records(session, logger) -> list[dict]:
     pages = min(MAX_QID_PAGES, max(1, -(-total // ECHO_PAGE_SIZE)))
     records: list[dict] = []
     for pageno in range(1, pages + 1):
-        page = extract_records(
-            _get_json(
-                session,
-                f"{ECHO_BASE}/{ECHO_QID_ENDPOINT}",
-                {"output": "JSON", "qid": qid, "pageno": pageno},
-                logger,
-            )
+        payload = _get_json(
+            session,
+            f"{ECHO_BASE}/{ECHO_QID_ENDPOINT}",
+            {"output": "JSON", "qid": qid, "pageno": pageno},
+            logger,
         )
+        if payload is None:
+            # A lost page is not the end of the results: publishing the pages
+            # fetched so far would report a partial download as a complete one.
+            raise RuntimeError(
+                f"ECHO query {qid} page {pageno} failed after retries; "
+                f"{len(records)} of {total} cases fetched"
+            )
+        page = extract_records(payload)
         if not page:
             break
         records.extend(page)

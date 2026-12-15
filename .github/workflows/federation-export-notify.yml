@@ -1,0 +1,50 @@
+name: Federation export notify
+
+# Event-driven federation hop 2 (sender): when the committed canonical package
+# changes on main, tell thehub-pr to re-aggregate. thehub-pr's
+# federation-ingest.yml reads this repo's *committed* package from the default
+# branch, so main is the only place a refreshed package can reach the Hub.
+#
+# The package lands on main through a reviewed PR: either one that
+# centinelas-intake.yml opened for a Centinelas signal, or an ordinary PR. This
+# workflow replaces the notify step centinelas-intake.yml used to run after a
+# direct push to main, which branch protection always refused.
+#
+# Needs FEDERATION_DISPATCH_TOKEN (contents:write on thehub-pr). Without it the
+# run skips the dispatch with a notice.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/exports/canonical_v1_federation/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch moneysweep-export to thehub-pr
+        env:
+          FEDERATION_DISPATCH_TOKEN: ${{ secrets.FEDERATION_DISPATCH_TOKEN }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$FEDERATION_DISPATCH_TOKEN" ]; then
+            echo "::notice title=Hub not notified::FEDERATION_DISPATCH_TOKEN is not set; run thehub-pr federation-ingest.yml by hand to pick up this package."
+            exit 0
+          fi
+          body=$(jq -nc --arg sha "$COMMIT_SHA" \
+            '{event_type:"moneysweep-export",client_payload:{commit:$sha,producer:"moneysweep-pr"}}')
+          curl -sSf -X POST \
+            -H "Authorization: Bearer $FEDERATION_DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/jotaele44/thehub-pr/dispatches \
+            -d "$body"
+          echo "Dispatched moneysweep-export → thehub-pr for $COMMIT_SHA"
