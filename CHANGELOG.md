@@ -55,6 +55,13 @@ A bump to the **federation export** version is what the release-tagging workflow
   dated ownership, corporate continuity) and a source-level candidate coverage report. No existing
   stream, schema, identifier, API or view changes; no data is populated; certification is withheld.
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
+- **Merge-integrity check.** `merge-integrity.yml` runs `tools/check_merge_integrity.py`
+  on every push and pull request. It fails on a tracked JSON file that no longer parses, a key
+  written twice in one object, or a leftover conflict marker: what a conflict resolution that
+  keeps both sides leaves behind. Both files are rendered from `thehub-pr` (templates at
+  `30967c9`), and Dependabot skips the new workflow like the other rendered ones. The two
+  duplicate keys it would have flagged were removed first (#771). No Python, dashboard or
+  contract file changed.
 
 ### Changed
 - **Canonical relationship vocabulary adopted; operators written as `OPERATES`.** The 40 concepts
