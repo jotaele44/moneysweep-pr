@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -43,24 +44,57 @@ jobs:
         run: python3 scripts/ingest_centinelas_signals.py
       - name: Regenerate federation package
         run: python3 scripts/federation_export.py --mode test
-      - name: Commit refreshed federation package
-        id: commit
+      # main is protected (pull request + required checks; only admins bypass),
+      # so the job token cannot push the package there. It proposes the package
+      # in a review PR on a run-specific branch instead, the same pattern as
+      # thehub-pr's federation-ingest fixture refresh. The Hub is notified by
+      # federation-export-notify.yml once that PR merges, because the Hub reads
+      # this repo's committed package from main and nothing earlier.
+      - name: Open review PR with the refreshed federation package
+        env:
+          # No secret: the branch push needs only this job's contents: write, and
+          # the PR needs the repository setting "Allow GitHub Actions to create
+          # and approve pull requests". Events made with this token start no
+          # workflows, so CI on the PR waits until a maintainer closes and
+          # reopens it (or pushes to it) before merging.
+          GH_TOKEN: ${{ github.token }}
+          ITEM_ID: ${{ github.event.client_payload.item_id }}
         run: |
-          git config user.name "prii-federation-bot"
-          git config user.email "actions@users.noreply.github.com"
           git add data/exports/canonical_v1_federation
           if git diff --cached --quiet; then
-            echo "No federation package change."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "chore(federation): materialize Centinelas candidate into canonical package [skip ci]"
-            if git push origin "HEAD:${{ github.ref_name }}"; then
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "push failed — package delivered as artifact instead"
-              echo "pushed=false" >> "$GITHUB_OUTPUT"
-            fi
+            echo "::notice title=No federation package change::The signal was ingested but the canonical package is unchanged; no PR opened."
+            exit 0
           fi
+          # A failed PR publication must not leave run-specific branches behind.
+          unpublished_branch=""
+          cleanup_unpublished_branch() {
+            status=$?
+            if [ "$status" -ne 0 ] && [ -n "$unpublished_branch" ]; then
+              git push origin ":refs/heads/$unpublished_branch" || \
+                echo "::warning title=Intake cleanup required::Could not delete branch $unpublished_branch."
+            fi
+          }
+          trap cleanup_unpublished_branch EXIT
+          branch="centinelas-intake-${ITEM_ID}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "prii-federation-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "chore(federation): materialize Centinelas candidate ${ITEM_ID} into canonical package"
+          git push origin "HEAD:refs/heads/$branch"
+          unpublished_branch="$branch"
+          body="$(printf '%s\n' \
+            "Review-only federation package refresh from ${GITHUB_WORKFLOW} run ${GITHUB_RUN_ID}, attempt ${GITHUB_RUN_ATTEMPT}." \
+            "" \
+            "Centinelas item: ${ITEM_ID}. The candidate streams and package are also in the run's artifact." \
+            "Opened with the built-in token, so CI does not start on its own: close and reopen this PR to run it before merging." \
+            "Merging notifies thehub-pr (federation-export-notify.yml). No certification or merge is implied.")"
+          if ! gh pr create --draft --base main --head "$branch" \
+            --title "Review Centinelas intake package refresh (${ITEM_ID})" --body "$body"; then
+            echo "::error title=GitHub Actions cannot open pull requests::Enable Settings → Actions → General → Workflow permissions → \"Allow GitHub Actions to create and approve pull requests\" in $GITHUB_REPOSITORY. Branch $branch is deleted; the package is in this run's artifact."
+            exit 1
+          fi
+          unpublished_branch=""
+          echo "::notice title=Review PR opened::Branch $branch carries the refreshed package."
       - name: Upload candidate streams and federation package
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -70,22 +104,3 @@ jobs:
             exports/centinelas_intake
             data/exports/canonical_v1_federation
           if-no-files-found: ignore
-      - name: Notify Hub
-        if: ${{ success() && steps.commit.outputs.pushed == 'true' }}
-        env:
-          FEDERATION_DISPATCH_TOKEN: ${{ secrets.FEDERATION_DISPATCH_TOKEN }}
-          ITEM_ID: ${{ github.event.client_payload.item_id }}
-        run: |
-          if [ -z "$FEDERATION_DISPATCH_TOKEN" ]; then
-            echo "No FEDERATION_DISPATCH_TOKEN — skipping Hub dispatch."
-            exit 0
-          fi
-          body=$(jq -nc --arg item_id "$ITEM_ID" \
-            '{event_type:"moneysweep-export",client_payload:{item_id:$item_id,producer:"moneysweep-pr"}}')
-          curl -sSf -X POST \
-            -H "Authorization: Bearer $FEDERATION_DISPATCH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/jotaele44/thehub-pr/dispatches \
-            -d "$body"
-          echo "Dispatched moneysweep-export → thehub-pr"
