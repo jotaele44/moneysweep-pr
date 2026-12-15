@@ -7,7 +7,6 @@
   },
   "servers": [{"url": "http://localhost:8001"}],
   "security": [{"caseToken": []}],
-  "components": {"securitySchemes": {"caseToken": {"type": "apiKey", "in": "header", "name": "X-Case-Token", "description": "Token whose SHA-256 digest appears in the identity store (MONEYSWEEP_CASE_IDENTITIES); determines both actor and clearance. Loopback-only: 403 off-box, 503 unconfigured, 401 missing or unknown."}}},
   "paths": {
     "/cases": {
       "get": {"operationId": "getCases", "responses": {"200": {"description": "Visible cases"}}},
@@ -31,6 +30,7 @@
     "/cases/{case_id}/snapshots": {"post": {"operationId": "createSnapshot", "parameters": [{"$ref": "#/components/parameters/CaseId"}], "responses": {"201": {"description": "Immutable snapshot manifest recorded"}}}}
   },
   "components": {
+    "securitySchemes": {"caseToken": {"type": "apiKey", "in": "header", "name": "X-Case-Token", "description": "Token whose SHA-256 digest appears in the identity store (MONEYSWEEP_CASE_IDENTITIES); determines both actor and clearance. Loopback-only: 403 off-box, 503 unconfigured, 401 missing or unknown."}},
     "parameters": {
       "CaseId": {"name": "case_id", "in": "path", "required": true, "schema": {"type": "string"}}
     }
