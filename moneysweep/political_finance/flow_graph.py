@@ -15,6 +15,8 @@ from typing import Iterable, Mapping
 
 import pandas as pd
 
+from .money_flows import FLOW_COLUMNS, flow_row
+
 
 ENTITY_COLUMNS = [
     "entity_id",
@@ -39,6 +41,7 @@ EDGE_COLUMNS = [
     "source_record_id",
     "confidence",
     "provenance",
+    *FLOW_COLUMNS,
 ]
 RESOLUTION_COLUMNS = [
     "source_id",
@@ -247,7 +250,34 @@ def build_political_finance_graph(
             "source_record_id": record_id,
             "confidence": confidence,
             "provenance": f"{source}:{record_id}",
+            **dict.fromkeys(FLOW_COLUMNS, ""),
         }
+
+    def add_flow(
+        payer_entity: str,
+        payee_entity: str,
+        transaction_type: str,
+        row: Mapping[str, object],
+        source: str,
+        record_id: str,
+        amount_key: str = "",
+        date_key: str = "",
+        confidence: float = 1.0,
+    ) -> None:
+        # Same id inputs as add_edge, so a row keeps the id it had as an edge.
+        flow_id = _stable_id("pfe", source, record_id, payer_entity, payee_entity, transaction_type)
+        edges[flow_id] = flow_row(
+            flow_id=flow_id,
+            payer_entity_id=payer_entity,
+            payee_entity_id=payee_entity,
+            transaction_type=transaction_type,
+            row=row,
+            source=source,
+            record_id=record_id,
+            amount_key=amount_key,
+            date_key=date_key,
+            confidence=confidence,
+        )
 
     if committees is not None:
         for i, row in enumerate(committees.fillna("").to_dict("records")):
@@ -282,7 +312,7 @@ def build_political_finance_graph(
             )
             add_entity(donor_id, "DONOR", donor_name, source, rid, 0.90)
             add_entity(target_id, "POLITICAL_COMMITTEE", committee_name, source, rid, 0.85)
-            add_edge(
+            add_flow(
                 donor_id,
                 target_id,
                 "DONATED_TO",
@@ -325,7 +355,7 @@ def build_political_finance_graph(
             add_entity(
                 target_id, "DOWNSTREAM_RECIPIENT", target_name, "fec_schedule_b", rid, confidence
             )
-            add_edge(
+            add_flow(
                 source_id,
                 target_id,
                 "DISBURSED_TO",

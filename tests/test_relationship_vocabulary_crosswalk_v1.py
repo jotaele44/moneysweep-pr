@@ -14,6 +14,7 @@ from scripts.build_relationship_vocabulary_crosswalk import (
     CrosswalkError,
     build_report,
     extract,
+    is_canonical,
     load_crosswalk,
     main,
     render_markdown,
@@ -84,6 +85,10 @@ def test_kernel_money_verbs_map_to_money_flow(crosswalk):
             lambda c: c["mappings"][KERNEL_MONEY_VERBS]["PAYS"].__setitem__("concept", "AWARDS"),
             "MONEY_FLOW",
         ),
+        (
+            lambda c: c.__setitem__("write_time_exceptions", {"scripts/x.py": "award"}),
+            "write_time_exceptions",
+        ),
     ],
 )
 def test_malformed_crosswalk_fails_closed(crosswalk, mutate, message):
@@ -118,3 +123,96 @@ def test_committed_report_is_current():
 
 def test_registry_is_where_the_docs_say():
     assert Path("registries/relationship_vocabulary_crosswalk_v1.yaml").exists()
+
+
+# --- write-time vocabulary check ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "vocabulary,term,expected",
+    [
+        ("code", "OPERATES", True),  # the concept id, same direction
+        ("code", "RECEIVES_CONTRACT", True),  # the canonical_v1 spelling, kept by the rule
+        ("code", "operates", False),  # right concept, wrong spelling
+        ("code", "award", False),
+        ("code", "related_to", False),  # UNMAPPED
+        ("code", "funded_at", False),  # CONFLICT
+        ("schemas/entity_parent_map.schema.json", "SUBSIDIARY_OF", False),  # inverse
+        ("code", "NOT_A_TERM", False),
+    ],
+)
+def test_canonical_spelling(crosswalk, vocabulary, term, expected):
+    assert is_canonical(crosswalk, vocabulary, term) is expected
+
+
+def test_current_write_sites_are_all_excepted(inventory, crosswalk):
+    report = build_report(inventory, crosswalk)
+    assert report["write_time_violations"] == []
+    assert sum(report["write_time_exceptions"].values()) == sum(
+        len(terms) for terms in crosswalk["write_time_exceptions"].values()
+    )
+
+
+def test_a_legacy_term_at_a_new_file_fails_the_check(inventory, crosswalk):
+    grown = copy.deepcopy(inventory)
+    grown["code_term_locations"]["award"].append("scripts/new_emitter.py")
+    report = build_report(grown, crosswalk)
+    assert report["conserved"] is True  # the term itself is mapped
+    assert report["write_time_violations"] == ["scripts/new_emitter.py:award"]
+
+
+def test_a_new_noncanonical_declared_term_fails_the_check(inventory, crosswalk):
+    grown = copy.deepcopy(inventory)
+    grown["vocabularies"]["schemas/graph_edges.schema.json"].append("AWARDED_BY")
+    extended = copy.deepcopy(crosswalk)
+    extended["mappings"]["schemas/graph_edges.schema.json"]["AWARDED_BY"] = {
+        "match": "EXACT",
+        "concept": "AWARDS",
+    }
+    report = build_report(grown, extended)
+    assert report["conserved"] is True
+    assert report["write_time_violations"] == ["schemas/graph_edges.schema.json:AWARDED_BY"]
+
+
+def test_a_canonical_term_at_a_new_file_passes(inventory, crosswalk):
+    grown = copy.deepcopy(inventory)
+    grown["code_term_locations"]["OPERATES"].append("scripts/new_emitter.py")
+    assert build_report(grown, crosswalk)["write_time_violations"] == []
+
+
+def test_a_migrated_emitter_leaves_its_exception_stale(inventory, crosswalk):
+    migrated = copy.deepcopy(inventory)
+    migrated["code_term_locations"]["control"].remove("scripts/network_graph.py")
+    report = build_report(migrated, crosswalk)
+    assert "write_time:scripts/network_graph.py:control" in report["stale_mappings"]
+
+
+def test_the_kernel_blocklist_is_not_a_write_site(crosswalk):
+    assert KERNEL_MONEY_VERBS not in crosswalk["write_time_exceptions"]
+
+
+@pytest.mark.parametrize(
+    "vocabulary,term",
+    [
+        ("code", "FUNDED_BY"),  # EXACT to MONEY_FUNDING, still a money movement
+        ("schemas/canonical_v1/edges.schema.json", "FUNDED_BY"),
+        ("schemas/canonical_v1/edges.schema.json", "COLLECTS_REVENUE"),
+    ],
+)
+def test_a_money_flow_term_is_never_canonical(crosswalk, vocabulary, term):
+    assert is_canonical(crosswalk, vocabulary, term) is False
+
+
+def test_a_money_edge_at_a_new_file_fails_the_check(inventory, crosswalk):
+    grown = copy.deepcopy(inventory)
+    grown["code_term_locations"]["FUNDED_BY"].append("scripts/new_emitter.py")
+    report = build_report(grown, crosswalk)
+    assert report["write_time_violations"] == ["scripts/new_emitter.py:FUNDED_BY"]
+
+
+def test_migrated_political_finance_flows_are_not_relationship_terms(inventory, crosswalk):
+    for term in ("DONATED_TO", "DISBURSED_TO", "TRANSFERRED_TO"):
+        assert "moneysweep/political_finance/flow_graph.py" not in inventory[
+            "code_term_locations"
+        ].get(term, [])
+    assert "moneysweep/political_finance/completion.py" not in crosswalk["write_time_exceptions"]

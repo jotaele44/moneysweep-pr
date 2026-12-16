@@ -64,6 +64,34 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Political-finance money rows are built as `MoneyFlowObservation` (scope §14 step 3,
+  pilot).** Receipts, disbursements and committee transfers in `political_transactions.csv`
+  now go through `moneysweep/political_finance/money_flows.py`, the class's first emitter and
+  reader. Those rows keep their ids and source amount text, leave `edge_type` empty, and gain
+  `flow_type` (`MONEY_CONTRIBUTION` or `MONEY_PAYMENT`), `transaction_type` (the source
+  subtype) and `flow_amount_state` (`EXACT`, `UNKNOWN`, `NEGATIVE` or `UNPARSEABLE`); only an
+  exact amount reaches the observation. Independent expenditures stay edges, because their
+  target is the candidate, not a payee. The crosswalk check now treats any money-movement
+  concept as non-canonical for a relationship term: the three migrated terms leave the
+  write-time exceptions and six `canonical_v1`-spelled money sites (`FUNDED_BY`,
+  `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`) join them, 122 in all. See
+  `docs/POLITICAL_FINANCE_FLOW_GRAPH.md` and `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
+  section 14.
+- **Write-time relationship vocabulary check.** `scripts/build_relationship_vocabulary_crosswalk.py
+  --check` now also fails when a non-canonical relationship term is written at a site the
+  registry does not list. A site is an emitting file or a declaring schema or config. The 119
+  non-canonical terms already written at 19 sites are recorded in
+  `write_time_exceptions` in `registries/relationship_vocabulary_crosswalk_v1.yaml`. The list
+  only shrinks: an entry whose emitter migrates is reported stale. No emitter changes. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14, step 4.
+- **`HOLDS_DEBT` split into holder and issuer.** `scripts/build_edges.py` now writes the 20
+  issuer-to-instrument edges from `debt_instruments.csv` as the new `canonical_v1` edge type
+  `ISSUES_DEBT`; their edge ids change. `HOLDS_DEBT` keeps only the creditor meaning and nothing
+  emits it, since no source records holders. Adds `ISSUES_DEBT` to
+  `schemas/canonical_v1/edges.schema.json` (additive enum value) and the crosswalk concept
+  `ISSUES_DEBT_INSTRUMENT` (41 concepts). The federation exports still carry these rows as
+  `HOLDS_DEBT` until the federation bridge is next run. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14.
 - **Canonical relationship vocabulary adopted; operators written as `OPERATES`.** The 40 concepts
   in `registries/relationship_vocabulary_crosswalk_v1.yaml` are now the canonical vocabulary
   (`status: ADOPTED`). `OPERATES` is added to the graph and influence edge schemas.

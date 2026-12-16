@@ -1,6 +1,7 @@
 # Relationship vocabulary crosswalk v1 (V3). Curated by hand; checked by
 # scripts/build_relationship_vocabulary_crosswalk.py --check against every term the
-# repository declares or emits. A map, not a migration: no schema or emitter changes.
+# repository declares or emits. Emitters migrate one change at a time; write_time_exceptions
+# (at the end) lists the non-canonical write sites still waiting to migrate.
 schema_version: relationship_vocabulary_crosswalk_v1
 status: ADOPTED
 adopted:
@@ -8,6 +9,11 @@ adopted:
   rule: New or changed emitters write a canonical concept id from this registry, keeping the canonical_v1
     spelling where canonical_v1 already has the concept. Existing emitters migrate one change at a time;
     scripts/build_relationship_vocabulary_crosswalk.py --check fails on any unmapped term.
+  write_time_check: '2026-12-15'
+  write_time_rule: --check also fails on a non-canonical term at any write site not listed in
+    write_time_exceptions. A write site is the emitting file for a code term, or the vocabulary
+    itself for a declared term. The list only shrinks; a listed site that stops writing its term
+    is reported stale.
 concept_basis: 'Each concept is placed on one entity-network kernel RelationshipFamily, or on MONEY_FLOW
   for money movement, which the kernel keeps out of the relationship graph (MoneyFlowObservation). hub_class
   follows thehub-pr federation/ontology/resolutions/priority-term-families.yaml: producer assertions versus
@@ -33,6 +39,11 @@ concepts:
     family: OWNERSHIP_CONTROL
     hub_class: prii:AssertedRelationship
     meaning: Subject (a creditor) holds the object (a debt instrument).
+  ISSUES_DEBT_INSTRUMENT:
+    family: OWNERSHIP_CONTROL
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (the issuer) issued the object (a debt instrument). Not a creditor relation, and
+      not conduit issuance on another body's behalf (ISSUES_DEBT_FOR).
   REVENUE_PLEDGED_TO:
     family: OWNERSHIP_CONTROL
     hub_class: prii:AssertedRelationship
@@ -206,11 +217,14 @@ mappings:
       inverse: true
     HOLDS_DEBT:
       concept: HOLDS_DEBT_INSTRUMENT
-      match: CONFLICT
-      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
-        and issuer.
+      match: EXACT
+      note: Narrowed on 2026-12-15 to the creditor side only. Issuers are written as ISSUES_DEBT. No
+        source records holders yet, so nothing emits it.
     HOLDS_ROLE_IN:
       concept: HOLDS_ROLE_IN
+      match: EXACT
+    ISSUES_DEBT:
+      concept: ISSUES_DEBT_INSTRUMENT
       match: EXACT
     LOBBIES_FOR:
       concept: LOBBIES_FOR
@@ -548,21 +562,10 @@ mappings:
     CORPORATE_FAMILY_MEMBER:
       concept: AFFILIATED_WITH
       match: NARROWER
-    DISBURSED_TO:
-      concept: MONEY_PAYMENT
-      match: NARROWER
-    DONATED_TO:
-      concept: MONEY_CONTRIBUTION
-      match: EXACT
     FUNDED_BY:
       concept: MONEY_FUNDING
       match: EXACT
       inverse: true
-    HOLDS_DEBT:
-      concept: HOLDS_DEBT_INSTRUMENT
-      match: CONFLICT
-      note: The canonical_v1 model defines it as 'holds/issues a debt instrument', which conflates creditor
-        and issuer.
     HOLDS_ROLE_IN:
       concept: HOLDS_ROLE_IN
       match: EXACT
@@ -572,6 +575,9 @@ mappings:
     INDEPENDENT_EXPENDITURE_FOR:
       concept: MONEY_INDEPENDENT_EXPENDITURE
       match: NARROWER
+    ISSUES_DEBT:
+      concept: ISSUES_DEBT_INSTRUMENT
+      match: EXACT
     LOBBIES_FOR:
       concept: LOBBIES_FOR
       match: EXACT
@@ -607,9 +613,6 @@ mappings:
       match: EXACT
     SUPPORTED:
       concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
-    TRANSFERRED_TO:
-      concept: MONEY_PAYMENT
       match: NARROWER
     award:
       concept: AWARDS
@@ -752,3 +755,153 @@ dynamic_sites:
   scripts/source_intake_tranche_b.py:relationship_type:
     draws_from: data
     note: A column-alias list for intake parsing, not a relationship term.
+write_time_exceptions:
+  # Non-canonical terms still written, by write site. First generated on 2026-12-15 from
+  # noncanonical_write_sites() in the crosswalk builder; remove an entry when its emitter
+  # migrates. Never add one for a new site: a new write site writes a canonical term.
+  # 2026-12-15 (step 3 pilot): political-finance receipts, disbursements and transfers moved to
+  # MoneyFlowObservation and left this list. Money-movement concepts became non-canonical as
+  # relationship terms, which added the six canonical_v1-spelled money sites (FUNDED_BY,
+  # COLLECTS_REVENUE, ALLOCATES_REVENUE_TO). INDEPENDENT_EXPENDITURE_FOR/_AGAINST stay: their
+  # target is the candidate the money is spent for or against, not a payee.
+  config/government_entities/relationship_types.yml:
+  - abolished_by
+  - absorbed_functions_from
+  - administers_program_for
+  - bond_issuer_for
+  - component_of
+  - concessionaire_for
+  - controlled_by
+  - created_from
+  - fiscal_agent_for
+  - merged_into
+  - municipal_component_of
+  - operator_of
+  - oversight_of
+  - owns
+  - parent_of
+  - possible_predecessor_of
+  - possible_successor_of
+  - predecessor_of
+  - procurement_agent_for
+  - regulated_by
+  - renamed_to
+  - reports_to
+  - split_into
+  - successor_of
+  - transferred_functions_to
+  moneysweep/forensics/seed.py:
+  - CORPORATE_FAMILY_MEMBER
+  - SUCCESSOR_OF
+  moneysweep/political_finance/flow_graph.py:
+  - INDEPENDENT_EXPENDITURE_AGAINST
+  - INDEPENDENT_EXPENDITURE_FOR
+  schemas/canonical_v1/edges.schema.json:
+  - ALLOCATES_REVENUE_TO
+  - BENEFITS_FROM
+  - COLLECTS_REVENUE
+  - FUNDED_BY
+  schemas/entity_parent_map.schema.json:
+  - CONCESSION_OPERATOR_OF
+  - INSTRUMENTALITY_OF
+  - P3_OPERATOR_OF
+  - SUBSIDIARY_OF
+  schemas/government_entity_relationships.schema.json:
+  - abolished_by
+  - absorbed_functions_from
+  - administers_program_for
+  - bond_issuer_for
+  - component_of
+  - concessionaire_for
+  - controlled_by
+  - created_from
+  - fiscal_agent_for
+  - merged_into
+  - municipal_component_of
+  - operator_of
+  - oversight_of
+  - owns
+  - parent_of
+  - possible_predecessor_of
+  - possible_successor_of
+  - predecessor_of
+  - procurement_agent_for
+  - regulated_by
+  - renamed_to
+  - reports_to
+  - split_into
+  - successor_of
+  - transferred_functions_to
+  schemas/graph_edges.schema.json:
+  - ADVISED_BY
+  - AFFECTED_BY_DECISION
+  - AMENDED_BY
+  - AWARDED_TO
+  - BOARD_MEMBER_OF
+  - DONATED_TO
+  - EMPLOYED_BY
+  - FUNDED_BY
+  - LEGAL_REPRESENTED_BY
+  - OWNS
+  - PART_OF_PROJECT
+  - REGISTERED_LOBBYING_FOR
+  - RELATED_TO
+  - SUBCONTRACTED_TO
+  schemas/influence_edges.schema.json:
+  - AUTHORIZED_PERSONNEL_OF
+  - BOARD_MEMBER_OF
+  - CLIENT_OF
+  - CONTRACTED_WITH
+  - DONATED_TO
+  - EMPLOYED_BY
+  - FUNDED_BY
+  - REGISTERED_FOR
+  - SUBSIDIARY_OF
+  scripts/build_campaign_finance_entities.py:
+  - CONTRIBUTED_TO
+  - INDEPENDENT_EXPENDITURE_FOR
+  - OPPOSED
+  - SUPPORTED
+  scripts/build_edges.py:
+  - FUNDED_BY
+  scripts/build_export_streams.py:
+  - related_to
+  scripts/build_graph_export.py:
+  - BOARD_MEMBER_OF
+  - REGISTERED_LOBBYING_FOR
+  - RELATED_TO
+  scripts/build_influence_edges.py:
+  - BOARD_MEMBER_OF
+  scripts/download_gleif.py:
+  - direct_parent
+  - ultimate_parent
+  scripts/influence_graph_builder.py:
+  - awards_to
+  - contributes_to
+  - executes_project
+  - fiscal_sponsor_of
+  - funds_asset
+  - funds_ngo
+  - lobbies_for
+  - located_in
+  - parent_of
+  - subawards_to
+  - underwrites
+  scripts/network_graph.py:
+  - award
+  - control
+  - hierarchy
+  - operates
+  scripts/ngo_integration.py:
+  - declared_fiscal_sponsor
+  - executes
+  - funded_at
+  - group_exemption
+  scripts/prepare_uploaded_masters.py:
+  - award_recipient
+  - contract_awarded_by
+  - lobbying_client_context
+  scripts/run_contract_finance_geo_reasoning.py:
+  - located_in
+  - received_award_from
+  - received_payment_from
