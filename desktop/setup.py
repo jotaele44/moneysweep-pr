@@ -22,6 +22,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -181,6 +182,38 @@ def setup_frontend(*, force_build: bool = False) -> None:
     prebuilt.record_source_build()
 
 
+def _install_dashboard_packages(npm: str, env: dict[str, str]) -> None:
+    """Install the dashboard's packages, clearing a broken node_modules once.
+
+    `npm ci` deletes node_modules first. An install that was interrupted leaves
+    folders npm then fails to delete (ENOTEMPTY), and it fails the same way on
+    every later run, so setup removes the folder itself and tries once more.
+    """
+    lock = FRONTEND_DIR / "package-lock.json"
+    cmd = [npm, "ci" if lock.exists() else "install", "--no-audit", "--no-fund"]
+    modules = FRONTEND_DIR / "node_modules"
+    try:
+        run(cmd, cwd=FRONTEND_DIR, env=env)
+        return
+    except subprocess.CalledProcessError:
+        # With no node_modules there is nothing of ours to repair: the cause is
+        # the network or the packages, and running it again would not help.
+        if not modules.exists():
+            raise
+    print("A leftover dashboard install was in the way. Clearing it and trying once more.")
+    for _ in range(3):
+        shutil.rmtree(modules, ignore_errors=True)
+        if not modules.exists():
+            break
+        time.sleep(1)
+    else:
+        raise SystemExit(
+            f"Another program is using the dashboard's files in {modules}. "
+            "Close any running copy of the dashboard, then re-run python desktop/setup.py"
+        )
+    run(cmd, cwd=FRONTEND_DIR, env=env)
+
+
 def _build_frontend_from_source() -> None:
     npm = shutil.which("npm")
     node = shutil.which("node")
@@ -198,10 +231,7 @@ def _build_frontend_from_source() -> None:
     env = dict(os.environ)
     env["VITE_API_BASE"] = ""
     env.update(getattr(config, "EXTRA_BUILD_ENV", {}))
-    if (FRONTEND_DIR / "package-lock.json").exists():
-        run([npm, "ci", "--no-audit", "--no-fund"], cwd=FRONTEND_DIR, env=env)
-    else:
-        run([npm, "install", "--no-audit", "--no-fund"], cwd=FRONTEND_DIR, env=env)
+    _install_dashboard_packages(npm, env)
     run([npm, "run", "build"], cwd=FRONTEND_DIR, env=env)
     if not (DIST_DIR / "index.html").exists():
         raise SystemExit(f"Frontend build did not produce {DIST_DIR / 'index.html'}")
