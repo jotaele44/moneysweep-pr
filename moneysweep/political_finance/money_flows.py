@@ -20,13 +20,35 @@ or against, not the payee, so a payer-to-payee observation would misstate them.
 
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Iterable, Mapping
 
 import pandas as pd
 
 from moneysweep.entity_network import MoneyFlowObservation
-from moneysweep.financial_classification_v1 import ObservationError, decimal_string
+from moneysweep.entity_network.money_flow_rows import (
+    EXACT,
+    FLOW_COLUMNS,
+    NEGATIVE,
+    UNKNOWN,
+    UNPARSEABLE,
+    amount_state,
+    build_observation,
+)
+
+__all__ = [
+    "CURRENCY",
+    "EXACT",
+    "FLOW_COLUMNS",
+    "FLOW_TYPES",
+    "NEGATIVE",
+    "UNKNOWN",
+    "UNPARSEABLE",
+    "amount_state",
+    "flow_row",
+    "is_money_flow",
+    "money_flow_observations",
+    "observation",
+]
 
 # Source subtype -> canonical concept in registries/relationship_vocabulary_crosswalk_v1.yaml.
 FLOW_TYPES: dict[str, str] = {
@@ -34,47 +56,20 @@ FLOW_TYPES: dict[str, str] = {
     "DISBURSED_TO": "MONEY_PAYMENT",
     "TRANSFERRED_TO": "MONEY_PAYMENT",
 }
-FLOW_COLUMNS = ["flow_type", "transaction_type", "flow_amount_state"]
 CURRENCY = "USD"  # FEC, OCE and CEE report US dollars.
-
-EXACT = "EXACT"
-UNKNOWN = "UNKNOWN"
-NEGATIVE = "NEGATIVE"
-UNPARSEABLE = "UNPARSEABLE"
-
-
-def amount_state(value: object) -> tuple[str | None, str]:
-    """Return (normalized amount or None, state) for a source amount.
-
-    A binary float is ``UNPARSEABLE``: it cannot hold cents exactly, so the source text is
-    needed. The materializer reads every column as text.
-    """
-    if value is None or (isinstance(value, str) and not value.strip()):
-        return None, UNKNOWN
-    if isinstance(value, float):
-        return None, UNKNOWN if pd.isna(value) else UNPARSEABLE
-    try:
-        normalized = decimal_string(value.strip() if isinstance(value, str) else value)
-    except ObservationError:
-        return None, UNPARSEABLE
-    if Decimal(normalized) < 0:
-        return None, NEGATIVE
-    return normalized, EXACT
 
 
 def observation(row: Mapping[str, object]) -> MoneyFlowObservation:
     """Build the ``MoneyFlowObservation`` a persisted money row stands for."""
-    amount, state = amount_state(row.get("amount"))
-    date = str(row.get("transaction_date") or "").strip()
-    return MoneyFlowObservation(
+    return build_observation(
         flow_id=str(row["edge_id"]),
         payer_entity_id=str(row["source_entity_id"]),
         payee_entity_id=str(row["target_entity_id"]),
         flow_type=str(row["flow_type"]),
         source_manifestation_id=str(row["provenance"]),
-        amount=amount if state == EXACT else None,
-        currency=CURRENCY if state == EXACT else None,
-        observed_date=date or None,
+        amount=row.get("amount"),
+        currency=CURRENCY,
+        observed_date=row.get("transaction_date"),
     )
 
 

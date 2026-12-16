@@ -556,9 +556,6 @@ mappings:
     BOARD_MEMBER_OF:
       concept: HOLDS_ROLE_IN
       match: NARROWER
-    CONTRIBUTED_TO:
-      concept: MONEY_CONTRIBUTION
-      match: EXACT
     CORPORATE_FAMILY_MEMBER:
       concept: AFFILIATED_WITH
       match: NARROWER
@@ -764,6 +761,8 @@ write_time_exceptions:
   # relationship terms, which added the six canonical_v1-spelled money sites (FUNDED_BY,
   # COLLECTS_REVENUE, ALLOCATES_REVENUE_TO). INDEPENDENT_EXPENDITURE_FOR/_AGAINST stay: their
   # target is the candidate the money is spent for or against, not a payee.
+  # 2026-12-16: campaign-finance Schedule A receipts (CONTRIBUTED_TO) moved to money-flow rows
+  # through moneysweep/entity_network/money_flow_rows.py and left this list.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -858,7 +857,6 @@ write_time_exceptions:
   - REGISTERED_FOR
   - SUBSIDIARY_OF
   scripts/build_campaign_finance_entities.py:
-  - CONTRIBUTED_TO
   - INDEPENDENT_EXPENDITURE_FOR
   - OPPOSED
   - SUPPORTED

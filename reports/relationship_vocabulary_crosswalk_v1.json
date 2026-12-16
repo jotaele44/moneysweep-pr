@@ -10,9 +10,6 @@
       "scripts/build_graph_export.py",
       "scripts/build_influence_edges.py"
     ],
-    "CONTRIBUTED_TO": [
-      "scripts/build_campaign_finance_entities.py"
-    ],
     "CORPORATE_FAMILY_MEMBER": [
       "moneysweep/forensics/seed.py"
     ],
@@ -306,7 +303,6 @@
     "MONEY_CONTRIBUTION": {
       "family": "MONEY_FLOW",
       "terms": [
-        "code:CONTRIBUTED_TO",
         "code:contributes_to",
         "schemas/graph_edges.schema.json:DONATED_TO",
         "schemas/influence_edges.schema.json:DONATED_TO"
@@ -525,12 +521,11 @@
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 1,
-    "EXACT": 95,
+    "EXACT": 94,
     "NARROWER": 50,
     "UNMAPPED": 4
   },
   "money_movement_terms_outside_kernel": [
-    "code:CONTRIBUTED_TO",
     "code:FUNDED_BY",
     "code:INDEPENDENT_EXPENDITURE_AGAINST",
     "code:INDEPENDENT_EXPENDITURE_FOR",
@@ -1523,15 +1518,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "MONEY_CONTRIBUTION",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "EXACT",
-      "note": "",
-      "term": "CONTRIBUTED_TO",
-      "vocabulary": "code"
-    },
-    {
       "concept": "AFFILIATED_WITH",
       "family": "GOVERNANCE",
       "inverse": false,
@@ -1947,7 +1933,7 @@
     "LINEAGE_EVENT": 7,
     "LOBBIES_FOR": 5,
     "LOCATED_IN": 1,
-    "MONEY_CONTRIBUTION": 3,
+    "MONEY_CONTRIBUTION": 2,
     "MONEY_FUNDING": 4,
     "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
@@ -1974,12 +1960,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 153,
-  "terms_total": 153,
+  "terms_mapped": 152,
+  "terms_total": 152,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 48,
+    "code": 47,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 16,
@@ -1997,7 +1983,7 @@
     "schemas/government_entity_relationships.schema.json": 25,
     "schemas/graph_edges.schema.json": 14,
     "schemas/influence_edges.schema.json": 9,
-    "scripts/build_campaign_finance_entities.py": 4,
+    "scripts/build_campaign_finance_entities.py": 3,
     "scripts/build_edges.py": 1,
     "scripts/build_export_streams.py": 1,
     "scripts/build_graph_export.py": 3,
