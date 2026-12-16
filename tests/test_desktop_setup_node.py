@@ -77,3 +77,53 @@ def test_setup_frontend_default_path_never_consults_node(monkeypatch, tmp_path) 
     setup.setup_frontend()
 
     assert (dist / "index.html").is_file()
+
+
+def _dashboard(tmp_path, monkeypatch, *, leftover: bool, results: list[int]):
+    frontend = tmp_path / "dashboard"
+    frontend.mkdir()
+    (frontend / "package-lock.json").write_text("{}", encoding="utf-8")
+    if leftover:
+        (frontend / "node_modules" / "date-fns" / "half").mkdir(parents=True)
+    commands: list[list[str]] = []
+
+    def fake_run(cmd, cwd=None, env=None):
+        commands.append(list(cmd))
+        code = results.pop(0)
+        if code:
+            raise setup.subprocess.CalledProcessError(code, cmd)
+
+    monkeypatch.setattr(setup, "FRONTEND_DIR", frontend)
+    monkeypatch.setattr(setup, "run", fake_run)
+    monkeypatch.setattr(setup.time, "sleep", lambda seconds: None)
+    return frontend, commands
+
+
+def test_leftover_node_modules_is_cleared_and_install_retried(monkeypatch, tmp_path) -> None:
+    """npm ci fails with ENOTEMPTY on an interrupted install, on every retry."""
+    frontend, commands = _dashboard(tmp_path, monkeypatch, leftover=True, results=[190, 0])
+    setup._install_dashboard_packages("npm", {})
+    assert commands == [["npm", "ci", "--no-audit", "--no-fund"]] * 2
+    assert not (frontend / "node_modules").exists()
+
+
+def test_install_is_retried_only_once(monkeypatch, tmp_path) -> None:
+    _, commands = _dashboard(tmp_path, monkeypatch, leftover=True, results=[190, 1])
+    with pytest.raises(setup.subprocess.CalledProcessError):
+        setup._install_dashboard_packages("npm", {})
+    assert len(commands) == 2
+
+
+def test_failed_install_without_node_modules_is_not_retried(monkeypatch, tmp_path) -> None:
+    _, commands = _dashboard(tmp_path, monkeypatch, leftover=False, results=[1])
+    with pytest.raises(setup.subprocess.CalledProcessError):
+        setup._install_dashboard_packages("npm", {})
+    assert len(commands) == 1
+
+
+def test_node_modules_that_cannot_be_removed_names_the_cause(monkeypatch, tmp_path) -> None:
+    frontend, commands = _dashboard(tmp_path, monkeypatch, leftover=True, results=[190])
+    monkeypatch.setattr(setup.shutil, "rmtree", lambda path, ignore_errors=False: None)
+    with pytest.raises(SystemExit, match="Another program is using"):
+        setup._install_dashboard_packages("npm", {})
+    assert len(commands) == 1 and (frontend / "node_modules").exists()
