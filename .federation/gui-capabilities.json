@@ -302,7 +302,8 @@
           "scripts/validate_campaign_finance_materialization.py",
           "moneysweep/political_finance/__init__.py",
           "moneysweep/political_finance/completion.py",
-          "moneysweep/political_finance/flow_graph.py"
+          "moneysweep/political_finance/flow_graph.py",
+          "moneysweep/political_finance/money_flows.py"
         ]
       },
       "frontend": {
@@ -477,7 +478,8 @@
           "scripts/materialize_political_finance_graph.py",
           "scripts/validate_campaign_finance_materialization.py",
           "moneysweep/political_finance/flow_graph.py",
-          "moneysweep/political_finance/completion.py"
+          "moneysweep/political_finance/completion.py",
+          "moneysweep/political_finance/money_flows.py"
         ]
       },
       "tests": {
@@ -546,6 +548,7 @@
         "python_module:moneysweep/political_finance/__init__.py",
         "python_module:moneysweep/political_finance/completion.py",
         "python_module:moneysweep/political_finance/flow_graph.py",
+        "python_module:moneysweep/political_finance/money_flows.py",
         "python_symbol:moneysweep/political_finance/completion.py:build_affiliation_edges",
         "python_symbol:moneysweep/political_finance/completion.py:build_transfer_edges",
         "python_symbol:moneysweep/political_finance/completion.py:correlate_temporal_activity",
@@ -555,7 +558,12 @@
         "python_symbol:moneysweep/political_finance/flow_graph.py:classify_committee",
         "python_symbol:moneysweep/political_finance/flow_graph.py:find_flow_paths",
         "python_symbol:moneysweep/political_finance/flow_graph.py:normalize_name",
-        "python_symbol:moneysweep/political_finance/flow_graph.py:resolve_recipient"
+        "python_symbol:moneysweep/political_finance/flow_graph.py:resolve_recipient",
+        "python_symbol:moneysweep/political_finance/money_flows.py:amount_state",
+        "python_symbol:moneysweep/political_finance/money_flows.py:flow_row",
+        "python_symbol:moneysweep/political_finance/money_flows.py:is_money_flow",
+        "python_symbol:moneysweep/political_finance/money_flows.py:money_flow_observations",
+        "python_symbol:moneysweep/political_finance/money_flows.py:observation"
       ]
     },
     {

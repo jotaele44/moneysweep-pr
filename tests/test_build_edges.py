@@ -27,7 +27,7 @@ def test_builds_all_seeded_edge_types():
     assert by_type == {
         "LOCATED_IN": 21,
         "HOLDS_ROLE_IN": 7,
-        "HOLDS_DEBT": 20,
+        "ISSUES_DEBT": 20,
         "ADVISES": 5,
         "OWNS_OR_CONTROLS": 3,
         "FUNDED_BY": 4,
@@ -155,14 +155,19 @@ def test_advises_edges_are_entity_to_entity():
 
 
 @pytest.mark.integration
-def test_holds_debt_edges_link_entity_to_debt():
+def test_issues_debt_edges_link_issuer_to_debt():
     built = be.build_edges(REPO_ROOT)
     tables = cv1.load_all_tables(REPO_ROOT)
     entity_ids = {r["entity_id"] for r in tables["entities"]}
     debt_ids = {r["debt_id"] for r in tables["debt_instruments"]}
-    debt_edges = [e for e in built["edge_rows"] if e["edge_type"] == "HOLDS_DEBT"]
+    debt_edges = [e for e in built["edge_rows"] if e["edge_type"] == "ISSUES_DEBT"]
     assert len(debt_edges) == len(tables["debt_instruments"])
+    # HOLDS_DEBT means a creditor holds the instrument. No source records holders,
+    # so issuer rows must never be written under it.
+    assert not [e for e in built["edge_rows"] if e["edge_type"] == "HOLDS_DEBT"]
+    issuer_of = {r["debt_id"]: r["issuer_entity_id"] for r in tables["debt_instruments"]}
     for e in debt_edges:
+        assert e["source_node_id"] == issuer_of[e["target_node_id"]]
         assert e["source_node_type"] == "Entity"
         assert e["source_node_id"] in entity_ids
         assert e["target_node_type"] == "DebtInstrument"

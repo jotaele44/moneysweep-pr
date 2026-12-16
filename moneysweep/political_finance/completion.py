@@ -8,6 +8,7 @@ from typing import Iterable
 import pandas as pd
 
 from .flow_graph import EDGE_COLUMNS, normalize_name
+from .money_flows import FLOW_COLUMNS, flow_row
 
 AFFILIATION_TYPES = {
     "P": "AUTHORIZED_COMMITTEE_OF",
@@ -69,16 +70,20 @@ def build_transfer_edges(disbursements: pd.DataFrame, committee_ids: Iterable[st
         if not source_id or not target_id or target_id not in known:
             continue
         record_id = str(row.get("sub_id") or row.get("transaction_id") or i)
+        payer = f"fec_committee:{source_id}"
+        payee = f"fec_committee:{target_id}"
         rows.append(
-            _edge(
-                f"fec_committee:{source_id}",
-                f"fec_committee:{target_id}",
-                "TRANSFERRED_TO",
-                "fec_schedule_b",
-                record_id,
-                row,
-                "disbursement_amount",
-                "disbursement_date",
+            flow_row(
+                # Same id inputs as _edge, so a transfer keeps the id it had as an edge.
+                flow_id=_id("pfe", "fec_schedule_b", record_id, payer, payee, "TRANSFERRED_TO"),
+                payer_entity_id=payer,
+                payee_entity_id=payee,
+                transaction_type="TRANSFERRED_TO",
+                row=row,
+                source="fec_schedule_b",
+                record_id=record_id,
+                amount_key="disbursement_amount",
+                date_key="disbursement_date",
             )
         )
     return _dedup(rows)
@@ -231,6 +236,7 @@ def _edge(
         "source_record_id": record_id,
         "confidence": confidence,
         "provenance": f"{source_id}:{record_id}",
+        **dict.fromkeys(FLOW_COLUMNS, ""),
     }
 
 

@@ -48,8 +48,9 @@ candidate adds.
 
 **Several vocabularies describe relationships, and nothing reconciled them inside this
 repository.** The baseline audit counted five. V3 later measured them properly (section 14):
-155 terms in eight vocabularies, plus 13 code sites that set a term from computed values. The
-candidate binds to the kernel and the resolution core; V3 maps the rest but migrates nothing.
+156 terms in eight vocabularies, plus 13 code sites that set a term from computed values (153
+since the step 3 pilot on 2026-12-15). The candidate binds to the kernel and the resolution
+core; V3 maps the rest, and section 14 tracks the emitters migrated since.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
 `moneysweep/entity_network/models.py` was a `float`, while `financial_classification_v1`
@@ -233,7 +234,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 |---|---|---|
 | Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
-| Consistency | PASS within the candidate; measured across legacy vocabularies | 155 legacy terms mapped in V3: 3 conflicts, 4 unmapped, 29 inverse (section 14) |
+| Consistency | PASS within the candidate; measured across legacy vocabularies | 153 legacy terms mapped in V3: 1 conflict, 4 unmapped, 29 inverse (section 14) |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
@@ -362,17 +363,18 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 
 | Vocabulary | Terms |
 |---|---:|
-| `code` | 51 |
+| `code` | 48 |
 | `config/government_entities/relationship_types.yml` | 25 |
 | `_MONEY_FLOW_RELATION_TYPES` in `moneysweep/entity_network/policy.py` | 6 |
-| `schemas/canonical_v1/edges.schema.json` | 15 |
+| `schemas/canonical_v1/edges.schema.json` | 16 |
 | `schemas/entity_parent_map.schema.json` | 4 |
 | `schemas/government_entity_relationships.schema.json` | 25 |
 | `schemas/graph_edges.schema.json` | 17 |
 | `schemas/influence_edges.schema.json` | 12 |
 
-- **Coverage:** all 155 terms are accounted for, none unclassified.
-- **Code terms:** the 51 terms under `code` are what Python under `moneysweep/`, `scripts/`
+- **Coverage:** all 153 terms are accounted for, none unclassified. V3 measured 156; the step 3
+  pilot (below) removed the three political-finance money terms from `code`.
+- **Code terms:** the 48 terms under `code` are what Python under `moneysweep/`, `scripts/`
   and `server/` writes into a relationship field. The extractor follows:
   - literals and conditionals;
   - local variables and function parameters;
@@ -384,7 +386,7 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
   `schemas/forensics/entity_relationship.schema.json` declare no terms; what fills them comes
   from the emitters above.
 
-Each of the 40 concepts is placed on one entity-network kernel
+Each of the 41 concepts is placed on one entity-network kernel
 `RelationshipFamily`, or on `MONEY_FLOW`. Each also states whether it is a producer assertion or
 a derived relationship (`prii:AssertedRelationship` or `prii:DerivedRelationship`), following
 the hub ontology's relationship family.
@@ -392,20 +394,20 @@ the hub ontology's relationship family.
 ### Findings
 
 1. **One meaning, many spellings.** 14 concepts are spelled three or more ways:
-   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_CONTRIBUTION` (3), `MONEY_FUNDING` (4), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (6), `OPERATES` (4), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5).
+   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_CONTRIBUTION` (3), `MONEY_FUNDING` (4), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (4), `OPERATES` (5), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5).
 2. **Direction flips.** 29 mappings point the opposite way from their
    concept, for example `SUBSIDIARY_OF` against `PARENT_OF`, or `RECEIVES_CONTRACT` against
    `AWARDS`. A graph that merges vocabularies without the crosswalk would reverse those edges.
 3. **No term means two things.** No identical spelling maps to two different concepts. The
    problem is synonyms and direction, not homonyms.
 4. **Money movement is written as graph edges.** 21
-   terms describe money moving, but are used as relationship edges outside
-   `MoneyFlowObservation`. Examples are `DONATED_TO`, `FUNDED_BY`, `CONTRIBUTED_TO` and
+   terms described money moving, but were used as relationship edges outside
+   `MoneyFlowObservation`; 18 remain after the step 3 pilot. Examples are `DONATED_TO`, `FUNDED_BY`, `CONTRIBUTED_TO` and
    `COLLECTS_REVENUE`. The kernel's own rule keeps these out of the relationship graph.
-5. **Conflicts.** V3 found four conflicting entries covering three problems; three entries
-   remain.
-   - `HOLDS_DEBT` is defined as "holds/issues", which conflates creditor and issuer. It appears
-     twice: in `canonical_v1` and as emitted by code. Open.
+5. **Conflicts.** V3 found four conflicting entries covering three problems; one entry
+   remains.
+   - `HOLDS_DEBT` was defined as "holds/issues", which conflates creditor and issuer. It
+     appeared twice: in `canonical_v1` and as emitted by code. **Fixed on 2026-12-15** (below).
    - `build_influence_edges.py` wrote P3 and concession operators as `OWNS_OR_CONTROLS`, but
      operating is not owning. **Fixed on 2026-12-01** (below).
    - `funded_at` asserts funding from a name-and-municipality match. Open.
@@ -416,10 +418,10 @@ the hub ontology's relationship family.
 
 ### Decision (2026-12-01)
 
-The 40 V3 concepts are the canonical relationship vocabulary, and the registry's `status` is
-`ADOPTED`. The rule: new or changed emitters write a canonical concept id, keeping the
-`canonical_v1` spelling where `canonical_v1` already has the concept. Existing emitters migrate
-one change at a time, and `--check` fails on any unmapped term.
+The 40 V3 concepts are the canonical relationship vocabulary (41 since 2026-12-15, below),
+and the registry's `status` is `ADOPTED`. The rule: new or changed emitters write a canonical
+concept id, keeping the `canonical_v1` spelling where `canonical_v1` already has the concept.
+Existing emitters migrate one change at a time, and `--check` fails on any unmapped term.
 
 The case for this rather than any one existing vocabulary: No existing vocabulary covers more than a fraction of the concepts:
 `canonical_v1` has 15 terms and no lineage, operating or subaward terms, and the
@@ -437,9 +439,57 @@ Order of fixes, each its own change:
    - The source type stays in `relationship_subtype` or the edge note.
    - `scripts/network_graph.py` writes the same rows as `operates` edges from operator to owner,
      and types the operator nodes `operator_entity` (2026-12-08). All three emitters now agree.
-2. Split `HOLDS_DEBT` into holder and issuer.
+2. **Done (2026-12-15).** `HOLDS_DEBT` is split into holder and issuer.
+   - Every `HOLDS_DEBT` edge in the repository was issuer to instrument: `build_edges.py` read
+     `issuer_entity_id` from `debt_instruments.csv`. No source records creditors.
+   - A 41st concept, `ISSUES_DEBT_INSTRUMENT`, covers the issuer. It is not conduit issuance on
+     another body's behalf, which stays `ISSUES_DEBT_FOR`.
+   - `canonical_v1` gains the edge type `ISSUES_DEBT`. `build_edges.py` writes it for the same
+     20 rows, so their edge ids change. `HOLDS_DEBT` keeps only the creditor meaning and nothing
+     emits it.
+   - The federation exports still carry the 20 rows as `HOLDS_DEBT` until the federation bridge
+     is next run.
 3. Move money-movement edges to `MoneyFlowObservation` as each emitter is next touched.
+   **Piloted on political finance (2026-12-15).**
+   - `moneysweep/political_finance/money_flows.py` builds every receipt (`DONATED_TO`),
+     disbursement (`DISBURSED_TO`) and committee transfer (`TRANSFERRED_TO`) row through
+     `MoneyFlowObservation`. These are its first emitter and its first reader
+     (`money_flow_observations`).
+   - The rows stay in `political_transactions.csv` with the same ids. `edge_type` is empty;
+     `flow_type` holds the canonical concept (`MONEY_CONTRIBUTION` or `MONEY_PAYMENT`) and
+     `transaction_type` the source subtype.
+   - `flow_amount_state` is `EXACT`, `UNKNOWN`, `NEGATIVE` or `UNPARSEABLE`. Only an `EXACT`
+     amount reaches the observation. Every row and its source amount text are kept, and nothing
+     is reversed.
+   - Independent expenditures stay edges. Their target is the candidate the money is spent for
+     or against, and the vendor paid is not on the row, so a payer-to-payee observation would
+     claim the candidate was paid. Rebuilding them from the Schedule E payee fields, as a flow
+     to the vendor plus a support or oppose relation, is open.
+   - Still to migrate when next touched: `build_campaign_finance_entities.py`,
+     `influence_graph_builder.py`, `ngo_integration.py`,
+     `run_contract_finance_geo_reasoning.py`, and `FUNDED_BY` in `build_edges.py`.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
+   **The check is in place (2026-12-15); the migration is not.**
+   - A term is canonical when it is the id of the concept it maps to, in the same direction, or
+     an EXACT `canonical_v1` edge type. That second case is why `RECEIVES_CONTRACT` and
+     `FUNDED_BY` count, although they point against their concepts.
+   - A write site is the file that emits a code term, or the schema or config that declares a
+     term.
+   - On 2026-12-15, 119 non-canonical terms were written at 19 sites: 43 in 13 code files and 76
+     in six declared vocabularies, 50 of them in the government-entity config and schema. They
+     are listed in the registry's `write_time_exceptions`. After the step 3 pilot the list holds
+     122 terms at 19 sites: 41 in 13 code files and 81 in six declared vocabularies.
+   - `--check` fails on a non-canonical term at any site not listed. A listed site that stops
+     writing its term is reported stale, so the list only shrinks as emitters migrate.
+   - The check reads terms statically. A dynamic site is covered only through the vocabulary it
+     draws from, and the kernel's blocked money verbs are not write sites.
+   - A money-movement (`MONEY_FLOW`) concept is never canonical as a relationship term, so a
+     new money edge fails the check at any site. Before the pilot, 6 money-edge sites passed as
+     `canonical_v1` spellings (`FUNDED_BY`, `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`); they
+     are now exceptions. All 18 money-movement terms still used as edges are exceptions, and the
+     three migrated political-finance terms left the list.
+   - The new `flow_type` and `transaction_type` columns are not inventoried: they are not
+     relationship fields.
 
 ## 15. Source discovery for foreign agents and intellectual property (V2)
 
