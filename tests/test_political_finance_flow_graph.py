@@ -42,7 +42,9 @@ def test_unique_recipient_resolution_and_provenance():
     )
     assert graph["resolutions"].iloc[0]["resolved_entity_id"] == "awards:A1"
     edge = graph["edges"].iloc[0]
-    assert edge["edge_type"] == "DISBURSED_TO"
+    assert edge["edge_type"] == ""  # a money flow, not a relationship edge
+    assert edge["transaction_type"] == "DISBURSED_TO"
+    assert edge["flow_type"] == "MONEY_PAYMENT"
     assert edge["target_entity_id"] == "awards:A1"
     assert edge["provenance"] == "fec_schedule_b:TX1"
 
