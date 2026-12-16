@@ -19,7 +19,9 @@ from. The check fails on any term or dynamic site the crosswalk does not account
 
 Write-time vocabulary check: a term is *canonical* when it is the id of the concept it maps to
 EXACTly in the same direction, or an EXACT ``canonical_v1`` edge type (the adopted rule keeps the
-``canonical_v1`` spelling where it already has the concept). Every other term is written at a
+``canonical_v1`` spelling where it already has the concept). A money-movement (``MONEY_FLOW``)
+concept is never canonical as a relationship term: money movement belongs in
+``MoneyFlowObservation``. Every other term is written at a
 *write site*: the emitting file for a code term, or the vocabulary itself for a declared term.
 The registry's ``write_time_exceptions`` lists the non-canonical write sites that existed when
 the check was introduced. The check fails on a non-canonical term at any site not listed, and
@@ -391,9 +393,15 @@ def validate_crosswalk(crosswalk: dict[str, Any]) -> None:
 
 
 def is_canonical(crosswalk: dict[str, Any], vocabulary: str, term: str) -> bool:
-    """True when ``term`` is the canonical spelling of the concept it maps to."""
+    """True when ``term`` is the canonical spelling of the concept it maps to.
+
+    A money-movement concept is never canonical as a relationship term, whatever its
+    spelling: the kernel keeps money movement in ``MoneyFlowObservation``.
+    """
     mapping = crosswalk["mappings"].get(vocabulary, {}).get(term)
     if mapping is None or mapping["match"] != "EXACT":
+        return False
+    if crosswalk["concepts"][mapping["concept"]]["family"] == MONEY_FLOW:
         return False
     if mapping.get("concept") == term and not mapping.get("inverse", False):
         return True
@@ -585,7 +593,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Write-time vocabulary check",
         "",
         "A canonical term is the id of the concept it maps to, in the same direction, or an "
-        "EXACT `canonical_v1` edge type. "
+        "EXACT `canonical_v1` edge type. A money-movement concept is never canonical as a "
+        "relationship term. "
         f"{sum(excepted.values())} non-canonical terms are written at {len(excepted)} sites "
         "listed as exceptions in the registry. A non-canonical term at any other site fails "
         f"the check; {len(report['write_time_violations'])} do now.",

@@ -17,15 +17,51 @@ All outputs are written below `data/staging/processed/political_finance/`:
 
 ## Edge contract
 
+`political_transactions.csv` holds two kinds of row: money flows and relationship edges.
+
+### Money flows
+
+Every money flow is built through `MoneyFlowObservation` in
+`moneysweep/political_finance/money_flows.py`, from the payer (`source_entity_id`) to the payee
+(`target_entity_id`). A flow row leaves `edge_type` empty, because money movement is not a
+relationship edge, and fills three columns that relationship edges leave empty:
+
+| Column | Meaning |
+|---|---|
+| `transaction_type` | The source subtype: `DONATED_TO`, `DISBURSED_TO` or `TRANSFERRED_TO` |
+| `flow_type` | The canonical concept from the relationship vocabulary crosswalk |
+| `flow_amount_state` | Whether the source amount could be carried as an exact amount |
+
+| `transaction_type` | `flow_type` | Meaning |
+|---|---|---|
+| `DONATED_TO` | `MONEY_CONTRIBUTION` | FEC, OCE, or CEE receipt |
+| `DISBURSED_TO` | `MONEY_PAYMENT` | Schedule B downstream outflow |
+| `TRANSFERRED_TO` | `MONEY_PAYMENT` | Schedule B committee-to-committee transfer using a known recipient committee ID |
+
+`flow_amount_state` takes four values:
+
+- `EXACT`: a non-negative decimal. Only this value reaches the observation's `amount`, in `USD`.
+- `UNKNOWN`: no amount on the source row.
+- `NEGATIVE`: a negative amount, such as a refund or a correction. It is kept as found and not
+  reversed.
+- `UNPARSEABLE`: text that is not a plain decimal, such as `1,000`.
+
+Every row is kept, with its source amount text in `amount`. Row ids are unchanged from when
+these rows were edges. `money_flow_observations()` reads the persisted rows back as
+`MoneyFlowObservation` objects.
+
+### Relationship edges
+
 | Edge | Meaning |
 |---|---|
-| `DONATED_TO` | FEC, OCE, or CEE receipt |
-| `DISBURSED_TO` | Schedule B downstream outflow |
-| `TRANSFERRED_TO` | Schedule B committee-to-committee transfer using a known recipient committee ID |
 | `AUTHORIZED_COMMITTEE_OF` | Principal campaign committee to candidate |
 | `AFFILIATED_WITH` | Explicit committee affiliation |
 | `INDEPENDENT_EXPENDITURE_FOR` | Schedule E spending supporting a candidate |
 | `INDEPENDENT_EXPENDITURE_AGAINST` | Schedule E spending opposing a candidate |
+
+Independent expenditures stay edges. Their target is the candidate the money is spent for or
+against, and the vendor paid is not on the row, so modelling them as a payer-to-payee flow
+would claim the candidate was paid.
 
 ## Resolution and correlation rules
 

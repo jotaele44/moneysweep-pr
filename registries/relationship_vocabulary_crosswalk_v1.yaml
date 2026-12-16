@@ -562,12 +562,6 @@ mappings:
     CORPORATE_FAMILY_MEMBER:
       concept: AFFILIATED_WITH
       match: NARROWER
-    DISBURSED_TO:
-      concept: MONEY_PAYMENT
-      match: NARROWER
-    DONATED_TO:
-      concept: MONEY_CONTRIBUTION
-      match: EXACT
     FUNDED_BY:
       concept: MONEY_FUNDING
       match: EXACT
@@ -619,9 +613,6 @@ mappings:
       match: EXACT
     SUPPORTED:
       concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
-    TRANSFERRED_TO:
-      concept: MONEY_PAYMENT
       match: NARROWER
     award:
       concept: AWARDS
@@ -765,9 +756,14 @@ dynamic_sites:
     draws_from: data
     note: A column-alias list for intake parsing, not a relationship term.
 write_time_exceptions:
-  # Non-canonical terms already written on 2026-12-15, by write site. Generated once from
+  # Non-canonical terms still written, by write site. First generated on 2026-12-15 from
   # noncanonical_write_sites() in the crosswalk builder; remove an entry when its emitter
-  # migrates. Never add one: a new write site writes a canonical term.
+  # migrates. Never add one for a new site: a new write site writes a canonical term.
+  # 2026-12-15 (step 3 pilot): political-finance receipts, disbursements and transfers moved to
+  # MoneyFlowObservation and left this list. Money-movement concepts became non-canonical as
+  # relationship terms, which added the six canonical_v1-spelled money sites (FUNDED_BY,
+  # COLLECTS_REVENUE, ALLOCATES_REVENUE_TO). INDEPENDENT_EXPENDITURE_FOR/_AGAINST stay: their
+  # target is the candidate the money is spent for or against, not a payee.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -797,15 +793,14 @@ write_time_exceptions:
   moneysweep/forensics/seed.py:
   - CORPORATE_FAMILY_MEMBER
   - SUCCESSOR_OF
-  moneysweep/political_finance/completion.py:
-  - TRANSFERRED_TO
   moneysweep/political_finance/flow_graph.py:
-  - DISBURSED_TO
-  - DONATED_TO
   - INDEPENDENT_EXPENDITURE_AGAINST
   - INDEPENDENT_EXPENDITURE_FOR
   schemas/canonical_v1/edges.schema.json:
+  - ALLOCATES_REVENUE_TO
   - BENEFITS_FROM
+  - COLLECTS_REVENUE
+  - FUNDED_BY
   schemas/entity_parent_map.schema.json:
   - CONCESSION_OPERATOR_OF
   - INSTRUMENTALITY_OF
@@ -845,6 +840,7 @@ write_time_exceptions:
   - BOARD_MEMBER_OF
   - DONATED_TO
   - EMPLOYED_BY
+  - FUNDED_BY
   - LEGAL_REPRESENTED_BY
   - OWNS
   - PART_OF_PROJECT
@@ -858,6 +854,7 @@ write_time_exceptions:
   - CONTRACTED_WITH
   - DONATED_TO
   - EMPLOYED_BY
+  - FUNDED_BY
   - REGISTERED_FOR
   - SUBSIDIARY_OF
   scripts/build_campaign_finance_entities.py:
@@ -865,6 +862,8 @@ write_time_exceptions:
   - INDEPENDENT_EXPENDITURE_FOR
   - OPPOSED
   - SUPPORTED
+  scripts/build_edges.py:
+  - FUNDED_BY
   scripts/build_export_streams.py:
   - related_to
   scripts/build_graph_export.py:
