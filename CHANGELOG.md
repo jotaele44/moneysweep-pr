@@ -64,6 +64,19 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Political-finance money rows are built as `MoneyFlowObservation` (scope §14 step 3,
+  pilot).** Receipts, disbursements and committee transfers in `political_transactions.csv`
+  now go through `moneysweep/political_finance/money_flows.py`, the class's first emitter and
+  reader. Those rows keep their ids and source amount text, leave `edge_type` empty, and gain
+  `flow_type` (`MONEY_CONTRIBUTION` or `MONEY_PAYMENT`), `transaction_type` (the source
+  subtype) and `flow_amount_state` (`EXACT`, `UNKNOWN`, `NEGATIVE` or `UNPARSEABLE`); only an
+  exact amount reaches the observation. Independent expenditures stay edges, because their
+  target is the candidate, not a payee. The crosswalk check now treats any money-movement
+  concept as non-canonical for a relationship term: the three migrated terms leave the
+  write-time exceptions and six `canonical_v1`-spelled money sites (`FUNDED_BY`,
+  `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`) join them, 122 in all. See
+  `docs/POLITICAL_FINANCE_FLOW_GRAPH.md` and `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
+  section 14.
 - **Write-time relationship vocabulary check.** `scripts/build_relationship_vocabulary_crosswalk.py
   --check` now also fails when a non-canonical relationship term is written at a site the
   registry does not list. A site is an emitting file or a declaring schema or config. The 119
