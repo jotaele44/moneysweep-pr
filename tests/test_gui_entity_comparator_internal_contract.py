@@ -31,7 +31,9 @@ class ComparatorBoundaryTests(unittest.TestCase):
         other_bindings = [
             (manifest.name, capability["id"])
             for manifest in manifests
-            for capability in json.loads(manifest.read_text(encoding="utf-8")).get("capabilities", [])
+            for capability in json.loads(manifest.read_text(encoding="utf-8")).get(
+                "capabilities", []
+            )
             if not (manifest == MANIFEST and capability.get("id") == CID)
             and SCRIPT in capability.get("analysis", {}).get("files", [])
         ]
