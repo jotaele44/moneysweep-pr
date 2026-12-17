@@ -64,6 +64,17 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Campaign-finance contributions are money-flow rows (scope §14 step 3).** The emitter-agnostic
+  parts of the pilot (amount states, `amount_state()`, the flow columns and
+  `build_observation()`) moved to `moneysweep/entity_network/money_flow_rows.py`;
+  `moneysweep/political_finance/money_flows.py` re-exports them unchanged.
+  `scripts/build_campaign_finance_entities.py` validates each FEC Schedule A receipt through
+  `MoneyFlowObservation` and writes it with `edge_type` empty, `flow_type`
+  `MONEY_CONTRIBUTION`, `transaction_type` `CONTRIBUTED_TO` and `flow_amount_state`; ids and
+  source amount text are unchanged. Independent-expenditure rows stay edges. The
+  campaign-contributions leaderboard reads `transaction_type` (falling back to `edge_type` for
+  older files), so its totals do not change. `CONTRIBUTED_TO` left the crosswalk's code
+  vocabulary and write-time exceptions.
 - **Political-finance money rows are built as `MoneyFlowObservation` (scope §14 step 3,
   pilot).** Receipts, disbursements and committee transfers in `political_transactions.csv`
   now go through `moneysweep/political_finance/money_flows.py`, the class's first emitter and

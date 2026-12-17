@@ -303,7 +303,8 @@
           "moneysweep/political_finance/__init__.py",
           "moneysweep/political_finance/completion.py",
           "moneysweep/political_finance/flow_graph.py",
-          "moneysweep/political_finance/money_flows.py"
+          "moneysweep/political_finance/money_flows.py",
+          "moneysweep/entity_network/money_flow_rows.py"
         ]
       },
       "frontend": {
@@ -479,7 +480,8 @@
           "scripts/validate_campaign_finance_materialization.py",
           "moneysweep/political_finance/flow_graph.py",
           "moneysweep/political_finance/completion.py",
-          "moneysweep/political_finance/money_flows.py"
+          "moneysweep/political_finance/money_flows.py",
+          "moneysweep/entity_network/money_flow_rows.py"
         ]
       },
       "tests": {
@@ -545,10 +547,14 @@
         "cli_surface:scripts/materialize_campaign_finance.py",
         "cli_surface:scripts/materialize_political_finance_graph.py",
         "cli_surface:scripts/validate_campaign_finance_materialization.py",
+        "python_module:moneysweep/entity_network/money_flow_rows.py",
         "python_module:moneysweep/political_finance/__init__.py",
         "python_module:moneysweep/political_finance/completion.py",
         "python_module:moneysweep/political_finance/flow_graph.py",
         "python_module:moneysweep/political_finance/money_flows.py",
+        "python_symbol:moneysweep/entity_network/money_flow_rows.py:amount_state",
+        "python_symbol:moneysweep/entity_network/money_flow_rows.py:build_observation",
+        "python_symbol:moneysweep/entity_network/money_flow_rows.py:flow_fields",
         "python_symbol:moneysweep/political_finance/completion.py:build_affiliation_edges",
         "python_symbol:moneysweep/political_finance/completion.py:build_transfer_edges",
         "python_symbol:moneysweep/political_finance/completion.py:correlate_temporal_activity",
