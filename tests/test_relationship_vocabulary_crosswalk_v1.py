@@ -103,7 +103,9 @@ def test_extractor_resolves_computed_terms(inventory):
     # IfExp in moneysweep/forensics/seed.py
     assert {"SUCCESSOR_OF", "CORPORATE_FAMILY_MEMBER"} <= code
     # passed through the *args wrapper in scripts/influence_graph_builder.py
-    assert {"awards_to", "underwrites", "funds_ngo"} <= code
+    assert {"awards_to", "underwrites", "lobbies_for"} <= code
+    # money rows pass their term as transaction_type, which is not a relationship key
+    assert not {"contributes_to", "funds_asset", "funds_ngo"} & code
     # literal loop rows in scripts/download_gleif.py
     assert {"direct_parent", "ultimate_parent"} <= code
     # module-level *_EDGE_TYPE map in scripts/build_graph_export.py: both the mapped values

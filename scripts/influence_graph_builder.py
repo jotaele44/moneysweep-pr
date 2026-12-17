@@ -12,7 +12,7 @@ Reads:
 
 Writes:
   data/staging/processed/graphs/entity_nodes.csv
-  data/staging/processed/graphs/entity_edges.csv
+  data/staging/processed/graphs/entity_edges.csv     (money rows flow-marked; see _add_edge)
   data/staging/processed/graphs/graph_metrics.csv
   data/staging/processed/graphs/top_25_control_entities.csv
   data/staging/processed/graphs/influence_graph.graphml
@@ -37,6 +37,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from moneysweep.entity_network.money_flow_rows import (
+    FLOW_COLUMNS,
+    amount_state,
+    build_observation,
+)
 from moneysweep.runtime.maturity_gate import (
     claim_tier,
     load_dataset_to_source_map,
@@ -53,6 +58,12 @@ AMOUNT_FIELDS = [
     "subaward_amount",
     "amount",
 ]
+# Money edges (scope section 14 step 3) stay in the graph with their weight, but are
+# flow-marked: ``edge_type`` is empty, ``transaction_type`` keeps the source term and
+# ``flow_type`` the canonical money concept. Non-money edges leave the flow columns empty.
+CONTRIBUTION_FLOW = "MONEY_CONTRIBUTION"
+FUNDING_FLOW = "MONEY_FUNDING"
+CURRENCY = "USD"
 AGENCY_FIELDS = ["awarding_agency", "funding_agency", "funding_source", "awarding_sub_agency"]
 MUNICIPALITY_FIELDS = ["municipality", "pop_county", "county", "pop_city"]
 AWARD_ID_FIELDS = ["award_id", "generated_unique_award_id", "prime_award_id"]
@@ -98,12 +109,21 @@ def _money(row: dict) -> float:
     return 0.0
 
 
+def _money_text(row: dict) -> str | None:
+    """The source amount text ``_money`` reads, unchanged, for the flow amount state."""
+    for f in AMOUNT_FIELDS:
+        v = row.get(f)
+        if v not in (None, ""):
+            return str(v)
+    return None
+
+
 def _add_edge(
     edges: list,
     nodes: dict,
     source: str,
     target: str,
-    edge_type: str,
+    edge_type: str = "",
     weight: float = 1.0,
     source_dataset: str = "",
     evidence_id: str = "",
@@ -113,9 +133,37 @@ def _add_edge(
     *,
     maturity: dict[str, str] | None = None,
     dataset_map: dict[str, str] | None = None,
+    flow_type: str = "",
+    transaction_type: str = "",
+    amount_text: object = None,
 ) -> None:
+    """Append one edge. With ``flow_type`` it is a money row, not a relationship.
+
+    A money row passes its source term as ``transaction_type`` and no ``edge_type``. It is validated through ``MoneyFlowObservation`` (payer ``source``, payee
+    ``target``). Its ``weight`` is unchanged, so graph metrics do not move; its
+    ``flow_amount_state`` is read from ``amount_text``, the source text, so a weight that
+    ``_money`` coerced or defaulted is visible as not ``EXACT``.
+    """
     if not source or not target:
         return
+    flow = dict.fromkeys(FLOW_COLUMNS, "")
+    if flow_type:
+        if edge_type or not transaction_type:
+            raise ValueError("a money row has a transaction_type and no edge_type")
+        build_observation(
+            flow_id=evidence_id or f"{source_dataset}:{len(edges)}",
+            payer_entity_id=source,
+            payee_entity_id=target,
+            flow_type=flow_type,
+            source_manifestation_id=source_dataset or "influence_graph",
+            amount=amount_text,
+            currency=CURRENCY,
+        )
+        flow = {
+            "flow_type": flow_type,
+            "transaction_type": transaction_type,
+            "flow_amount_state": amount_state(amount_text)[1],
+        }
     nodes.setdefault(source, {"id": source, "label": source, "node_type": source_type})
     nodes.setdefault(target, {"id": target, "label": target, "node_type": target_type})
     tier = (
@@ -134,6 +182,7 @@ def _add_edge(
             "confidence": round(float(confidence), 3),
             "claim_tier": tier,
             "manual_review_required": confidence < 0.8,
+            **flow,
         }
     )
 
@@ -308,13 +357,15 @@ def _build_edges(root: Path) -> tuple[dict, list]:
             nodes,
             contributor,
             committee,
-            "contributes_to",
-            amt,
-            "pr_fec_contributions.csv",
-            txn,
-            0.55,
-            "person_or_entity",
-            "campaign_committee",
+            weight=amt,
+            source_dataset="pr_fec_contributions.csv",
+            evidence_id=txn,
+            confidence=0.55,
+            source_type="person_or_entity",
+            target_type="campaign_committee",
+            transaction_type="contributes_to",
+            flow_type=CONTRIBUTION_FLOW,
+            amount_text=_money_text(row),
         )
 
     # EMMA bonds: issuer → underwriter, issuer → asset
@@ -344,13 +395,15 @@ def _build_edges(root: Path) -> tuple[dict, list]:
                     nodes,
                     issuer,
                     asset,
-                    "funds_asset",
-                    par,
-                    path.name,
-                    cusip,
-                    0.65,
-                    "bond_issuer",
-                    "asset",
+                    weight=par,
+                    source_dataset=path.name,
+                    evidence_id=cusip,
+                    confidence=0.65,
+                    source_type="bond_issuer",
+                    target_type="asset",
+                    transaction_type="funds_asset",
+                    flow_type=FUNDING_FLOW,
+                    amount_text=_money_text(row),
                 )
 
     # NGO / OSFL layer: funder → NGO, NGO → municipality, NGO → asset, sponsor → NGO.
@@ -375,13 +428,15 @@ def _build_edges(root: Path) -> tuple[dict, list]:
                 nodes,
                 funder,
                 ngo_id,
-                "funds_ngo",
-                amt,
-                "ngo_funding_edges.csv",
-                award_id,
-                conf,
-                "agency",
-                "ngo",
+                weight=amt,
+                source_dataset="ngo_funding_edges.csv",
+                evidence_id=award_id,
+                confidence=conf,
+                source_type="agency",
+                target_type="ngo",
+                transaction_type="funds_ngo",
+                flow_type=FUNDING_FLOW,
+                amount_text=_money_text(row),
             )
         if ngo_id and muni:
             add(
@@ -480,7 +535,8 @@ def _compute_metrics(nodes: dict, edges: list) -> list[dict]:
             m = met[n]
             m["degree"] += 1
             m["weighted_degree"] += float(e.get("weight") or 0)
-            if e.get("edge_type") in CONTRACT_TYPES:
+            # A flow row's source term is in transaction_type (funds_asset).
+            if (e.get("edge_type") or e.get("transaction_type")) in CONTRACT_TYPES:
                 m["contract_value_weight"] += float(e.get("weight") or 0)
             if str(e.get("manual_review_required")).lower() == "true":
                 m["manual_review_edges"] += 1

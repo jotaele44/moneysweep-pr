@@ -575,6 +575,11 @@ def _build_relationships(
     rep = report.for_stream("relationships")
     out: dict[str, dict[str, Any]] = {}
     for row in rows:
+        # A money-flow row (scope section 14 step 3) is a MoneyFlowObservation, not a
+        # relationship; the kernel keeps money out of the relationship stream.
+        if _clean(row.get("flow_type")):
+            rep.skip("money_flow_row")
+            continue
         src = crosswalk.resolve(normalize_name(row.get("source")), row.get("source"))
         tgt = crosswalk.resolve(normalize_name(row.get("target")), row.get("target"))
         if src is None or tgt is None:
