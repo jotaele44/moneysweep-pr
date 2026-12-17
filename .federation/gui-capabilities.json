@@ -1578,6 +1578,30 @@
       ]
     },
     {
+      "id": "influence-money-flow-lineage-audit",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Audit-only accounting for explicit unresolved flow rows in frozen influence-graph CSV bytes. It admits no transactions, changes no exports, and exposes no user-facing workflow.",
+      "backend": {
+        "files": [
+          "moneysweep/entity_network/influence_flow_lineage_audit.py"
+        ],
+        "symbols": [
+          "moneysweep/entity_network/influence_flow_lineage_audit.py:audit"
+        ]
+      },
+      "tests": {
+        "backend": [
+          "tests/test_audit_influence_money_flow_lineage.py"
+        ]
+      },
+      "candidate_ids": [
+        "python_module:moneysweep/entity_network/influence_flow_lineage_audit.py",
+        "python_symbol:moneysweep/entity_network/influence_flow_lineage_audit.py:audit"
+      ]
+    },
+    {
       "id": "entity-network-kernel-v1",
       "classification": "internal",
       "status": "active",
