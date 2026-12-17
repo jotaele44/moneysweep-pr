@@ -64,6 +64,16 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Contract-finance payment edges are flow-marked (scope §14 step 3).**
+  `scripts/run_contract_finance_geo_reasoning.py` writes each transaction's recipient-to-agency
+  edge with an empty `relationship_type`, `flow_type` `MONEY_PAYMENT` and `transaction_type`
+  `received_payment_from`, validated through `MoneyFlowObservation` (agency pays recipient).
+  The edge's direction and `amount` are unchanged. `flow_amount_state` comes from the source
+  amount, not the coerced float. The edge audit accepts a `flow_type` in place of a
+  `relationship_type`, and the QA report adds `flow_marked_edge_count` and
+  `flow_amount_states`. Award and `located_in` edges are unchanged. The committed graph outputs
+  in `outputs/contract_finance/` were regenerated and their manifest blob SHAs updated. The
+  crosswalk drops `code:received_payment_from` and its write-time exception.
 - **Influence-graph money edges are flow-marked (scope §14 step 3).**
   `scripts/influence_graph_builder.py` writes `contributes_to`, `funds_asset` and `funds_ngo`
   as money-flow rows in `graphs/entity_edges.csv`: `edge_type` is empty, the term is in
