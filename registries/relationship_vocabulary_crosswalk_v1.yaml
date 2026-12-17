@@ -628,9 +628,6 @@ mappings:
       concept: AWARDS
       match: EXACT
       inverse: true
-    contributes_to:
-      concept: MONEY_CONTRIBUTION
-      match: EXACT
     control:
       concept: OWNS_OR_CONTROLS
       match: EXACT
@@ -655,12 +652,6 @@ mappings:
       match: CONFLICT
       note: ngo_integration.py asserts this money flow from a name-and-municipality match (confidence
         55). A name match is discovery, not evidence of funding.
-    funds_asset:
-      concept: MONEY_FUNDING
-      match: EXACT
-    funds_ngo:
-      concept: MONEY_FUNDING
-      match: EXACT
     group_exemption:
       concept: AFFILIATED_WITH
       match: NARROWER
@@ -763,6 +754,8 @@ write_time_exceptions:
   # target is the candidate the money is spent for or against, not a payee.
   # 2026-12-16: campaign-finance Schedule A receipts (CONTRIBUTED_TO) moved to money-flow rows
   # through moneysweep/entity_network/money_flow_rows.py and left this list.
+  # 2026-12-17: influence-graph contributes_to, funds_asset and funds_ngo became flow-marked
+  # rows (transaction_type, not edge_type) and left this list.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -875,11 +868,8 @@ write_time_exceptions:
   - ultimate_parent
   scripts/influence_graph_builder.py:
   - awards_to
-  - contributes_to
   - executes_project
   - fiscal_sponsor_of
-  - funds_asset
-  - funds_ngo
   - lobbies_for
   - located_in
   - parent_of

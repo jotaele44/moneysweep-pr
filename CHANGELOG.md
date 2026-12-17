@@ -64,6 +64,16 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **Influence-graph money edges are flow-marked (scope §14 step 3).**
+  `scripts/influence_graph_builder.py` writes `contributes_to`, `funds_asset` and `funds_ngo`
+  as money-flow rows in `graphs/entity_edges.csv`: `edge_type` is empty, the term is in
+  `transaction_type`, `flow_type` is `MONEY_CONTRIBUTION` or `MONEY_FUNDING`, and
+  `flow_amount_state` is read from the source amount text. Each row is validated through
+  `MoneyFlowObservation`. Weights are unchanged, so graph metrics and the top-25 ranking do not
+  move. The federation `relationships` stream (`scripts/build_export_streams.py`) skips rows
+  with a `flow_type` instead of labelling them `related_to`. The schema registry's
+  `entity_edges` table gains the three flow columns. The three terms left the crosswalk's code
+  vocabulary and write-time exceptions.
 - **Campaign-finance contributions are money-flow rows (scope §14 step 3).** The emitter-agnostic
   parts of the pilot (amount states, `amount_state()`, the flow columns and
   `build_observation()`) moved to `moneysweep/entity_network/money_flow_rows.py`;

@@ -48,8 +48,8 @@ candidate adds.
 
 **Several vocabularies describe relationships, and nothing reconciled them inside this
 repository.** The baseline audit counted five. V3 later measured them properly (section 14):
-156 terms in eight vocabularies, plus 13 code sites that set a term from computed values (152
-since the step 3 migrations of 2026-12-15 and 2026-12-16). The candidate binds to the kernel and the resolution
+156 terms in eight vocabularies, plus 13 code sites that set a term from computed values (149
+since the step 3 migrations of 2026-12-15 to 2026-12-17). The candidate binds to the kernel and the resolution
 core; V3 maps the rest, and section 14 tracks the emitters migrated since.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
@@ -234,7 +234,7 @@ performance) in V1; see section 13. No other domain has seen real data.
 |---|---|---|
 | Accuracy | Measured, MS03 only | 4,699 real rows mapped with no rejection; values checked against source bytes by hash, not against an independent total |
 | Completeness | OPEN | All 25 domains `DEFINED_NOT_POPULATED`; one has no source |
-| Consistency | PASS within the candidate; measured across legacy vocabularies | 152 legacy terms mapped in V3: 1 conflict, 4 unmapped, 29 inverse (section 14) |
+| Consistency | PASS within the candidate; measured across legacy vocabularies | 149 legacy terms mapped in V3: 1 conflict, 4 unmapped, 29 inverse (section 14) |
 | Entity identity | Reused unchanged | `resolution_core` |
 | Beneficial ownership | Primitive only, synthetic | `ownership.py` |
 | Government control | OPEN | `CONTROL` is an interest kind; no public-holder test exists |
@@ -363,7 +363,7 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 
 | Vocabulary | Terms |
 |---|---:|
-| `code` | 47 |
+| `code` | 44 |
 | `config/government_entities/relationship_types.yml` | 25 |
 | `_MONEY_FLOW_RELATION_TYPES` in `moneysweep/entity_network/policy.py` | 6 |
 | `schemas/canonical_v1/edges.schema.json` | 16 |
@@ -372,10 +372,11 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 | `schemas/graph_edges.schema.json` | 17 |
 | `schemas/influence_edges.schema.json` | 12 |
 
-- **Coverage:** all 152 terms are accounted for, none unclassified. V3 measured 156; the step 3
-  pilot (below) removed the three political-finance money terms from `code`, and the
-  campaign-finance migration removed `CONTRIBUTED_TO`.
-- **Code terms:** the 47 terms under `code` are what Python under `moneysweep/`, `scripts/`
+- **Coverage:** all 149 terms are accounted for, none unclassified. V3 measured 156; the step 3
+  pilot (below) removed the three political-finance money terms from `code`, the
+  campaign-finance migration removed `CONTRIBUTED_TO`, and the influence-graph migration
+  removed `contributes_to`, `funds_asset` and `funds_ngo`.
+- **Code terms:** the 44 terms under `code` are what Python under `moneysweep/`, `scripts/`
   and `server/` writes into a relationship field. The extractor follows:
   - literals and conditionals;
   - local variables and function parameters;
@@ -394,8 +395,8 @@ the hub ontology's relationship family.
 
 ### Findings
 
-1. **One meaning, many spellings.** 13 concepts are spelled three or more ways:
-   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_FUNDING` (4), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (4), `OPERATES` (5), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5).
+1. **One meaning, many spellings.** 12 concepts are spelled three or more ways:
+   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (4), `OPERATES` (5), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5).
 2. **Direction flips.** 29 mappings point the opposite way from their
    concept, for example `SUBSIDIARY_OF` against `PARENT_OF`, or `RECEIVES_CONTRACT` against
    `AWARDS`. A graph that merges vocabularies without the crosswalk would reverse those edges.
@@ -403,7 +404,7 @@ the hub ontology's relationship family.
    problem is synonyms and direction, not homonyms.
 4. **Money movement is written as graph edges.** 21
    terms described money moving, but were used as relationship edges outside
-   `MoneyFlowObservation`; 17 remain after the step 3 migrations so far. Examples are `DONATED_TO`, `FUNDED_BY`, `contributes_to` and
+   `MoneyFlowObservation`; 14 remain after the step 3 migrations so far. Examples are `DONATED_TO`, `FUNDED_BY`, `received_payment_from` and
    `COLLECTS_REVENUE`. The kernel's own rule keeps these out of the relationship graph.
 5. **Conflicts.** V3 found four conflicting entries covering three problems; one entry
    remains.
@@ -473,8 +474,18 @@ Order of fixes, each its own change:
      `CONTRIBUTED_TO`) in `entity_edges.csv`, with the same id and source amount text. The
      campaign-contributions leaderboard reads `transaction_type` and still accepts the legacy
      `edge_type`. Independent-expenditure rows stay edges, for the reason above.
-   - Still to migrate when next touched:
-     `influence_graph_builder.py`, `ngo_integration.py`,
+   - **Influence graph migrated (2026-12-17).** `scripts/influence_graph_builder.py` writes
+     FEC contributions (`contributes_to`), bond issuer-to-asset funding (`funds_asset`) and
+     funder-to-NGO awards (`funds_ngo`) as flow rows in `graphs/entity_edges.csv`: `edge_type`
+     is empty, the term moves to `transaction_type`, and `flow_type` is `MONEY_CONTRIBUTION` or
+     `MONEY_FUNDING`. Each row is validated through `MoneyFlowObservation`. The rows stay in the
+     graph with the same `weight`, so degree, contract-value weight and the top-25 ranking do
+     not move; `funds_asset` still counts as contract value. `flow_amount_state` is read from the
+     source amount text, so a weight that the builder coerced (`$1,000`) or defaulted to 1.0 is
+     visible as `UNPARSEABLE` or `UNKNOWN`. The `funds_asset` payee is an asset node, not an
+     entity. The federation `relationships` export (`scripts/build_export_streams.py`) skips
+     any row with a `flow_type` (`money_flow_row`) instead of labelling it `related_to`.
+   - Still to migrate when next touched: `ngo_integration.py`,
      `run_contract_finance_geo_reasoning.py`, and `FUNDED_BY` in `build_edges.py`.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
    **The check is in place (2026-12-15); the migration is not.**
@@ -488,7 +499,8 @@ Order of fixes, each its own change:
      are listed in the registry's `write_time_exceptions`. After the step 3 pilot the list holds
      122 terms at 19 sites: 41 in 13 code files and 81 in six declared vocabularies. After the
      campaign-finance migration (2026-12-16) it holds 121 terms at 19 sites: 40 in 13 code files
-     and 81 declared.
+     and 81 declared. After the influence-graph migration (2026-12-17) it holds 118 terms at 19
+     sites: 37 in 13 code files and 81 declared.
    - `--check` fails on a non-canonical term at any site not listed. A listed site that stops
      writing its term is reported stale, so the list only shrinks as emitters migrate.
    - The check reads terms statically. A dynamic site is covered only through the vocabulary it
@@ -496,8 +508,9 @@ Order of fixes, each its own change:
    - A money-movement (`MONEY_FLOW`) concept is never canonical as a relationship term, so a
      new money edge fails the check at any site. Before the pilot, 6 money-edge sites passed as
      `canonical_v1` spellings (`FUNDED_BY`, `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`); they
-     are now exceptions. All 17 money-movement terms still used as edges are exceptions, and the
-     four migrated terms (three political-finance, one campaign-finance) left the list.
+     are now exceptions. All 14 money-movement terms still used as edges are exceptions, and the
+     seven migrated terms (three political-finance, one campaign-finance, three influence-graph)
+     left the list.
    - The new `flow_type` and `transaction_type` columns are not inventoried: they are not
      relationship fields.
 

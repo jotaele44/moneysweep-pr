@@ -75,9 +75,6 @@
     "contract_awarded_by": [
       "scripts/prepare_uploaded_masters.py"
     ],
-    "contributes_to": [
-      "scripts/influence_graph_builder.py"
-    ],
     "control": [
       "scripts/network_graph.py"
     ],
@@ -98,12 +95,6 @@
     ],
     "funded_at": [
       "scripts/ngo_integration.py"
-    ],
-    "funds_asset": [
-      "scripts/influence_graph_builder.py"
-    ],
-    "funds_ngo": [
-      "scripts/influence_graph_builder.py"
     ],
     "group_exemption": [
       "scripts/ngo_integration.py"
@@ -303,7 +294,6 @@
     "MONEY_CONTRIBUTION": {
       "family": "MONEY_FLOW",
       "terms": [
-        "code:contributes_to",
         "schemas/graph_edges.schema.json:DONATED_TO",
         "schemas/influence_edges.schema.json:DONATED_TO"
       ]
@@ -313,8 +303,6 @@
       "terms": [
         "code:FUNDED_BY",
         "code:funded_at",
-        "code:funds_asset",
-        "code:funds_ngo",
         "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
         "schemas/graph_edges.schema.json:FUNDED_BY",
         "schemas/influence_edges.schema.json:FUNDED_BY"
@@ -521,7 +509,7 @@
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 1,
-    "EXACT": 94,
+    "EXACT": 91,
     "NARROWER": 50,
     "UNMAPPED": 4
   },
@@ -531,10 +519,7 @@
     "code:INDEPENDENT_EXPENDITURE_FOR",
     "code:OPPOSED",
     "code:SUPPORTED",
-    "code:contributes_to",
     "code:funded_at",
-    "code:funds_asset",
-    "code:funds_ngo",
     "code:received_payment_from",
     "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO",
     "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE",
@@ -1707,15 +1692,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "MONEY_CONTRIBUTION",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "EXACT",
-      "note": "",
-      "term": "contributes_to",
-      "vocabulary": "code"
-    },
-    {
       "concept": "OWNS_OR_CONTROLS",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
@@ -1776,24 +1752,6 @@
       "match": "CONFLICT",
       "note": "ngo_integration.py asserts this money flow from a name-and-municipality match (confidence 55). A name match is discovery, not evidence of funding.",
       "term": "funded_at",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_FUNDING",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "EXACT",
-      "note": "",
-      "term": "funds_asset",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_FUNDING",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "EXACT",
-      "note": "",
-      "term": "funds_ngo",
       "vocabulary": "code"
     },
     {
@@ -1933,8 +1891,8 @@
     "LINEAGE_EVENT": 7,
     "LOBBIES_FOR": 5,
     "LOCATED_IN": 1,
-    "MONEY_CONTRIBUTION": 2,
-    "MONEY_FUNDING": 4,
+    "MONEY_CONTRIBUTION": 1,
+    "MONEY_FUNDING": 2,
     "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
     "MONEY_LENDING": 1,
@@ -1960,12 +1918,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 152,
-  "terms_total": 152,
+  "terms_mapped": 149,
+  "terms_total": 149,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 47,
+    "code": 44,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 16,
@@ -1989,7 +1947,7 @@
     "scripts/build_graph_export.py": 3,
     "scripts/build_influence_edges.py": 1,
     "scripts/download_gleif.py": 2,
-    "scripts/influence_graph_builder.py": 11,
+    "scripts/influence_graph_builder.py": 8,
     "scripts/network_graph.py": 4,
     "scripts/ngo_integration.py": 4,
     "scripts/prepare_uploaded_masters.py": 3,
