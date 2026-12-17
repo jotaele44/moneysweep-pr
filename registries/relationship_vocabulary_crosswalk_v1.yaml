@@ -680,10 +680,6 @@ mappings:
       concept: AWARDS
       match: EXACT
       inverse: true
-    received_payment_from:
-      concept: MONEY_PAYMENT
-      match: EXACT
-      inverse: true
     related_to:
       concept: null
       match: UNMAPPED
@@ -739,7 +735,7 @@ dynamic_sites:
     note: Literal terms passed to the local emit() helpers are inventoried under code.
   scripts/run_contract_finance_geo_reasoning.py:relationship_type:
     draws_from: code
-    note: Literal received_award_from, received_payment_from and located_in are inventoried under code.
+    note: Literal received_award_from and located_in are inventoried under code. Payment edges are flow-marked (transaction_type received_payment_from), not relationship edges.
   scripts/source_intake_tranche_b.py:relationship_type:
     draws_from: data
     note: A column-alias list for intake parsing, not a relationship term.
@@ -756,6 +752,8 @@ write_time_exceptions:
   # through moneysweep/entity_network/money_flow_rows.py and left this list.
   # 2026-12-17: influence-graph contributes_to, funds_asset and funds_ngo became flow-marked
   # rows (transaction_type, not edge_type) and left this list.
+  # 2026-12-17: contract-finance geo-reasoning received_payment_from became a flow-marked graph
+  # edge (flow_type MONEY_PAYMENT, empty relationship_type) and left this list.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -892,4 +890,3 @@ write_time_exceptions:
   scripts/run_contract_finance_geo_reasoning.py:
   - located_in
   - received_award_from
-  - received_payment_from
