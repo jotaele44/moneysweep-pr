@@ -42,6 +42,21 @@ def mermaid_id(workspace_ref: str) -> str:
     return "n" + digest[:MERMAID_ID_HEX]
 
 
+def check_workspace_ref(document: dict[str, Any]) -> list[str]:
+    """Return contract violations in an entity workspace reference document.
+
+    The reference must be exactly the prefix for its kind followed by the
+    identifier the document declares, so one document cannot name two identities.
+    """
+    if document["kind"] == "canonical":
+        expected = "ews:" + document["canonical_entity_id"]
+    else:
+        expected = "mws:" + document["source_manifestation_id"]
+    if document["workspace_ref"] != expected:
+        return [f"workspace_ref {document['workspace_ref']} does not encode its declared id"]
+    return []
+
+
 def _duplicates(values: list[Any]) -> list[Any]:
     seen: set[Any] = set()
     dupes: list[Any] = []
@@ -112,6 +127,9 @@ def check_projection_response(
         for key in ("depth", "node_budget", "edge_budget"):
             if budgets[key] > request[key]:
                 problems.append(f"response {key} exceeds what was requested")
+        pinned = request["corpus_revision"]
+        if pinned != "latest" and response["corpus_revision"] != pinned:
+            problems.append("response corpus_revision differs from the pinned revision")
     return problems
 
 

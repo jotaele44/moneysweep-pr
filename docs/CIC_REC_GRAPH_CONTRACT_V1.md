@@ -38,6 +38,8 @@ mws:<source_manifestation_id>      unresolved source manifestation
 - The canonical entity ID is used exactly as the registry issues it. Both ID forms in this
   repository fit: `entity_<hex>` (`schemas/canonical_v1`) and `ENT_<KIND>_<id>`
   (`schemas/graph_nodes.schema.json`).
+- The reference is exactly the prefix plus the declared ID. The schema cannot compare two
+  fields, so `check_workspace_ref` rejects a document whose reference and ID disagree.
 - The reference contains nothing else. The schema is closed, so a field recording the group
   or path cannot be added to it.
 - Opening an entity from two different groups yields the same reference, the same saved
@@ -193,7 +195,8 @@ bounded query. No single query is recursive without limit.
 `moneysweep/validation/cic_rec_contract.py::check_projection_response` verifies the
 properties a response must have: unique nodes, edges closed over the node set, budgets
 respected, one depth-0 node for an entity focus, cycle closures and frontier referring to
-real members, and `empty_reason` consistent with the edge list.
+real members, and `empty_reason` consistent with the edge list. Given the request, it also
+checks that a pinned `corpus_revision` is the revision answered; `latest` accepts any.
 
 ## E. Shared invalidation
 

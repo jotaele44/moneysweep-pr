@@ -135,6 +135,29 @@ def test_workspace_ref_cannot_carry_the_route_taken():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "document",
+    [
+        {
+            "workspace_ref": "ews:entity_fixture_alpha",
+            "kind": "canonical",
+            "canonical_entity_id": "entity_fixture_beta",
+        },
+        {
+            "workspace_ref": "mws:manifest_fixture_0001",
+            "kind": "manifestation",
+            "source_manifestation_id": "manifest_fixture_0002",
+        },
+    ],
+)
+def test_workspace_ref_must_encode_its_declared_id(document):
+    """Schema-valid, but the reference and the declared id name different things."""
+    assert _errors("entity_workspace_ref", document) == []
+    assert rec.check_workspace_ref(document)
+    assert rec.check_workspace_ref(_fixture("entity_workspace_ref_valid.json")) == []
+
+
+@pytest.mark.unit
 def test_manifestation_cannot_claim_a_canonical_id():
     document = {
         "workspace_ref": "mws:manifest_fixture_0001",
@@ -186,6 +209,16 @@ def test_request_above_the_hard_ceiling_is_rejected(request_doc, field, value):
 def test_response_larger_than_its_budget_is_rejected(response):
     response["budgets"]["node_budget"] = 2
     assert "node count exceeds node_budget" in rec.check_projection_response(response)
+
+
+@pytest.mark.unit
+def test_pinned_revision_must_be_the_revision_answered(response, request_doc):
+    response["corpus_revision"] = "rev:" + "0" * 64
+    assert _errors("projection_response", response) == []
+    problems = rec.check_projection_response(response, request_doc)
+    assert "response corpus_revision differs from the pinned revision" in problems
+    request_doc["corpus_revision"] = "latest"
+    assert rec.check_projection_response(response, request_doc) == []
 
 
 @pytest.mark.unit
