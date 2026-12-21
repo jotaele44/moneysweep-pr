@@ -82,6 +82,25 @@ government_entity_conflicts.schema.json
 government_entity_coverage_audit.schema.json
 ```
 
+### Corporate Intelligence Canvas contracts (internal, proposed)
+
+`schemas/cic_v1/` holds the proposed contracts for the Recursive Entity Canvas. They are
+**internal** and not part of the exported `moneysweep_*` contract. No endpoint or interface
+produces these documents yet; the schemas exist so that the contracts are settled before
+canvas code is written. See `docs/CIC_REC_GRAPH_CONTRACT_V1.md`.
+
+```
+cic_v1/entity_workspace_ref.schema.json
+cic_v1/projection_request.schema.json
+cic_v1/projection_response.schema.json
+cic_v1/navigation_state.schema.json
+cic_v1/mermaid_export_sidecar.schema.json
+```
+
+The enums for node kind, relationship family, certification state and identity basis mirror
+`moneysweep.entity_network` and `moneysweep.capital_control.resolution_core`.
+`tests/test_cic_rec_contracts.py` fails if they drift.
+
 ## Versioning by directory
 
 The `schemas/canonical_v1/` directory holds the v1-frozen exported schemas
