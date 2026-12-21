@@ -1,0 +1,26 @@
+{
+ "extension_id": "cic-rec-contract-checks",
+ "capabilities": [
+  {
+   "id": "cic-rec-contract-checks",
+   "classification": "internal",
+   "status": "active",
+   "requires_terminal": false,
+   "rationale": "Document validators for the proposed Corporate Intelligence Canvas contracts in schemas/cic_v1 (docs/CIC_REC_GRAPH_CONTRACT_V1.md). They take a projection response, navigation state or Mermaid export document and return a list of contract violations; they read no data source and write nothing. Today they are consumed only by tests/test_cic_rec_contracts.py. No query adapter, endpoint or canvas produces these documents yet, so there is nothing for a person to operate; when the canvas is built it is the canvas, not these checks, that will need a GUI capability entry.",
+   "tests": {
+    "contract": [
+     "tests/test_cic_rec_contracts.py"
+    ]
+   },
+   "candidate_ids": [
+    "python_module:moneysweep/validation/cic_rec_contract.py",
+    "python_symbol:moneysweep/validation/cic_rec_contract.py:check_mermaid_export",
+    "python_symbol:moneysweep/validation/cic_rec_contract.py:check_navigation_state",
+    "python_symbol:moneysweep/validation/cic_rec_contract.py:check_projection_response",
+    "python_symbol:moneysweep/validation/cic_rec_contract.py:mermaid_id",
+    "python_symbol:moneysweep/validation/cic_rec_contract.py:scan_mermaid_text"
+   ]
+  }
+ ],
+ "exceptions": []
+}
