@@ -44,8 +44,12 @@ jobs:
           # federation-templates/spatial/, so their formatting belongs to the hub
           # template: template-drift.yml fails on any local reformat. They are
           # excluded here like the certified files; lint still covers them.
+          # tools/check_merge_integrity.py is excluded for the same reason: it is
+          # rendered from federation-templates/baseline/, whose copy is wrapped to
+          # the hub's 88-column ruff default, and ruff at this repository's 100
+          # columns would join those lines back.
           # Keep this pattern identical to the ruff-format exclude in
           # .pre-commit-config.yaml (the Makefile's format targets read it from here).
-          FROZEN_RE='^(scripts/(leaderboard_release_provenance|materialize_leaderboard_snapshot|certify_leaderboard_snapshot|materialize_leaderboard_git_snapshot|finalize_leaderboard_release|export_leaderboard_package)\.py|server/backend/(leaderboards|leaderboard_adapters|leaderboard_history|leaderboard_investigation|leaderboard_entities)\.py|federation/spatial/(pr_grid_v2_profiles|materialize_pr_grid_v2_profiles)\.py|tests/test_pr_grid_v2_profiles\.py)$'
+          FROZEN_RE='^(scripts/(leaderboard_release_provenance|materialize_leaderboard_snapshot|certify_leaderboard_snapshot|materialize_leaderboard_git_snapshot|finalize_leaderboard_release|export_leaderboard_package)\.py|server/backend/(leaderboards|leaderboard_adapters|leaderboard_history|leaderboard_investigation|leaderboard_entities)\.py|federation/spatial/(pr_grid_v2_profiles|materialize_pr_grid_v2_profiles)\.py|tests/test_pr_grid_v2_profiles\.py|tools/check_merge_integrity\.py)$'
           mapfile -t files < <(git ls-files '*.py' | grep -Ev "$FROZEN_RE")
           ruff format --check "${files[@]}"
