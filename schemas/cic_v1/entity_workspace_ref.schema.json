@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cic_v1/entity_workspace_ref.schema.json",
+  "title": "CIC v1 \u2014 Entity Workspace Reference",
+  "description": "The single address of an entity workspace. The same canonical entity reached through any group, path or projection resolves to the same workspace_ref.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workspace_ref",
+    "kind"
+  ],
+  "properties": {
+    "workspace_ref": {
+      "type": "string",
+      "pattern": "^(ews|mws):[A-Za-z0-9_.:-]+$",
+      "description": "Workspace reference. ews:<canonical_entity_id> for a canonical entity, mws:<source_manifestation_id> for an unresolved source manifestation. Nothing else is part of identity."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "canonical",
+        "manifestation"
+      ]
+    },
+    "canonical_entity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "source_manifestation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "canonical_entity_id"
+      ],
+      "not": {
+        "required": [
+          "source_manifestation_id"
+        ]
+      },
+      "properties": {
+        "kind": {
+          "const": "canonical"
+        },
+        "workspace_ref": {
+          "pattern": "^ews:"
+        }
+      }
+    },
+    {
+      "required": [
+        "source_manifestation_id"
+      ],
+      "not": {
+        "required": [
+          "canonical_entity_id"
+        ]
+      },
+      "properties": {
+        "kind": {
+          "const": "manifestation"
+        },
+        "workspace_ref": {
+          "pattern": "^mws:"
+        }
+      }
+    }
+  ]
+}
