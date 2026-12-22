@@ -29,7 +29,7 @@ Run these locally before pushing — CI enforces every one:
 | Gate | Command | CI workflow |
 |------|---------|-------------|
 | Lint | `ruff check .` | `lint.yml` |
-| Format | `make format-check` (`make format` to fix): `ruff format --check` on every tracked `.py` file except the ones `FROZEN_RE` in `lint.yml` excludes (the certified leaderboard runtime files and the hub-rendered Grid V2 Cell_Profile files) | `lint.yml` |
+| Format | `make format-check` (`make format` to fix): `ruff format --check` on every tracked `.py` file except the ones `FROZEN_RE` in `lint.yml` excludes (the certified leaderboard runtime files, the hub-rendered Grid V2 Cell_Profile files and the hub-rendered merge-integrity checker) | `lint.yml` |
 | Types | `python -m mypy` | `mypy.yml` |
 | Tests | `pytest -q` | `ci.yml`, `tests.yml` (3.10–3.12) |
 | Lockfile | `uv pip compile requirements.in --universal --python-version 3.10 -o requirements.lock` (no diff) | `lockfile.yml` |
@@ -51,6 +51,9 @@ Notes:
   `federation/spatial/materialize_pr_grid_v2_profiles.py` and
   `tests/test_pr_grid_v2_profiles.py` are rendered from `thehub-pr`
   `federation-templates/spatial/`, so their formatting belongs to the hub template.
+  So does `tools/check_merge_integrity.py`, rendered from
+  `federation-templates/baseline/`: the hub wraps it to ruff's default 88 columns, which
+  `ruff format` at this repository's 100 columns would undo.
   `ruff check .` still lints both groups. A bare `ruff format .` rewrites them, so use
   `make format` instead.
 - `docs-sync` fails its job on a violation, but a failing job blocks a merge only
