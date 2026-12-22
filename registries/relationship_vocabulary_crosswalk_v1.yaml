@@ -638,6 +638,12 @@ mappings:
       concept: PARENT_OF
       match: EXACT
       inverse: true
+    candidate_executes:
+      concept: PERFORMS_WORK_ON
+      match: NARROWER
+      note: ngo_integration.py emits this from a name-and-municipality match (confidence 55).
+        It is a candidate link for review, not an observed execution or funding flow. Renamed
+        from funded_at on 2026-12-22.
     executes:
       concept: PERFORMS_WORK_ON
       match: EXACT
@@ -647,11 +653,6 @@ mappings:
     fiscal_sponsor_of:
       concept: FISCAL_SPONSOR_OF
       match: EXACT
-    funded_at:
-      concept: MONEY_FUNDING
-      match: CONFLICT
-      note: ngo_integration.py asserts this money flow from a name-and-municipality match (confidence
-        55). A name match is discovery, not evidence of funding.
     group_exemption:
       concept: AFFILIATED_WITH
       match: NARROWER
@@ -754,6 +755,13 @@ write_time_exceptions:
   # rows (transaction_type, not edge_type) and left this list.
   # 2026-12-17: contract-finance geo-reasoning received_payment_from became a flow-marked graph
   # edge (flow_type MONEY_PAYMENT, empty relationship_type) and left this list.
+  # 2026-12-22: ngo_integration.py funded_at was renamed candidate_executes (PERFORMS_WORK_ON,
+  # NARROWER). A name-and-municipality match never showed money moving, so it is no longer a
+  # money term; it stays listed here because it is still non-canonical.
+  # 2026-12-22: FUNDED_BY (scripts/build_edges.py, canonical_v1 and schema spellings) is kept as
+  # a frozen canonical_v1 exception. It links a project to a funding program from the
+  # funding-links seed with no observed transfer or amount, so it has no MoneyFlowObservation
+  # to become. Modelling it as a flow is a canonical_v2 lead.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -880,8 +888,8 @@ write_time_exceptions:
   - operates
   scripts/ngo_integration.py:
   - declared_fiscal_sponsor
+  - candidate_executes
   - executes
-  - funded_at
   - group_exemption
   scripts/prepare_uploaded_masters.py:
   - award_recipient

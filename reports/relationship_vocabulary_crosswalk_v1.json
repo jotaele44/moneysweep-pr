@@ -72,6 +72,9 @@
     "awards_to": [
       "scripts/influence_graph_builder.py"
     ],
+    "candidate_executes": [
+      "scripts/ngo_integration.py"
+    ],
     "contract_awarded_by": [
       "scripts/prepare_uploaded_masters.py"
     ],
@@ -92,9 +95,6 @@
     ],
     "fiscal_sponsor_of": [
       "scripts/influence_graph_builder.py"
-    ],
-    "funded_at": [
-      "scripts/ngo_integration.py"
     ],
     "group_exemption": [
       "scripts/ngo_integration.py"
@@ -299,7 +299,6 @@
       "family": "MONEY_FLOW",
       "terms": [
         "code:FUNDED_BY",
-        "code:funded_at",
         "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
         "schemas/graph_edges.schema.json:FUNDED_BY",
         "schemas/influence_edges.schema.json:FUNDED_BY"
@@ -410,6 +409,7 @@
     "PERFORMS_WORK_ON": {
       "family": "PROCUREMENT",
       "terms": [
+        "code:candidate_executes",
         "code:executes",
         "code:executes_project"
       ]
@@ -504,9 +504,8 @@
   "inverse_mappings": 28,
   "match_counts": {
     "BROADER": 3,
-    "CONFLICT": 1,
     "EXACT": 90,
-    "NARROWER": 50,
+    "NARROWER": 51,
     "UNMAPPED": 4
   },
   "money_movement_terms_outside_kernel": [
@@ -515,7 +514,6 @@
     "code:INDEPENDENT_EXPENDITURE_FOR",
     "code:OPPOSED",
     "code:SUPPORTED",
-    "code:funded_at",
     "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO",
     "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE",
     "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
@@ -1678,6 +1676,15 @@
       "vocabulary": "code"
     },
     {
+      "concept": "PERFORMS_WORK_ON",
+      "family": "PROCUREMENT",
+      "inverse": false,
+      "match": "NARROWER",
+      "note": "ngo_integration.py emits this from a name-and-municipality match (confidence 55). It is a candidate link for review, not an observed execution or funding flow. Renamed from funded_at on 2026-12-22.",
+      "term": "candidate_executes",
+      "vocabulary": "code"
+    },
+    {
       "concept": "AWARDS",
       "family": "PROCUREMENT",
       "inverse": true,
@@ -1738,15 +1745,6 @@
       "match": "EXACT",
       "note": "",
       "term": "fiscal_sponsor_of",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_FUNDING",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "CONFLICT",
-      "note": "ngo_integration.py asserts this money flow from a name-and-municipality match (confidence 55). A name match is discovery, not evidence of funding.",
-      "term": "funded_at",
       "vocabulary": "code"
     },
     {
@@ -1878,7 +1876,7 @@
     "LOBBIES_FOR": 5,
     "LOCATED_IN": 1,
     "MONEY_CONTRIBUTION": 1,
-    "MONEY_FUNDING": 2,
+    "MONEY_FUNDING": 1,
     "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
     "MONEY_LENDING": 1,
@@ -1891,7 +1889,7 @@
     "OWNS_OR_CONTROLS": 4,
     "PARENT_OF": 5,
     "PART_OF": 1,
-    "PERFORMS_WORK_ON": 2,
+    "PERFORMS_WORK_ON": 3,
     "REGULATES": 2,
     "REPORTS_TO": 1,
     "REPRESENTS": 2,
