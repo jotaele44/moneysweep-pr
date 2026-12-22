@@ -1,0 +1,104 @@
+{
+  "schema_version": "cic-mermaid-export/1.0",
+  "mermaid_sha256": "d903617f552bac9b18f2c8b6e2c926ffa9003eefee59ff409a0e53054dfd1927",
+  "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+  "root": {
+    "scope": "entity",
+    "workspace_ref": "ews:entity_fixture_alpha"
+  },
+  "context": {
+    "temporal": {
+      "mode": "as_of",
+      "as_of": "2020-06-30",
+      "time_basis": "valid_interval"
+    },
+    "evidence": [],
+    "pr_nexus": "any"
+  },
+  "id_map": [
+    {
+      "mermaid_id": "n56065e8263cb",
+      "workspace_ref": "ews:entity_fixture_alpha"
+    },
+    {
+      "mermaid_id": "nd002f3c94d88",
+      "workspace_ref": "ews:entity_fixture_beta"
+    },
+    {
+      "mermaid_id": "n6f5483ff8197",
+      "workspace_ref": "ews:entity_fixture_gamma"
+    },
+    {
+      "mermaid_id": "n034c1834403e",
+      "workspace_ref": "ews:entity_fixture_delta"
+    },
+    {
+      "mermaid_id": "necfbfb15b475",
+      "workspace_ref": "mws:manifest_fixture_0001"
+    }
+  ],
+  "subgraphs": [
+    {
+      "subgraph_id": "sg1",
+      "workspace_ref": "ews:entity_fixture_alpha",
+      "projection": "overview",
+      "parent": null
+    },
+    {
+      "subgraph_id": "sg2",
+      "workspace_ref": "ews:entity_fixture_beta",
+      "projection": "corporate_lineage",
+      "parent": "sg1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n56065e8263cb",
+      "to": "nd002f3c94d88",
+      "edge_class": "relationship",
+      "registry_ref": "assert_fixture_1",
+      "adjudication": "RECORDED_CONFIRMED"
+    },
+    {
+      "from": "nd002f3c94d88",
+      "to": "n6f5483ff8197",
+      "edge_class": "relationship",
+      "registry_ref": "assert_fixture_2",
+      "adjudication": "RECORDED_CONFIRMED"
+    },
+    {
+      "from": "n6f5483ff8197",
+      "to": "n56065e8263cb",
+      "edge_class": "relationship",
+      "registry_ref": "assert_fixture_3",
+      "adjudication": "CONTRADICTED"
+    },
+    {
+      "from": "n56065e8263cb",
+      "to": "n034c1834403e",
+      "edge_class": "money_flow",
+      "registry_ref": "flow_fixture_1",
+      "adjudication": "UNVERIFIED"
+    },
+    {
+      "from": "necfbfb15b475",
+      "to": "n56065e8263cb",
+      "edge_class": "relationship",
+      "registry_ref": "assert_fixture_5",
+      "adjudication": "CANDIDATE"
+    }
+  ],
+  "cycle_closures": [
+    "assert_fixture_3"
+  ],
+  "truncated": true,
+  "statements_emitted": [
+    "flowchart",
+    "subgraph",
+    "end",
+    "node",
+    "edge",
+    "classDef",
+    "class"
+  ]
+}

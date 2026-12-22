@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "Jotaele44/moneysweep-pr",
-  "source_commit": "7b467ff99a98fa0ea600d9b6b5b62b6b666baa76",
+  "source_commit": "1d40c96faa533fe75f3ac832cd3b223522414d1d",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -53,7 +53,8 @@
       "_WRITE_GUARD",
       "_require_key",
       "dependencies\\s*=",
-      "_require_local_request"
+      "_require_local_request",
+      "Depends\\(\\s*require_loopback\\s*\\)"
     ],
     "explicit_public_mutations": []
   },
@@ -865,7 +866,12 @@
     }
   },
   "certification": {
-    "state": "PASS",
-    "material_residue": []
+    "state": "OPEN",
+    "material_residue": [
+      "Backend classification: GET /leaderboards/categories, /leaderboards/top, /leaderboards/history, /leaderboards/movers, /leaderboards/signals and /leaderboards/entity/{entity_id} are neither bound to a GUI workflow nor classified as intentional backend-only (UNCLASSIFIED_BACKEND x6).",
+      "GUI controls: dashboard/src/components/GridCellProfile.jsx:54 (Retry) and dashboard/src/components/ProgramTimeline.jsx:60 and :79 (unlabeled controls) are classified PARTIALLY_WIRED and have no gui_only_allowlist justification (GUI_ONLY_UNJUSTIFIED x3).",
+      "State claims: ten high-strength GUI state strings (\"LIVE\" x5, \"BPOP - Popular, Inc. (certified)\", the certified-ownership headline and three descriptive pipeline and binding statements) have no declared backend predicate in state_claims (UNDECLARED_STATE_CLAIM x10).",
+      "Runtime evidence: the data, identity, geometry and device dimensions cite scripts/check_gui_parity.py, a static capability check; no runtime receipt (federation.gui-runtime-receipt/1.0) backs them (RUNTIME_RECEIPT_MISSING x4)."
+    ]
   }
 }

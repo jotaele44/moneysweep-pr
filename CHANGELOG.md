@@ -26,6 +26,19 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **Recursive Entity Canvas contracts for the Corporate Intelligence Canvas (proposed).**
+  Contract definition only: no canvas, query adapter, endpoint or renderer is added, and
+  nothing is benchmarked. `docs/adr/ADR_CIC_RECURSIVE_ENTITY_CANVAS.md` records the decision
+  that a nested entity canvas is a bounded projection of the canonical registry, addressed by
+  canonical identity alone, and never a stored per-entity diagram.
+  `docs/CIC_REC_GRAPH_CONTRACT_V1.md` defines the workspace identifier, the projection
+  request and response, the navigation state machine, cycle-safe bounded traversal,
+  invalidation by corpus revision, temporal and filter inheritance, and the recursive Mermaid
+  export with its JSON sidecar. Five schemas are added under `schemas/cic_v1/`, with
+  cross-record checks in `moneysweep/validation/cic_rec_contract.py` and synthetic fixtures
+  and tests in `tests/`. `docs/CIC_CLAUDE_HANDOFF_CONSOLIDATED.md` joins the handoff
+  sections received so far with the REC addendum and lists what is still missing. Existing
+  schemas, data, server and dashboard code are unchanged.
 - **V2 source discovery for foreign agents and intellectual property.** Three candidates are
   added to the not-yet-registered backlog (`reports/financial_source_coverage_gaps.{csv,md}`):
   the Puerto Rico balance-of-payments IP charges, USPTO patent assignments and the DOJ FARA
