@@ -74,9 +74,11 @@ def duplicate_keys(value: Any, path: str = "$") -> list[str]:
             found.extend(duplicate_keys(child, f"{path}.{key}"))
     elif isinstance(value, list):
         for index, child in enumerate(value):
-            label = index
+            label: int | str = index
             if isinstance(child, _Pairs):
-                ident = next((v for k, v in child if k == "id" and isinstance(v, str)), None)
+                ident = next(
+                    (v for k, v in child if k == "id" and isinstance(v, str)), None
+                )
                 if ident:
                     label = f"{index} id={ident}"
             found.extend(duplicate_keys(child, f"{path}[{label}]"))
@@ -87,7 +89,8 @@ def check_json(text: str) -> list[tuple[int, str]]:
     try:
         doc = _load_pairs(text)
     except json.JSONDecodeError as exc:
-        return [(exc.lineno, f"does not parse: {exc.msg} (line {exc.lineno}, column {exc.colno})")]
+        where = f"line {exc.lineno}, column {exc.colno}"
+        return [(exc.lineno, f"does not parse: {exc.msg} ({where})")]
     return [(1, message) for message in duplicate_keys(doc)]
 
 
@@ -159,7 +162,9 @@ def main(argv: list[str] | None = None) -> int:
             if annotate:
                 print(f"::error file={name},line={lineno}::{message}")
     if problems:
-        print(f"MERGE_INTEGRITY_FAIL {problems} problem(s) in {len(files)} tracked files")
+        print(
+            f"MERGE_INTEGRITY_FAIL {problems} problem(s) in {len(files)} tracked files"
+        )
         return 1
     print(f"MERGE_INTEGRITY_PASS {len(files)} tracked files")
     return 0
