@@ -15,7 +15,7 @@ jobs:
   drift:
     runs-on: ubuntu-latest
     env:
-      PRII_TEMPLATE_REF: 30967c9bfdad7a89d5f8f7bdd03f4baddcdd4b99
+      PRII_TEMPLATE_REF: 3c9e6fcf47636b84d68e3630d200a0e9e69b4298
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch pinned canonical templates outside workspace
