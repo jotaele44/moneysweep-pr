@@ -1,5 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d15" for="edge" attr.name="synthetic" attr.type="boolean"/>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d18" for="edge" attr.name="flow_amount_state" attr.type="string"/>
+<key id="d17" for="edge" attr.name="transaction_type" attr.type="string"/>
+<key id="d16" for="edge" attr.name="flow_type" attr.type="string"/>
+<key id="d15" for="edge" attr.name="synthetic" attr.type="boolean"/>
 <key id="d14" for="edge" attr.name="lineage" attr.type="string"/>
 <key id="d13" for="edge" attr.name="confidence" attr.type="double"/>
 <key id="d12" for="edge" attr.name="geo_resolution_reason" attr.type="string"/>
@@ -66,6 +69,9 @@
   <data key="d13">0.97</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:ACME CONSTRUCTION INC." target="municipality:72127" id="loc-CT-0003">
   <data key="d2">located_in</data>
@@ -82,6 +88,9 @@
   <data key="d13">0.97</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:ACME CONSTRUCTION INC." target="entity:FEDERAL EMERGENCY MANAGEMENT AGENCY" id="fin-CT-0001">
   <data key="d2">received_award_from</data>
@@ -98,6 +107,9 @@
   <data key="d13">0.97</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:ACME CONSTRUCTION INC." target="entity:FEDERAL EMERGENCY MANAGEMENT AGENCY" id="fin-CT-0003">
   <data key="d2">received_award_from</data>
@@ -114,6 +126,9 @@
   <data key="d13">0.97</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:CARIBBEAN BUILDERS LLC" target="municipality:72113" id="loc-CT-0002">
   <data key="d2">located_in</data>
@@ -130,6 +145,9 @@
   <data key="d13">0.8</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:CARIBBEAN BUILDERS LLC" target="entity:DEPARTMENT OF DEFENSE" id="fin-CT-0002">
   <data key="d2">received_award_from</data>
@@ -146,6 +164,9 @@
   <data key="d13">0.8</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:GHOST CORP" target="entity:FEDERAL EMERGENCY MANAGEMENT AGENCY" id="fin-CT-0004">
   <data key="d2">received_award_from</data>
@@ -162,6 +183,9 @@
   <data key="d13">0.0</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:ACME123UEI" target="municipality:72127" id="loc-FL-0001">
   <data key="d2">located_in</data>
@@ -178,9 +202,12 @@
   <data key="d13">0.95</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16"></data>
+  <data key="d17"></data>
+  <data key="d18"></data>
 </edge>
 <edge source="entity:ACME123UEI" target="entity:FEDERAL EMERGENCY MANAGEMENT AGENCY" id="fin-FL-0001">
-  <data key="d2">received_payment_from</data>
+  <data key="d2"></data>
   <data key="d3">usaspending_prime</data>
   <data key="d4">usaspending_prime</data>
   <data key="d5"></data>
@@ -194,9 +221,12 @@
   <data key="d13">0.95</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16">MONEY_PAYMENT</data>
+  <data key="d17">received_payment_from</data>
+  <data key="d18">EXACT</data>
 </edge>
 <edge source="entity:CARIB456UEI" target="entity:DEPARTMENT OF DEFENSE" id="fin-FL-0002">
-  <data key="d2">received_payment_from</data>
+  <data key="d2"></data>
   <data key="d3">fpds_report_builder</data>
   <data key="d4">fpds_report_builder</data>
   <data key="d5"></data>
@@ -210,5 +240,8 @@
   <data key="d13">0.0</data>
   <data key="d14">{"extraction_method": "row_level_contract_finance", "producer_phase": "RCF_GEO_REASONING", "producer_script": "scripts/run_contract_finance_geo_reasoning.py", "source_inputs": ["tests/fixtures/sample_master_inputs/contracts_master.csv", "tests/fixtures/sample_master_inputs/financial_flows_master.csv"]}</data>
   <data key="d15">False</data>
+  <data key="d16">MONEY_PAYMENT</data>
+  <data key="d17">received_payment_from</data>
+  <data key="d18">EXACT</data>
 </edge>
 </graph></graphml>
