@@ -121,9 +121,6 @@
     "received_award_from": [
       "scripts/run_contract_finance_geo_reasoning.py"
     ],
-    "received_payment_from": [
-      "scripts/run_contract_finance_geo_reasoning.py"
-    ],
     "related_to": [
       "scripts/build_export_streams.py"
     ],
@@ -332,7 +329,6 @@
     "MONEY_PAYMENT": {
       "family": "MONEY_FLOW",
       "terms": [
-        "code:received_payment_from",
         "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:DISBURSES_TO",
         "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:PAYS",
         "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES:RECEIVES"
@@ -505,11 +501,11 @@
     "scripts/run_contract_finance_geo_reasoning.py:relationship_type",
     "scripts/source_intake_tranche_b.py:relationship_type"
   ],
-  "inverse_mappings": 29,
+  "inverse_mappings": 28,
   "match_counts": {
     "BROADER": 3,
     "CONFLICT": 1,
-    "EXACT": 91,
+    "EXACT": 90,
     "NARROWER": 50,
     "UNMAPPED": 4
   },
@@ -520,7 +516,6 @@
     "code:OPPOSED",
     "code:SUPPORTED",
     "code:funded_at",
-    "code:received_payment_from",
     "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO",
     "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE",
     "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
@@ -1827,15 +1822,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "MONEY_PAYMENT",
-      "family": "MONEY_FLOW",
-      "inverse": true,
-      "match": "EXACT",
-      "note": "",
-      "term": "received_payment_from",
-      "vocabulary": "code"
-    },
-    {
       "concept": null,
       "family": null,
       "inverse": false,
@@ -1896,7 +1882,7 @@
     "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
     "MONEY_LENDING": 1,
-    "MONEY_PAYMENT": 4,
+    "MONEY_PAYMENT": 3,
     "MONEY_REIMBURSEMENT": 1,
     "MONEY_REVENUE_ALLOCATION": 1,
     "MONEY_REVENUE_COLLECTION": 1,
@@ -1918,12 +1904,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 149,
-  "terms_total": 149,
+  "terms_mapped": 148,
+  "terms_total": 148,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 44,
+    "code": 43,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 16,
@@ -1951,7 +1937,7 @@
     "scripts/network_graph.py": 4,
     "scripts/ngo_integration.py": 4,
     "scripts/prepare_uploaded_masters.py": 3,
-    "scripts/run_contract_finance_geo_reasoning.py": 3
+    "scripts/run_contract_finance_geo_reasoning.py": 2
   },
   "write_time_violations": []
 }
