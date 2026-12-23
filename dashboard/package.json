@@ -26,7 +26,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
-    "@pr-federation/react": "https://github.com/jotaele44/thehub-pr/releases/download/federation-design-v0.4.1/pr-federation-react-0.4.1.tgz",
+    "@pr-federation/react": "https://github.com/jotaele44/thehub-pr/releases/download/federation-design-v0.6.0-rc.2/pr-federation-react-0.6.0-rc.2.tgz",
     "@radix-ui/react-dialog": "^1.3.1",
     "@radix-ui/react-select": "^2.4.1",
     "@radix-ui/react-slot": "^1.5.0",
