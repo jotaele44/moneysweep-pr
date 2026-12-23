@@ -180,10 +180,12 @@ Minimum current gates:
 `ngo_asset_edges.csv` links funded NGOs to infrastructure assets/projects. An NGO
 is asset-linked when one of its funding edges resolves to a known asset/project id
 found in the award sources, the execution-chain master, or the FEMA PA master —
-either by award id (`evidence_class=award_id_match`, confidence 80) or by
-normalized recipient name + municipality (`evidence_class=name_muni_match`,
-confidence 55). The 78-municipality matrix's `ngo_count_asset_linked` is populated
-from these edges.
+either by award id (`relationship_type=executes`, `evidence_class=award_id_match`,
+confidence 80) or by normalized recipient name + municipality
+(`relationship_type=candidate_executes`, `evidence_class=name_muni_match`,
+confidence 55). A name match is a lead for review, not evidence that money moved
+or that the NGO executes the asset; it was called `funded_at` before 2026-12-22.
+The 78-municipality matrix's `ngo_count_asset_linked` is populated from these edges.
 
 ## Fiscal Sponsor Edges
 
