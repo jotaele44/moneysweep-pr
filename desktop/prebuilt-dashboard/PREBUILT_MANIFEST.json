@@ -3,53 +3,53 @@
   "build_env": {
     "VITE_API_BASE": ""
   },
-  "bundle_tree_sha256": "b221c34923f134c85417442f985d6cb88d643dd31b5edc174ef73f506bc617ae",
+  "bundle_tree_sha256": "704f25894d89ea0fe5334fa9f9ee457639e3a87a97b02e2c18f6550987b34589",
   "file_count": 22,
   "files": [
     {
-      "bytes": 90049,
-      "path": "assets/index-BoHJDKjw.css",
-      "sha256": "25e7806cd5bde3ad678fef6de8b3ac4f4ce06639059d6a5a0c2a2ed904cdf8a5"
+      "bytes": 963151,
+      "path": "assets/index-CHmV4E-x.js",
+      "sha256": "858288ad0d979468e72d519b1ab61aa0efffa7d98a31345dd348b864e76df4fc"
     },
     {
-      "bytes": 961067,
-      "path": "assets/index-BvJbdvd-.js",
-      "sha256": "6b5eb624d65d9c72beba7358bad6c735a9a56ec37fb8c0b78d5642f73190297d"
+      "bytes": 90195,
+      "path": "assets/index-DndIkAdG.css",
+      "sha256": "e24c24f575dd7d4861031f2565ee4b09d6b77e2dd2c8338f9d638902c9d28c7b"
     },
     {
-      "bytes": 25960,
-      "path": "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
-      "sha256": "ca157063339ac4ad418f214f3abfed119b0798ab4d377386ce5c9e5a7a435ebd"
+      "bytes": 25988,
+      "path": "assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2",
+      "sha256": "3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe"
     },
     {
-      "bytes": 18748,
-      "path": "assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
-      "sha256": "71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075"
+      "bytes": 18780,
+      "path": "assets/inter-cyrillic-wght-normal-2agz58b6.woff2",
+      "sha256": "1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c"
     },
     {
-      "bytes": 11232,
-      "path": "assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
-      "sha256": "6e9e020a25f9b56d418f2c085b1d3c09725a4da23fe693a5b463064606732190"
+      "bytes": 11332,
+      "path": "assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2",
+      "sha256": "9f4d457df581f97116a801ebbb317f42fd18c15362ac63622dcd783d757de798"
     },
     {
-      "bytes": 18996,
-      "path": "assets/inter-greek-wght-normal-CkhJZR-_.woff2",
-      "sha256": "1be3448e292fbf05ffe176fe1e43f135013d50b1e7d324ad1a558f623d3bb6f6"
+      "bytes": 18908,
+      "path": "assets/inter-greek-wght-normal-Cya7PFu9.woff2",
+      "sha256": "3200c2fa36ae1ea9bf3090889e9c3fb97cab4422df551400eb46c2dca3c93ae3"
     },
     {
-      "bytes": 85068,
-      "path": "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
-      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956"
+      "bytes": 85164,
+      "path": "assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2",
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110"
     },
     {
-      "bytes": 48256,
-      "path": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
-      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+      "bytes": 48368,
+      "path": "assets/inter-latin-wght-normal-B-_oQOMI.woff2",
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
     },
     {
-      "bytes": 10252,
-      "path": "assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
-      "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2"
+      "bytes": 10300,
+      "path": "assets/inter-vietnamese-wght-normal-DhWuCktV.woff2",
+      "sha256": "b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be"
     },
     {
       "bytes": 5328,
@@ -114,15 +114,15 @@
     {
       "bytes": 3865,
       "path": "index.html",
-      "sha256": "0faf28253dddfbba667fe199197e9d499b8018b296c13dda1e8bcb520c1a2835"
+      "sha256": "ce41ab4eb48e8c7236cb539e08f9306bac91ab3bca3445fb9e9f608e253c1bf3"
     }
   ],
-  "generated_at": "2026-12-16T01:13:19Z",
+  "generated_at": "2026-12-23T17:28:33Z",
   "generated_by": {
     "node": "v22.23.5",
     "npm": "10.9.9"
   },
   "schema_version": "moneysweep_prebuilt_dashboard_v1",
-  "source_fingerprint": "a08870c34b5eb9c6802ebd0b3efc219c58b1e97331ed675ca4f5cedb09d01195",
-  "total_bytes": 1761602
+  "source_fingerprint": "3a28a354cab1dde0161188d9b77de052815dd12774bca667b34c15c2367a9e48",
+  "total_bytes": 1764160
 }
