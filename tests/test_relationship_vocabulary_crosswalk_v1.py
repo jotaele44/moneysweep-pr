@@ -138,13 +138,24 @@ def test_registry_is_where_the_docs_say():
         ("code", "operates", False),  # right concept, wrong spelling
         ("code", "award", False),
         ("code", "related_to", False),  # UNMAPPED
-        ("code", "funded_at", False),  # CONFLICT
+        ("code", "candidate_executes", False),  # NARROWER
         ("schemas/entity_parent_map.schema.json", "SUBSIDIARY_OF", False),  # inverse
         ("code", "NOT_A_TERM", False),
     ],
 )
 def test_canonical_spelling(crosswalk, vocabulary, term, expected):
     assert is_canonical(crosswalk, vocabulary, term) is expected
+
+
+def test_no_mapping_is_a_conflict(crosswalk):
+    # funded_at was the last CONFLICT; it became candidate_executes on 2026-12-22.
+    conflicts = [
+        f"{vocabulary}:{term}"
+        for vocabulary, terms in crosswalk["mappings"].items()
+        for term, mapping in terms.items()
+        if mapping.get("match") == "CONFLICT"
+    ]
+    assert conflicts == []
 
 
 def test_current_write_sites_are_all_excepted(inventory, crosswalk):
