@@ -98,6 +98,7 @@ def materialization_app():
         ("POST", "/materialization/offline/upload"),
         ("POST", "/materialization/offline/some-source/run"),
         ("POST", "/materialization/api/run"),
+        ("POST", "/materialization/hud-drgr/audits"),
     ],
 )
 def test_materialization_routes_reject_nonloopback_client(materialization_app, method, path):
