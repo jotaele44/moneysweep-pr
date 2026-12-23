@@ -77,6 +77,15 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+- **NGO name-match asset edges renamed `candidate_executes`; scope §14 step 3 complete.**
+  `scripts/ngo_integration.py` wrote a name-and-municipality match (confidence 55) as
+  `funded_at`, asserting money moved on the strength of a name match. It now writes
+  `candidate_executes`, which the crosswalk maps to `PERFORMS_WORK_ON` (NARROWER); the
+  award-id match stays `executes`. This removes the crosswalk's last CONFLICT. The only reader
+  (`influence_graph_builder.py`) types every asset edge `executes_project`, so no graph output
+  changes; a consumer that filtered `ngo_asset_edges.csv` on `funded_at` must read
+  `candidate_executes`. `FUNDED_BY` in `build_edges.py` is recorded as a frozen `canonical_v1`
+  exception: a program link with no observed transfer, to be modelled as a flow in canonical_v2.
 - **Contract-finance payment edges are flow-marked (scope §14 step 3).**
   `scripts/run_contract_finance_geo_reasoning.py` writes each transaction's recipient-to-agency
   edge with an empty `relationship_type`, `flow_type` `MONEY_PAYMENT` and `transaction_type`
