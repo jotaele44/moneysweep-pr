@@ -638,6 +638,12 @@ mappings:
       concept: PARENT_OF
       match: EXACT
       inverse: true
+    candidate_executes:
+      concept: PERFORMS_WORK_ON
+      match: NARROWER
+      note: ngo_integration.py emits this from a name-and-municipality match (confidence 55).
+        It is a candidate link for review, not an observed execution or funding flow. Renamed
+        from funded_at on 2026-12-22.
     executes:
       concept: PERFORMS_WORK_ON
       match: EXACT
@@ -647,11 +653,6 @@ mappings:
     fiscal_sponsor_of:
       concept: FISCAL_SPONSOR_OF
       match: EXACT
-    funded_at:
-      concept: MONEY_FUNDING
-      match: CONFLICT
-      note: ngo_integration.py asserts this money flow from a name-and-municipality match (confidence
-        55). A name match is discovery, not evidence of funding.
     group_exemption:
       concept: AFFILIATED_WITH
       match: NARROWER
@@ -678,10 +679,6 @@ mappings:
       match: EXACT
     received_award_from:
       concept: AWARDS
-      match: EXACT
-      inverse: true
-    received_payment_from:
-      concept: MONEY_PAYMENT
       match: EXACT
       inverse: true
     related_to:
@@ -739,7 +736,7 @@ dynamic_sites:
     note: Literal terms passed to the local emit() helpers are inventoried under code.
   scripts/run_contract_finance_geo_reasoning.py:relationship_type:
     draws_from: code
-    note: Literal received_award_from, received_payment_from and located_in are inventoried under code.
+    note: Literal received_award_from and located_in are inventoried under code. Payment edges are flow-marked (transaction_type received_payment_from), not relationship edges.
   scripts/source_intake_tranche_b.py:relationship_type:
     draws_from: data
     note: A column-alias list for intake parsing, not a relationship term.
@@ -756,6 +753,15 @@ write_time_exceptions:
   # through moneysweep/entity_network/money_flow_rows.py and left this list.
   # 2026-12-17: influence-graph contributes_to, funds_asset and funds_ngo became flow-marked
   # rows (transaction_type, not edge_type) and left this list.
+  # 2026-12-17: contract-finance geo-reasoning received_payment_from became a flow-marked graph
+  # edge (flow_type MONEY_PAYMENT, empty relationship_type) and left this list.
+  # 2026-12-22: ngo_integration.py funded_at was renamed candidate_executes (PERFORMS_WORK_ON,
+  # NARROWER). A name-and-municipality match never showed money moving, so it is no longer a
+  # money term; it stays listed here because it is still non-canonical.
+  # 2026-12-22: FUNDED_BY (scripts/build_edges.py, canonical_v1 and schema spellings) is kept as
+  # a frozen canonical_v1 exception. It links a project to a funding program from the
+  # funding-links seed with no observed transfer or amount, so it has no MoneyFlowObservation
+  # to become. Modelling it as a flow is a canonical_v2 lead.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -882,8 +888,8 @@ write_time_exceptions:
   - operates
   scripts/ngo_integration.py:
   - declared_fiscal_sponsor
+  - candidate_executes
   - executes
-  - funded_at
   - group_exemption
   scripts/prepare_uploaded_masters.py:
   - award_recipient
@@ -892,4 +898,3 @@ write_time_exceptions:
   scripts/run_contract_finance_geo_reasoning.py:
   - located_in
   - received_award_from
-  - received_payment_from
