@@ -177,6 +177,7 @@
           "dashboard/src/lib/api.js",
           "dashboard/src/pages/Dashboard.jsx",
           "dashboard/src/components/ContractsTable.jsx",
+          "dashboard/src/components/SortHead.jsx",
           "dashboard/src/components/EntitiesTable.jsx",
           "dashboard/src/components/RelationshipGraph.jsx",
           "dashboard/src/components/MunicipalityAggregates.jsx",
@@ -195,6 +196,7 @@
         ],
         "contract": [
           "dashboard/tests/federation-pilot.test.mjs",
+          "dashboard/src/components/SortHead.test.jsx",
           "tests/test_gui_parity.py"
         ],
         "e2e": [
