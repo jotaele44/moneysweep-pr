@@ -29,7 +29,8 @@ test("Ownership tab reaches the real certified-scope backend boundary", async ({
   await expect(page.getByLabel("Ownership issuer")).toHaveValue("BPOP");
 
   if (bpop.status() === 503) {
-    await expect(page.getByText("Couldn’t reach the backend")).toBeVisible();
+    const expectedTitle = status.certificationState === "NOT_MOUNTED" ? "Ownership dataset not mounted" : status.available === false ? "Ownership dataset unresolved" : "Ownership data unavailable";
+    await expect(page.getByText(expectedTitle, { exact: true })).toBeVisible();
   } else {
     await expect(page.getByText("Certification scope")).toBeVisible();
   }
@@ -42,3 +43,23 @@ test("OFG and EVTC are discoverable only as disabled regression controls", async
   await expect(selector.locator('option[value="EVTC"]')).toBeDisabled();
   await expect(selector.locator('option[value="BPOP"]')).toBeEnabled();
 });
+
+for (const width of [390, 1440]) {
+  test(`ownership copy reflects the actual unmounted scope (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const statusResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/deep-dive/ownership/status' && response.status() === 200)
+    await page.goto('/?tab=ownership', { waitUntil: 'domcontentloaded' })
+    const status = await (await statusResponse).json()
+    await expect(page.locator('header')).not.toContainText('certified ownership')
+    await expect(page.getByLabel('Ownership issuer').locator('option[value="BPOP"]')).toHaveText('BPOP — Popular, Inc.')
+    if (!status.available) {
+      await expect(page.getByTestId('ownership-dataset-state')).toHaveText(status.certificationState === 'NOT_MOUNTED' ? 'Not mounted' : 'Unresolved')
+      const statusRetry = page.waitForResponse((response) => new URL(response.url()).pathname === '/deep-dive/ownership/status' && response.status() === 200)
+      const detailRetry = page.waitForResponse((response) => new URL(response.url()).pathname === '/deep-dive/ownership/BPOP')
+      await page.getByRole('button', { name: 'Retry', exact: true }).click()
+      expect((await (await statusRetry).json()).available).toBe(false)
+      expect((await detailRetry).status()).toBe(503)
+    }
+    await expect(page.getByText(/Provider equivalence:/)).toContainText('OPEN')
+  })
+}

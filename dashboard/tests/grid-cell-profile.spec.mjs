@@ -138,3 +138,64 @@ for (const width of [390, 1440]) {
     expect(failures, failures.join("\n")).toEqual([]);
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`explicit Retry replays the same read with real backend recovery (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    // Inject a deterministic transport failure, then let Retry call the real
+    // read-only API. Never substitute a fabricated valid Cell_Profile.
+    let calls = 0
+    const paths = []
+    const methods = []
+    await page.route(`**${PROFILE_PATH}**`, async (route) => {
+      calls++
+      paths.push(new URL(route.request().url()).pathname)
+      methods.push(route.request().method())
+      if (calls === 1) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'controlled QA failure' }) })
+      return route.continue()
+    })
+    await openGridCells(page)
+    await page.getByLabel('Cell ID').fill(CELL)
+    await page.getByRole('button', { name: 'Read profile' }).click()
+    const retry = page.getByTestId('grid-profile-error').getByRole('button', { name: 'Retry' })
+    await expect(retry).toBeVisible()
+    const response = page.waitForResponse((r) => new URL(r.url()).pathname.startsWith(PROFILE_PATH) && r.status() === 200)
+    await retry.focus()
+    await page.keyboard.press('Enter')
+    const body = await (await response).json()
+    expect(body).toMatchObject({ Cell_ID: CELL, Data_State: 'NO_DATA', Profile_Storage_State: 'NOT_CONFIGURED' })
+    await expect(page.getByTestId('grid-profile-explanation')).toContainText('not a verified zero')
+    await expect(page.getByTestId('grid-profile-error')).toHaveCount(0)
+    expect(calls).toBe(2)
+    expect(paths[0]).toBe(paths[1])
+    expect(methods).toEqual(['GET', 'GET'])
+  })
+}
+
+test('identity Retry replays the same pinned identity read after controlled failure', async ({ page }) => {
+  let calls = 0
+  const paths = []
+  const methods = []
+  await page.route('**/api/grid/v2/identity/L1', async (route) => {
+    calls++
+    paths.push(new URL(route.request().url()).pathname)
+    methods.push(route.request().method())
+    // The shared query client retries once automatically, then shows a manual Retry.
+    if (calls <= 2) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'controlled identity QA failure' }) })
+    return route.continue()
+  })
+  await page.goto('/?tab=grid-cells')
+  const retry = page.getByTestId('grid-identity-error').getByRole('button', { name: 'Retry' })
+  await expect(retry).toBeVisible()
+  expect(calls).toBe(2)
+  const response = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/grid/v2/identity/L1' && r.status() === 200)
+  await retry.click()
+  const identity = await (await response).json()
+  expect(identity.Grid_Identity).toMatchObject({ Grid_ID: 'PR_GRID_GEOGRAPHIC_V2', Grid_Level: 'L1' })
+  expect(identity.Geometry_Included).toBe(false)
+  await expect(page.getByTestId('grid-identity-error')).toHaveCount(0)
+  await expect(page.getByTestId('grid-identity-grid')).toBeVisible()
+  expect(calls).toBe(3)
+  expect(new Set(paths).size).toBe(1)
+  expect(methods).toEqual(['GET', 'GET', 'GET'])
+})

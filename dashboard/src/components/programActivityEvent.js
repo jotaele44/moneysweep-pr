@@ -2,7 +2,12 @@ export const PROGRAM_ACTIVITY_EVENT_VERSION = "PROGRAM_ACTIVITY_EVENT/v1";
 
 const STORAGE_PREFIX = "federation.programActivity.v1.";
 const PRIORITY = { NOW: 0, NEXT: 1, QUEUED: 2, BLOCKED: 3 };
-const validRoute = (value) => !value || (/^\/(?!\/)/.test(value) && !value.includes("://"));
+const validRoute = (value) => value == null || value === "" || (
+  typeof value === "string" &&
+  value.startsWith("/") && !value.startsWith("//") &&
+  !value.includes("://") && !value.includes("\\") &&
+  !Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+);
 const validIso = (value) => value == null || (typeof value === "string" && Number.isFinite(Date.parse(value)));
 
 function canonical(value) {

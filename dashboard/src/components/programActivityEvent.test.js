@@ -36,3 +36,15 @@ describe("PROGRAM_ACTIVITY_EVENT/v1",()=>{
     expect(mergeProgramActivity("app",[],[],0)).toEqual([]);
   });
 });
+
+it('rejects malformed route values and path escapes without dropping valid internal events', () => {
+  const malformed = ["/\\outside.example", "/\n/outside.example", "//outside.example", "https://outside.example", 42, { to: "/" }]
+  for (const canonicalRoute of malformed) {
+    let raw = JSON.stringify([event({ canonicalRoute })])
+    const storage = { getItem: () => raw }
+    expect(readLiveProgramActivity("app", storage)).toEqual([])
+    expect(() => appendProgramActivityEvent(event({ canonicalRoute }), storage)).toThrow(/INVALID_PROGRAM_ACTIVITY_EVENT:canonicalRoute/)
+  }
+  const rows = [event({ canonicalRoute: "/?tab=entities" }), event({ eventId: "bad", canonicalRoute: "/\\outside.example" })]
+  expect(readLiveProgramActivity("app", { getItem: () => JSON.stringify(rows) })).toEqual([rows[0]])
+})

@@ -53,7 +53,7 @@ export default function Dashboard() {
         <img src={brandMark} alt="" aria-hidden="true" className="h-6 w-6 rounded-md" />
         <div className={styles.brandCopy}>
           <h1 className="text-sm font-semibold leading-none text-foreground">MoneySweep PR</h1>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">Puerto Rico public-money contracts, entities, campaign finance &amp; certified ownership</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">Puerto Rico public-money contracts, entities, campaign finance &amp; ownership analysis</p>
         </div>
       </header>
 
