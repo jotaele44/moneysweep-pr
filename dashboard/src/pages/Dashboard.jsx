@@ -15,6 +15,7 @@ import OwnershipDeepDive from '@/components/OwnershipDeepDive'
 import GridCellProfile from '@/components/GridCellProfile'
 import ProgramTimeline from '@/components/ProgramTimeline'
 import brandMark from "@/assets/icon-64.png?inline";
+import DashboardBrand from "@/components/DashboardBrand.js"
 import { scrollRegion } from '@/lib/scrollRegion'
 
 const PROGRAM_TIMELINE = [
@@ -50,11 +51,7 @@ export default function Dashboard() {
   return (
     <div className={`zip-surface zip-money ${styles.appShell}`}>
       <header className={styles.header}>
-        <img src={brandMark} alt="" aria-hidden="true" className="h-6 w-6 rounded-md" />
-        <div className={styles.brandCopy}>
-          <h1 className="text-sm font-semibold leading-none text-foreground">MoneySweep PR</h1>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">Puerto Rico public-money contracts, entities, campaign finance &amp; certified ownership</p>
-        </div>
+        <DashboardBrand brandMark={brandMark} brandCopyClass={styles.brandCopy} onHome={() => setTab('contracts')} />
       </header>
 
       <StatsBar />
