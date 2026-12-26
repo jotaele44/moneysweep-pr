@@ -1,3 +1,4 @@
+import { federationOffline } from './offline/vite-offline.mjs';
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -14,6 +15,7 @@ const offline = process.env.VITE_OFFLINE === '1'
 export default defineConfig({
   logLevel: 'error',
   base: offline ? './' : '/',
+  plugins: [react(), ...(!offline ? [federationOffline({ appId: 'moneysweep-pr' })] : []), ...(offline ? [viteSingleFile()] : [])],
   plugins: [tailwindcss(), react(), ...(offline ? [inlineSingleFile()] : [])],
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
