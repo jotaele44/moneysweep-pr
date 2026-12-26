@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "Jotaele44/moneysweep-pr",
-  "source_commit": "b097fe43e23cfee88447a68cebc9509528ae14d8",
+  "source_commit": "5877e76b5c0cffa037a762c04a2b1698f0e7a266",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -454,6 +454,38 @@
         "dashboard/src/components/SortHead.test.jsx",
         "dashboard/src/lib/use-sortable.js"
       ]
+    },
+    {
+      "pattern": "^dashboard/src/components/GridCellProfile\\.jsx:54:Retry$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Local retry control on the existing already-bound Grid V2 GET queries, not a separate backend workflow: IdentityPanel and ProfilePanel pass their query.refetch callbacks to FailClosed. Controlled 503 injections followed by real same-path GET recovery proved both identity and profile, including NOT_CONFIGURED / NO_DATA rather than a fabricated zero. No write or unbound endpoint exemption.",
+      "evidence": [
+        "dashboard/src/components/GridCellProfile.jsx:49-80",
+        "dashboard/src/lib/hooks.js:57-72",
+        "dashboard/tests/grid-cell-profile.spec.mjs"
+      ]
+    },
+    {
+      "pattern": "^dashboard/src/components/ProgramTimeline\\.jsx:60:unlabeled-control$",
+      "classification": "INTERNAL_NAVIGATION",
+      "rationale": "React Router Link renders the event title for a validated internal path only. Malformed types, external/network paths, backslashes and control characters are rejected; actual browser verified title link and keyboard navigation to Entities on the canonical dashboard route. No claim that arbitrary internal routes exist; no distinct API invocation.",
+      "evidence": [
+        "dashboard/src/components/ProgramTimeline.jsx:60",
+        "dashboard/src/components/programActivityEvent.js:5-10",
+        "dashboard/src/components/programActivityEvent.test.js",
+        "dashboard/tests/gui-parity.spec.mjs"
+      ]
+    },
+    {
+      "pattern": "^dashboard/src/components/ProgramTimeline\\.jsx:79:unlabeled-control$",
+      "classification": "INTERNAL_NAVIGATION",
+      "rationale": "Upcoming queue uses the same validated event title and canonical internal route as the timeline. Actual synthetic event browser test verified pointer navigation to the Entities tab and malformed event rejection; no distinct backend endpoint or arbitrary-target certification.",
+      "evidence": [
+        "dashboard/src/components/ProgramTimeline.jsx:79",
+        "dashboard/src/components/programActivityEvent.js:5-10",
+        "dashboard/src/components/programActivityEvent.test.js",
+        "dashboard/tests/gui-parity.spec.mjs"
+      ]
     }
   ],
   "state_claims": [
@@ -886,6 +918,17 @@
         "dashboard/src/pages/Dashboard.jsx:22",
         "dashboard/src/components/programActivityEvent.js:16-34"
       ]
+    },
+    {
+      "claim_id": "money-ownership-unavailable",
+      "frontend_pattern": "^No current ownership result is available\\. Retry to check the dataset and its evidence\\.$",
+      "backend_predicate": "Ownership-specific negative display condition: QueryBoundary renders errorDescription only for isError && empty, where OwnershipDeepDive sets isEmpty to absence of observations. The error result is not a claim of source nonexistence or certification; Retry refreshes both status and detail. Confirmed NOT_MOUNTED has a distinct status/description.",
+      "evidence": [
+        "dashboard/src/components/OwnershipDeepDive.jsx:63-71",
+        "dashboard/src/components/QueryBoundary.jsx:161-178",
+        "server/backend/ownership_api.py:36-95",
+        "dashboard/tests/ownership-deep-dive.spec.mjs"
+      ]
     }
   ],
   "runtime_evidence": {
@@ -921,10 +964,8 @@
   "certification": {
     "state": "OPEN",
     "material_residue": [
-      "Bounded source audit at b097fe43: explicit financial leaderboard extension now binds six actual read routes; actual 390/1440 read-only canonical_v1 browser trials confirmed all six endpoints, closed contract accounting and identity-preserving reference-only municipality handoff. No scope-wide runtime PASS claimed.",
-      "GridCellProfile Retry and ProgramTimeline conditional dynamic links require explicit scanner/runtime adjudication; no backend-only or presentation-only exception asserted for Retry.",
-      "BPOP certified option and certified ownership dashboard headline are unconditional UI copy; narrow runtime ownership state and mount semantics must be made explicit rather than allowlisting certification language.",
-      "All four runtime dimensions OPEN pending a complete canonical exact-head runtime receipt, including device coverage; native, source authenticity, full corpus and operational certification remain OPEN."
+      "Bounded source audit and read-only browser qualification: six leaderboard routes, activity link navigation, existing bound Grid V2 identity/profile GET recovery and ownership NOT_MOUNTED response verified. Unconditional ownership certification claims removed; mount state and error distinguish responding backend from unavailable source artifacts. No new data or geometry authority.",
+      "All four runtime dimensions remain OPEN: no complete accepted canonical exact-head receipt. Native/device release, independently certified ownership artifact availability, full corpus authenticity and operational certification remain OPEN."
     ]
   }
 }
