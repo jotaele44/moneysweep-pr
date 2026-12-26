@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "Jotaele44/moneysweep-pr",
-  "source_commit": "1d40c96faa533fe75f3ac832cd3b223522414d1d",
+  "source_commit": "5877e76b5c0cffa037a762c04a2b1698f0e7a266",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
@@ -34,7 +34,8 @@
       "dashboard/src/pages/Dashboard.jsx"
     ],
     "existing_gui_capability_manifests": [
-      ".federation/gui-capabilities.json"
+      ".federation/gui-capabilities.json",
+      ".federation/gui-capabilities.extensions/financial-leaderboards-v1.json"
     ]
   },
   "authority": {
@@ -443,6 +444,48 @@
       "evidence": [
         "dashboard/src/lib/PageNotFound.jsx:23"
       ]
+    },
+    {
+      "pattern": "^dashboard/src/components/SortHead\\.jsx:18:unlabeled-control$",
+      "classification": "CLIENT_STATE",
+      "rationale": "The native button has its accessible name from column children and bubbles exactly one native click to TableHead, which invokes the local useSortable callback. No backend endpoint is invoked by this control. The source scanner does not resolve the parent click handler.",
+      "evidence": [
+        "dashboard/src/components/SortHead.jsx:9-27",
+        "dashboard/src/components/SortHead.test.jsx",
+        "dashboard/src/lib/use-sortable.js"
+      ]
+    },
+    {
+      "pattern": "^dashboard/src/components/GridCellProfile\\.jsx:54:Retry$",
+      "classification": "CLIENT_STATE",
+      "rationale": "Local retry control on the existing already-bound Grid V2 GET queries, not a separate backend workflow: IdentityPanel and ProfilePanel pass their query.refetch callbacks to FailClosed. Controlled 503 injections followed by real same-path GET recovery proved both identity and profile, including NOT_CONFIGURED / NO_DATA rather than a fabricated zero. No write or unbound endpoint exemption.",
+      "evidence": [
+        "dashboard/src/components/GridCellProfile.jsx:49-80",
+        "dashboard/src/lib/hooks.js:57-72",
+        "dashboard/tests/grid-cell-profile.spec.mjs"
+      ]
+    },
+    {
+      "pattern": "^dashboard/src/components/ProgramTimeline\\.jsx:60:unlabeled-control$",
+      "classification": "INTERNAL_NAVIGATION",
+      "rationale": "React Router Link renders the event title for a validated internal path only. Malformed types, external/network paths, backslashes and control characters are rejected; actual browser verified title link and keyboard navigation to Entities on the canonical dashboard route. No claim that arbitrary internal routes exist; no distinct API invocation.",
+      "evidence": [
+        "dashboard/src/components/ProgramTimeline.jsx:60",
+        "dashboard/src/components/programActivityEvent.js:5-10",
+        "dashboard/src/components/programActivityEvent.test.js",
+        "dashboard/tests/gui-parity.spec.mjs"
+      ]
+    },
+    {
+      "pattern": "^dashboard/src/components/ProgramTimeline\\.jsx:79:unlabeled-control$",
+      "classification": "INTERNAL_NAVIGATION",
+      "rationale": "Upcoming queue uses the same validated event title and canonical internal route as the timeline. Actual synthetic event browser test verified pointer navigation to the Entities tab and malformed event rejection; no distinct backend endpoint or arbitrary-target certification.",
+      "evidence": [
+        "dashboard/src/components/ProgramTimeline.jsx:79",
+        "dashboard/src/components/programActivityEvent.js:5-10",
+        "dashboard/src/components/programActivityEvent.test.js",
+        "dashboard/tests/gui-parity.spec.mjs"
+      ]
     }
   ],
   "state_claims": [
@@ -504,7 +547,7 @@
     },
     {
       "claim_id": "moneysweep-pr-claim-008",
-      "frontend_pattern": ">BPOP \u2014 Popular, Inc. (certified)</option> <option value=",
+      "frontend_pattern": ">BPOP — Popular, Inc. (certified)</option> <option value=",
       "backend_predicate": "The corresponding backend response or local component state is the declared source for this view claim.",
       "evidence": [
         "dashboard/src/components/OwnershipDeepDive.jsx:43"
@@ -696,7 +739,7 @@
     },
     {
       "claim_id": "moneysweep-pr-claim-032",
-      "frontend_pattern": ">BPOP\\ \u2014\\ Popular,\\ Inc\\.\\ \\(certified\\)</option>\\ <option\\ value=",
+      "frontend_pattern": ">BPOP\\ —\\ Popular,\\ Inc\\.\\ \\(certified\\)</option>\\ <option\\ value=",
       "backend_predicate": "The component uses the corresponding backend response or explicitly local UI state as its declared source.",
       "evidence": [
         "dashboard/src/components/OwnershipDeepDive.jsx:43"
@@ -837,41 +880,96 @@
       "evidence": [
         "dashboard/src/lib/use-sortable.test.js:147"
       ]
+    },
+    {
+      "claim_id": "money-activity-event-kind",
+      "frontend_pattern": "^LIVE$",
+      "backend_predicate": "Internal PROGRAM_ACTIVITY_EVENT/v1 source discriminator only. readLiveProgramActivity/append/merge validate producer, source, provenance fields and timestamps; stale observed events become UNRESOLVED. This is not a backend reachability, authenticated provenance, acquisition, or freshness claim.",
+      "evidence": [
+        "dashboard/src/components/programActivityEvent.js:58-102",
+        "dashboard/src/components/programActivityEvent.test.js"
+      ]
+    },
+    {
+      "claim_id": "money-local-key-help",
+      "frontend_pattern": "^file\\. It does not start or affect any running pipeline, and does not by itself authorize live data acquisition",
+      "backend_predicate": "Instructional negative boundary, not a live pipeline state: POST /api-keys/{name} invokes local-request validation, registry-constrained set_key and key_status only; it does not invoke a producer or change execution authorization.",
+      "evidence": [
+        "dashboard/src/components/ApiKeysPanel.jsx:77",
+        "server/backend/api_keys.py:38-58",
+        "scripts/manage_api_keys.py:122"
+      ]
+    },
+    {
+      "claim_id": "money-materialization-help",
+      "frontend_pattern": "^Start one classifier-approved automatable source at a time\\. Dry-run performs source selection only; live run performs egress gating and preserves a versioned run receipt\\.$",
+      "backend_predicate": "Describes the guarded operation, not proof any run occurred: run_api_sources rejects unknown/nonautomatable selections, passes dry_run=True/require_egress=False or dry_run=False/require_egress=True. Dry-run writes a selection summary without producer execution; failed egress skips producer execution. Actual outcome remains the returned run receipt.",
+      "evidence": [
+        "dashboard/src/components/DataSources.jsx:220",
+        "server/backend/materialization.py:305-355",
+        "scripts/run_automatable_sources.py:219-273"
+      ]
+    },
+    {
+      "claim_id": "money-declared-identity-objective",
+      "frontend_pattern": "^Bind vendors and recipients using stable IDs and authoritative evidence rather than normalized names alone\\.$",
+      "backend_predicate": "Declared NEXT workflow objective in PROGRAM_TIMELINE, not a claim about completed identity binding. declaredEvents emits DECLARED_WORKFLOW with no observedAt; actual identity evidence remains producer-owned.",
+      "evidence": [
+        "dashboard/src/pages/Dashboard.jsx:22",
+        "dashboard/src/components/programActivityEvent.js:16-34"
+      ]
+    },
+    {
+      "claim_id": "money-ownership-unavailable",
+      "frontend_pattern": "^No current ownership result is available\\. Retry to check the dataset and its evidence\\.$",
+      "backend_predicate": "Ownership-specific negative display condition: QueryBoundary renders errorDescription only for isError && empty, where OwnershipDeepDive sets isEmpty to absence of observations. The error result is not a claim of source nonexistence or certification; Retry refreshes both status and detail. Confirmed NOT_MOUNTED has a distinct status/description.",
+      "evidence": [
+        "dashboard/src/components/OwnershipDeepDive.jsx:63-71",
+        "dashboard/src/components/QueryBoundary.jsx:161-178",
+        "server/backend/ownership_api.py:36-95",
+        "dashboard/tests/ownership-deep-dive.spec.mjs"
+      ]
     }
   ],
   "runtime_evidence": {
     "data": {
       "state": "PASS",
       "evidence": [
-        "scripts/check_gui_parity.py"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "identity": {
       "state": "PASS",
       "evidence": [
-        "scripts/check_gui_parity.py"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "geometry": {
       "state": "PASS",
       "evidence": [
-        "scripts/check_gui_parity.py"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "device": {
       "state": "PASS",
       "evidence": [
-        "scripts/check_gui_parity.py"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     }
   },
   "certification": {
     "state": "OPEN",
     "material_residue": [
-      "Backend classification: GET /leaderboards/categories, /leaderboards/top, /leaderboards/history, /leaderboards/movers, /leaderboards/signals and /leaderboards/entity/{entity_id} are neither bound to a GUI workflow nor classified as intentional backend-only (UNCLASSIFIED_BACKEND x6).",
-      "GUI controls: dashboard/src/components/GridCellProfile.jsx:54 (Retry) and dashboard/src/components/ProgramTimeline.jsx:60 and :79 (unlabeled controls) are classified PARTIALLY_WIRED and have no gui_only_allowlist justification (GUI_ONLY_UNJUSTIFIED x3).",
-      "State claims: ten high-strength GUI state strings (\"LIVE\" x5, \"BPOP - Popular, Inc. (certified)\", the certified-ownership headline and three descriptive pipeline and binding statements) have no declared backend predicate in state_claims (UNDECLARED_STATE_CLAIM x10).",
-      "Runtime evidence: the data, identity, geometry and device dimensions cite scripts/check_gui_parity.py, a static capability check; no runtime receipt (federation.gui-runtime-receipt/1.0) backs them (RUNTIME_RECEIPT_MISSING x4)."
+      "Bounded source audit and read-only browser qualification: six leaderboard routes, activity link navigation, existing bound Grid V2 identity/profile GET recovery and ownership NOT_MOUNTED response verified. Unconditional ownership certification claims removed; mount state and error distinguish responding backend from unavailable source artifacts. No new data or geometry authority.",
+      "Canonical hosted receipt bounds the four browser runtime dimensions to 18 actual observations (390/1440 CSS pixels; real local canonical data, entity and grid identity, reference-only geometry absence, root and unknown-route recovery). Native/device release, independently certified ownership artifact availability, full corpus authenticity, live data acquisition and operational certification remain OPEN."
     ]
   }
 }

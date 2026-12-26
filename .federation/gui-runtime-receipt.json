@@ -1,0 +1,201 @@
+{
+  "schema_version": "federation.gui-runtime-receipt/1.0",
+  "repository": "jotaele44/moneysweep-pr",
+  "subject_commit": "e64e3c3d212c127fe0d0fb341541933d6d2f7a15",
+  "generated_at": "2026-12-26T19:31:14.889Z",
+  "generator": {
+    "tool": "playwright",
+    "version": "1.65.2",
+    "spec": "dashboard/tests/runtime-receipt.spec.mjs",
+    "projects": [
+      "chromium-gui-parity"
+    ]
+  },
+  "run": {
+    "kind": "ci",
+    "url": "https://github.com/jotaele44/moneysweep-pr/actions/runs/51997117723"
+  },
+  "bound_paths": [
+    "dashboard/tests/runtime-receipt.spec.mjs",
+    "dashboard/tests/fixtures/runtime-receipt.mjs",
+    "dashboard/gui-parity.playwright.config.mjs",
+    "dashboard/vite.config.js",
+    "dashboard/package.json",
+    "dashboard/package-lock.json",
+    ".github/workflows/gui-capability-parity.yml",
+    "requirements.txt",
+    "server/backend/requirements.txt",
+    "data",
+    "federation/spatial",
+    "registry/spatial",
+    "schemas",
+    "src",
+    "server/ingestion"
+  ],
+  "dimensions": {
+    "data": {
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "data-leaderboard-390",
+          "kind": "route_backend_data",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Six real read endpoints; canonical accounting, distinct debt metric and visible reconciliation."
+        },
+        {
+          "id": "data-grid-390",
+          "kind": "route_backend_data",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Real pinned grid and unconfigured profile; NO_DATA is not a verified zero."
+        },
+        {
+          "id": "data-leaderboard-1440",
+          "kind": "route_backend_data",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Six real read endpoints; canonical accounting, distinct debt metric and visible reconciliation."
+        },
+        {
+          "id": "data-grid-1440",
+          "kind": "route_backend_data",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Real pinned grid and unconfigured profile; NO_DATA is not a verified zero."
+        }
+      ]
+    },
+    "identity": {
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "identity-entity-390",
+          "kind": "identity_round_trip",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Selected ranking identity equals the real returned detail and displayed ID."
+        },
+        {
+          "id": "identity-cell-390",
+          "kind": "identity_round_trip",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Consumer pin and submitted cell agree with actual API, displayed identity and handoff."
+        },
+        {
+          "id": "identity-entity-1440",
+          "kind": "identity_round_trip",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Selected ranking identity equals the real returned detail and displayed ID."
+        },
+        {
+          "id": "identity-cell-1440",
+          "kind": "identity_round_trip",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Consumer pin and submitted cell agree with actual API, displayed identity and handoff."
+        }
+      ]
+    },
+    "geometry": {
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "geometry-leaderboard-390",
+          "kind": "geometry_absent",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Reference-only municipality handoff; no certified geometry or spatial renderer."
+        },
+        {
+          "id": "geometry-grid-390",
+          "kind": "geometry_absent",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Actual pin and profile exclude geometry; Spiderweb reference only."
+        },
+        {
+          "id": "geometry-fallback-390",
+          "kind": "geometry_absent",
+          "target": "*",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Unknown route renders no spatial geometry."
+        },
+        {
+          "id": "geometry-leaderboard-1440",
+          "kind": "geometry_absent",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Reference-only municipality handoff; no certified geometry or spatial renderer."
+        },
+        {
+          "id": "geometry-grid-1440",
+          "kind": "geometry_absent",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Actual pin and profile exclude geometry; Spiderweb reference only."
+        },
+        {
+          "id": "geometry-fallback-1440",
+          "kind": "geometry_absent",
+          "target": "*",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Unknown route renders no spatial geometry."
+        }
+      ]
+    },
+    "device": {
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "device-home-390",
+          "kind": "device_route",
+          "target": "/",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Root navigation, leaderboard and grid controls usable without horizontal document overflow."
+        },
+        {
+          "id": "device-fallback-390",
+          "kind": "device_route",
+          "target": "*",
+          "outcome": "pass",
+          "device": "mobile_web",
+          "detail": "Unknown route shows 404 and Go Home returns to the dashboard."
+        },
+        {
+          "id": "device-home-1440",
+          "kind": "device_route",
+          "target": "/",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Root navigation, leaderboard and grid controls usable without horizontal document overflow."
+        },
+        {
+          "id": "device-fallback-1440",
+          "kind": "device_route",
+          "target": "*",
+          "outcome": "pass",
+          "device": "desktop",
+          "detail": "Unknown route shows 404 and Go Home returns to the dashboard."
+        }
+      ]
+    }
+  }
+}

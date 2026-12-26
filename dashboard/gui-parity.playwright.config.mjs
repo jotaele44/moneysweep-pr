@@ -28,6 +28,7 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: [
     "gui-parity.spec.mjs",
+    "runtime-receipt.spec.mjs",
     "campaign-finance.spec.mjs",
     "api-keys.spec.mjs",
     "data-sources.spec.mjs",
@@ -41,8 +42,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: process.env.CI
-    ? [["line"], ["html", { outputFolder: "playwright-report/gui-parity", open: "never" }]]
-    : "line",
+    ? [["line"], ["html", { outputFolder: "playwright-report/gui-parity", open: "never" }], ["./tests/fixtures/runtime-receipt.mjs"]]
+    : (process.env.CANONICAL_RUNTIME_RECEIPT === "1" ? [["line"], ["./tests/fixtures/runtime-receipt.mjs"]] : "line"),
   use: {
     baseURL: frontendUrl,
     trace: "retain-on-failure",
