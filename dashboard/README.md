@@ -101,3 +101,18 @@ On the Activity tab, the phase buttons expose the selected filter with
 field has an accessible name independent of its placeholder. Phase and sort
 controls have a minimum 44px target; keyboard activation preserves the same
 filtering and ordering behavior as pointer activation.
+
+### Ownership availability and activity navigation
+
+The ownership issuer menu identifies the issuer without declaring it certified.
+The mount status comes from the read-only status endpoint, while certification
+scope is displayed only from the successful detail result. A confirmed unmounted
+dataset has its own failure message (the backend itself can be online). Retry
+refreshes both status and detail without changing records.
+
+Activity links remain internal navigation: malformed values, external/network
+paths, backslashes and control characters are rejected before rendering links.
+The timeline and upcoming queue support the same canonical dashboard route.
+Grid profile and identity Retry reread their existing bound GET queries; a
+controlled failure is tested against recovery from the real backend, without
+synthesizing a verified zero or geometry.

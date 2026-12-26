@@ -29,6 +29,15 @@ export default function OwnershipDeepDive() {
   const deepDiveQuery = useOwnershipDeepDive(ticker)
   const payload = deepDiveQuery.data
   const latestRows = useMemo(() => payload?.latestObservations ?? [], [payload])
+  // Status describes the mount, never an unconditional certification claim.
+  // Only the successful detailed response can present the certification scope.
+  const datasetState = statusQuery.isError ? 'Unavailable' : statusQuery.data?.available === false
+    ? (statusQuery.data.certificationState === 'NOT_MOUNTED' ? 'Not mounted' : 'Unresolved')
+    : deepDiveQuery.isError
+      ? 'Unavailable'
+      : statusQuery.data?.available === true && payload?.observations?.length
+        ? 'Available'
+        : deepDiveQuery.isSuccess ? 'Unresolved' : 'Checking'
 
   return (
     <div className="flex h-full flex-col">
@@ -41,20 +50,24 @@ export default function OwnershipDeepDive() {
             aria-label="Ownership issuer"
             className="ms-filter-control h-7 rounded-md border border-input bg-background px-2 text-xs"
           >
-            <option value="BPOP">BPOP — Popular, Inc. (certified)</option>
+            <option value="BPOP">BPOP — Popular, Inc.</option>
             <option value="OFG" disabled>OFG — regression only</option>
             <option value="EVTC" disabled>EVTC — regression only</option>
           </select>
         </div>
-        <div className="text-[11px] text-muted-foreground">
-          Provider equivalence: <span className="font-mono">{statusQuery.data?.providerEquivalence ?? 'OPEN'}</span>
+        <div className="text-[11px] text-muted-foreground" role="status">
+          Dataset: <span data-testid="ownership-dataset-state" className="font-mono">{datasetState}</span>
+          {' · '}Provider equivalence: <span className="font-mono">{statusQuery.data?.providerEquivalence ?? 'OPEN'}</span>
         </div>
       </div>
 
       <QueryBoundary
         query={deepDiveQuery}
         isEmpty={(data) => !data?.observations?.length}
-        emptyLabel="Certified ownership dataset is not mounted"
+        emptyLabel="Ownership dataset is not mounted"
+        errorTitle={datasetState === 'Not mounted' ? 'Ownership dataset not mounted' : datasetState === 'Unresolved' ? 'Ownership dataset unresolved' : 'Ownership data unavailable'}
+        errorDescription={datasetState === 'Not mounted' ? 'The data service responded, but the required source artifacts are not mounted. Retry after the dataset is available.' : 'No current ownership result is available. Retry to check the dataset and its evidence.'}
+        onRetry={() => { statusQuery.refetch(); deepDiveQuery.refetch() }}
       >
         <div className="grid grid-cols-2 gap-2 border-b border-border p-2 md:grid-cols-6">
           <Metric label="Certification" value={payload?.certification?.state ?? '—'} />
