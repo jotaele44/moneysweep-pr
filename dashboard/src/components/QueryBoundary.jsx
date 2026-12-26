@@ -78,6 +78,9 @@ export default function QueryBoundary({
   filteredEmptyLabel = 'No matching records',
   filteredEmptyDescription = 'Adjust or clear the active filters.',
   onResetFilters,
+  errorTitle = 'Couldn’t reach the backend',
+  errorDescription,
+  onRetry,
   staleAfterMs = DEFAULT_STALE_AFTER_MS,
   children,
 }) {
@@ -104,7 +107,7 @@ export default function QueryBoundary({
   const stale = Boolean(
     !offline && !isError && !isFetching && isStale && dataUpdatedAt > 0 && Date.now() - dataUpdatedAt >= staleAfterMs,
   )
-  const retry = () => refetch()
+  const retry = onRetry ?? (() => refetch())
 
   const banner = offline ? (
     <FederationOfflineState
@@ -168,8 +171,8 @@ export default function QueryBoundary({
         <FederationErrorState
           className="h-full content-center"
           icon={<AlertTriangle className="h-5 w-5" />}
-          title="Couldn’t reach the backend"
-          description={error?.message ? 'The request failed. Retry when the service is available.' : 'Retry when the service is available.'}
+          title={errorTitle}
+          description={errorDescription ?? (error?.message ? 'The request failed. Retry when the service is available.' : 'Retry when the service is available.')}
           action={<RetryAction onRetry={retry} />}
         />
       </StatePanel>

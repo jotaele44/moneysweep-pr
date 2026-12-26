@@ -117,3 +117,39 @@ for (const width of [390, 1440]) {
     });
   }
 }
+
+for (const width of [390, 1440]) {
+  test(`activity timeline and queue use validated internal links (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    // Synthetic, per-browser event only. No app/backend mutation or real activity evidence.
+    await page.addInitScript(() => {
+      const event = {
+        schema: 'PROGRAM_ACTIVITY_EVENT/v1', eventId: 'qa-link', producerId: 'moneysweep-pr',
+        functionId: 'money-entity', eventType: 'RUNTIME_STATE', title: 'QA entity link',
+        detail: 'Synthetic navigation fixture', category: 'QA', state: 'NEXT', priority: 1,
+        scheduledAt: null, observedAt: new Date().toISOString(), canonicalRoute: '/?tab=entities',
+        provenance: { sourceId: 'qa-local', sourceType: 'SYNTHETIC_TEST' }, source: 'LIVE',
+      }
+      localStorage.setItem('federation.programActivity.v1.moneysweep-pr', JSON.stringify([
+        event, { ...event, eventId: 'qa-invalid', functionId: 'qa-invalid', title: 'QA rejected link', canonicalRoute: '/\\outside.example' },
+      ]))
+    })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('/?tab=activity')
+    const links = page.getByRole('link', { name: 'QA entity link', exact: true })
+    await expect(links).toHaveCount(2)
+    await expect(page.getByText('QA rejected link')).toHaveCount(0)
+    await expect(links.first()).toHaveAttribute('href', '/?tab=entities')
+    await expect(links.last()).toHaveAttribute('href', '/?tab=entities')
+    await links.first().focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\?tab=entities$/)
+    await expect(page.getByRole('tab', { name: 'Entities', exact: true })).toHaveAttribute('data-state', 'active')
+    await page.goto('/?tab=activity')
+    await links.last().click()
+    await expect(page).toHaveURL(/\?tab=entities$/)
+    await expect(page.getByRole('tab', { name: 'Entities', exact: true })).toHaveAttribute('data-state', 'active')
+    expect(errors).toEqual([])
+  })
+}
