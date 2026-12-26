@@ -933,31 +933,35 @@
   ],
   "runtime_evidence": {
     "data": {
-      "state": "OPEN",
+      "state": "PASS",
       "evidence": [
-        "dashboard/tests/financial-leaderboards.spec.mjs",
-        "dashboard/tests/grid-cell-profile.spec.mjs"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "identity": {
-      "state": "OPEN",
+      "state": "PASS",
       "evidence": [
-        "dashboard/tests/financial-leaderboards.spec.mjs",
-        "dashboard/tests/grid-cell-profile.spec.mjs"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "geometry": {
-      "state": "OPEN",
+      "state": "PASS",
       "evidence": [
-        "dashboard/tests/financial-leaderboards.spec.mjs",
-        "dashboard/tests/grid-cell-profile.spec.mjs"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     },
     "device": {
-      "state": "OPEN",
+      "state": "PASS",
       "evidence": [
-        "dashboard/tests/financial-leaderboards.spec.mjs",
-        "dashboard/tests/grid-cell-profile.spec.mjs"
+        ".federation/gui-runtime-receipt.json",
+        "dashboard/tests/runtime-receipt.spec.mjs",
+        "dashboard/tests/fixtures/runtime-receipt.mjs"
       ]
     }
   },
@@ -965,7 +969,7 @@
     "state": "OPEN",
     "material_residue": [
       "Bounded source audit and read-only browser qualification: six leaderboard routes, activity link navigation, existing bound Grid V2 identity/profile GET recovery and ownership NOT_MOUNTED response verified. Unconditional ownership certification claims removed; mount state and error distinguish responding backend from unavailable source artifacts. No new data or geometry authority.",
-      "All four runtime dimensions remain OPEN: no complete accepted canonical exact-head receipt. Native/device release, independently certified ownership artifact availability, full corpus authenticity and operational certification remain OPEN."
+      "Canonical hosted receipt bounds the four browser runtime dimensions to 18 actual observations (390/1440 CSS pixels; real local canonical data, entity and grid identity, reference-only geometry absence, root and unknown-route recovery). Native/device release, independently certified ownership artifact availability, full corpus authenticity, live data acquisition and operational certification remain OPEN."
     ]
   }
 }
