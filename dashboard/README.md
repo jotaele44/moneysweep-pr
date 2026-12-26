@@ -93,3 +93,11 @@ What it does and doesn't do:
 - Not covered here: real access control. This assumes the backend only ever
   runs on a trusted local dev machine, same as the rest of this dashboard —
   if it's ever exposed beyond localhost, this endpoint needs auth first.
+
+### Activity timeline keyboard controls
+
+On the Activity tab, the phase buttons expose the selected filter with
+`aria-pressed`. The sort button names the next sorting action, and the search
+field has an accessible name independent of its placeholder. Phase and sort
+controls have a minimum 44px target; keyboard activation preserves the same
+filtering and ordering behavior as pointer activation.
