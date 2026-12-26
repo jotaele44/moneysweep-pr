@@ -336,7 +336,7 @@ def run(root: Path | None = None, force: bool = False) -> dict:
     # Build full company list
     logger.info("Discovering PR-significant SEC filers...")
     discovered = _discover_pr_filers(session, logger)
-    all_companies = (
+    all_companies: list[dict[str, Any]] = (
         [dict(e, pr_domiciled=True) for e in PR_DOMICILED]
         + [dict(e, pr_domiciled=False) for e in PR_SIGNIFICANT]
         + [dict(e, pr_domiciled=False) for e in discovered]
