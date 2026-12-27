@@ -35,6 +35,7 @@ export default defineConfig({
     "org-change-monitor.spec.mjs",
     "financial-leaderboards.spec.mjs",
     "ownership-deep-dive.spec.mjs",
+    "glass-sidebar.spec.mjs",
     "grid-cell-profile.spec.mjs",
   ],
   fullyParallel: false,
