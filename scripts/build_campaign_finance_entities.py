@@ -20,6 +20,11 @@ except ImportError:  # pragma: no cover - isolated operator/test fallback
         return re.sub(r"\s+", " ", text).strip()
 
 
+from moneysweep.entity_network.money_flow_rows import (
+    FLOW_COLUMNS,
+    build_observation,
+    flow_fields,
+)
 from scripts.campaign_finance_common import stable_id
 from scripts.config import PROJECT_ROOT, setup_logging
 
@@ -83,7 +88,14 @@ EDGE_COLUMNS = [
     "support_oppose_indicator",
     "source_dataset",
     "confidence",
+    *FLOW_COLUMNS,
 ]
+
+# Schedule A receipts are money flows, not relationship edges: ``edge_type`` stays empty and
+# ``transaction_type`` carries the source subtype (scope section 14, step 3).
+CONTRIBUTION = "CONTRIBUTED_TO"
+CONTRIBUTION_FLOW_TYPE = "MONEY_CONTRIBUTION"
+CURRENCY = "USD"  # FEC reports US dollars.
 
 
 def _read(path: Path) -> pd.DataFrame:
@@ -369,22 +381,37 @@ def build_edges(processed: Path, candidates, committees) -> pd.DataFrame:
         target = committee_ids.get(str(row.get("committee_id", "")))
         donor = _normalize(row.get("contributor_name", ""))
         if target and donor:
+            edge_id = stable_id("cfedge", "fec_a", i, donor, target)
+            donor_id = stable_id("donor", donor)
+            amount = row.get("contribution_receipt_amount", "")
+            date = row.get("contribution_receipt_date", "")
+            build_observation(  # raises if the receipt is not a valid money flow
+                flow_id=edge_id,
+                payer_entity_id=donor_id,
+                payee_entity_id=target,
+                flow_type=CONTRIBUTION_FLOW_TYPE,
+                source_manifestation_id=f"fec_schedule_a:{i}",
+                amount=amount,
+                currency=CURRENCY,
+                observed_date=date,
+            )
             edges.append(
                 dict(
-                    edge_id=stable_id("cfedge", "fec_a", i, donor, target),
-                    source_entity_id=stable_id("donor", donor),
+                    edge_id=edge_id,
+                    source_entity_id=donor_id,
                     source_entity_type="individual"
                     if str(row.get("is_individual", "")).lower() == "true"
                     else "organization",
-                    edge_type="CONTRIBUTED_TO",
+                    edge_type="",
                     target_entity_id=target,
                     target_entity_type="committee",
-                    amount=row.get("contribution_receipt_amount", ""),
-                    transaction_date=row.get("contribution_receipt_date", ""),
+                    amount=amount,
+                    transaction_date=date,
                     cycle=row.get("cycle", ""),
                     support_oppose_indicator="",
                     source_dataset="fec_schedule_a",
                     confidence=95,
+                    **flow_fields(CONTRIBUTION_FLOW_TYPE, CONTRIBUTION, amount),
                 )
             )
     for i, row in _read(processed / "pr_fec_independent_expenditures.csv").iterrows():

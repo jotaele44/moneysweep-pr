@@ -61,8 +61,10 @@ repos:
         # The federation/spatial/ and tests/ Grid V2 Cell_Profile files are
         # rendered from thehub-pr federation-templates/spatial/, so their
         # formatting belongs to the hub template: change it there and re-render
-        # (template-drift.yml fails on a local reformat).
-        exclude: ^(scripts/(leaderboard_release_provenance|materialize_leaderboard_snapshot|certify_leaderboard_snapshot|materialize_leaderboard_git_snapshot|finalize_leaderboard_release|export_leaderboard_package)\.py|server/backend/(leaderboards|leaderboard_adapters|leaderboard_history|leaderboard_investigation|leaderboard_entities)\.py|federation/spatial/(pr_grid_v2_profiles|materialize_pr_grid_v2_profiles)\.py|tests/test_pr_grid_v2_profiles\.py)$
+        # (template-drift.yml fails on a local reformat). The same holds for
+        # tools/check_merge_integrity.py, rendered from federation-templates/baseline/
+        # and wrapped to the hub's 88 columns, which ruff at 100 would undo.
+        exclude: ^(scripts/(leaderboard_release_provenance|materialize_leaderboard_snapshot|certify_leaderboard_snapshot|materialize_leaderboard_git_snapshot|finalize_leaderboard_release|export_leaderboard_package)\.py|server/backend/(leaderboards|leaderboard_adapters|leaderboard_history|leaderboard_investigation|leaderboard_entities)\.py|federation/spatial/(pr_grid_v2_profiles|materialize_pr_grid_v2_profiles)\.py|tests/test_pr_grid_v2_profiles\.py|tools/check_merge_integrity\.py)$
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v2.3.1

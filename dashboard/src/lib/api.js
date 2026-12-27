@@ -164,3 +164,11 @@ export const getOwnershipDeepDiveStatus = () => fetchJSON('/deep-dive/ownership/
 })
 export const getOwnershipDeepDive = (ticker = 'BPOP') =>
   fetchJSON(`/deep-dive/ownership/${encodeURIComponent(ticker)}`, null)
+
+// PR Grid V2 (server/backend/grid_v2_api.py). Read-only: the backend never
+// generates geometry or Cell_IDs, and a 503 is its fail-closed verdict (pin
+// incompatible, or a profile artifact that failed receipt validation).
+export const getGridV2Identity = (level) =>
+  fetchJSON(`/api/grid/v2/identity/${encodeURIComponent(level)}`, null)
+export const getGridV2CellProfile = (level, cellId) =>
+  fetchJSON(`/api/grid/v2/profile/${encodeURIComponent(level)}/${encodeURIComponent(cellId)}`, null)

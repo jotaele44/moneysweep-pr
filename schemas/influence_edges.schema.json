@@ -38,7 +38,8 @@
         "SUBSIDIARY_OF",
         "CONTRACTED_WITH",
         "FUNDED_BY",
-        "OWNS_OR_CONTROLS"
+        "OWNS_OR_CONTROLS",
+        "OPERATES"
       ]
     },
     "relationship_subtype": {"type": "string"},

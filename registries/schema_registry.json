@@ -870,7 +870,7 @@
           "name": "edge_type",
           "dtype": "string",
           "required": true,
-          "description": "awards_to | subawards_to | parent_of | located_in | underwrites | funds_asset | lobbies_for | contributes_to | operates_asset"
+          "description": "awards_to | subawards_to | parent_of | located_in | underwrites | executes_project | fiscal_sponsor_of | lobbies_for | operates_asset; empty on a money-flow row (contributes_to, funds_asset, funds_ngo), whose term is in transaction_type"
         },
         {
           "name": "weight",
@@ -896,6 +896,24 @@
           "name": "manual_review_required",
           "dtype": "bool",
           "required": true
+        },
+        {
+          "name": "flow_type",
+          "dtype": "string",
+          "required": false,
+          "description": "Canonical money concept (MONEY_CONTRIBUTION | MONEY_FUNDING) on a money-flow row; empty on a relationship edge."
+        },
+        {
+          "name": "transaction_type",
+          "dtype": "string",
+          "required": false,
+          "description": "Source term of a money-flow row: contributes_to | funds_asset | funds_ngo."
+        },
+        {
+          "name": "flow_amount_state",
+          "dtype": "string",
+          "required": false,
+          "description": "EXACT | UNKNOWN | NEGATIVE | UNPARSEABLE, read from the source amount text; weight keeps the coerced value."
         }
       ]
     },

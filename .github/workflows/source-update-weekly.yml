@@ -3,7 +3,7 @@ name: Source update — weekly
 # Registry-driven source update controller, weekly cadence. Runs the automatable
 # weekly-cadence sources that are eligible for GitHub-hosted execution.
 # Self-hosted long-running sources (ocpr_contracts, sam_entities full-registry
-# mode) are excluded here by design — run them via source-update-dispatch on a
+# mode, grants_gov) are excluded here by design — run them via source-update-dispatch on a
 # durable/self-hosted runner. GitHub cron is UTC; Puerto Rico is UTC-4 (no DST).
 
 on:

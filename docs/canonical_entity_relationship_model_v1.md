@@ -94,7 +94,8 @@ Use **one universal** `edges.csv`, not separate edge tables per tier.
 | `RECEIVES_CONTRACT` | Entity is awarded a contract |
 | `FUNDED_BY` | Project/entity funded by a funding source |
 | `LOCATED_IN` | Node anchored to a municipality |
-| `HOLDS_DEBT` | Entity holds/issues a debt instrument |
+| `HOLDS_DEBT` | Entity (creditor) holds a debt instrument. Nothing emits it yet: no source records holders |
+| `ISSUES_DEBT` | Entity (issuer) issued a debt instrument |
 | `NEGOTIATES_WITH` | Negotiation relationship |
 | `SHARES_PERSONNEL_WITH` | Shared personnel between entities |
 | `LOBBIES_FOR` | Lobbyist/firm lobbies for a client |

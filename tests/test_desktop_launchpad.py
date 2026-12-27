@@ -20,16 +20,21 @@ from desktop import config  # noqa: E402
 
 ROOT = Path(config.REPO_ROOT)
 BACKEND = ROOT / "server" / "backend"
-# The desktop app mounts these; case_manager_* is a separate app.
-MOUNTED = (
-    "main.py",
-    "api_keys.py",
-    "campaign_finance.py",
-    "government_changes.py",
-    "leaderboards.py",
-    "ownership_api.py",
-    "materialization.py",
-)
+# server/backend/case_manager_* is a separate app the desktop does not serve.
+NOT_MOUNTED = ("case_manager_api.py", "case_manager_app.py")
+
+# Every non-GET route of the desktop app (server/backend/desktop_app.py), with
+# its router prefix applied. Each writes: stored API keys and credentials,
+# uploads, materialization runs and audits (a dry run still writes a receipt).
+WRITES = [
+    ("POST", "/api-keys/{name}"),
+    ("PUT", "/materialization/credentials/{key_name}"),
+    ("DELETE", "/materialization/credentials/{key_name}"),
+    ("POST", "/materialization/offline/upload"),
+    ("POST", "/materialization/offline/{source_id}/run"),
+    ("POST", "/materialization/api/run"),
+    ("POST", "/materialization/hud-drgr/audits"),
+]
 
 
 def _spec():
@@ -49,13 +54,30 @@ def test_start_pages_are_real_tabs():
         assert f"'{page.route.removeprefix('/?tab=')}'" in dashboard, page.route
 
 
-def test_a_guest_is_allowed_no_write_because_none_is_a_pure_read():
+def test_every_non_get_route_is_classified():
+    """A new non-GET route under server/backend fails here until classified.
+
+    Every module counts unless it is listed in NOT_MOUNTED, so a new router is
+    covered before anyone remembers it. A read-only route (search, filter,
+    query, export download) needs an allow entry in LAUNCHPAD["guest_guard"];
+    a write only needs adding to WRITES.
+    """
+    sources = "\n".join(
+        path.read_text()
+        for path in sorted(BACKEND.rglob("*.py"))
+        if path.name not in NOT_MOUNTED and "tests" not in path.parts
+    )
+    declared = re.findall(r"@\w+\.(post|put|patch|delete|api_route)\(", sources)
+    assert sorted(declared) == sorted(m.lower() for m, _ in WRITES), declared
+    assert "add_api_route(" not in sources
+
+
+def test_a_guest_is_allowed_no_write_because_none_is_a_pure_read(monkeypatch):
     assert _spec().guest_allow == ()
-    sources = "\n".join((BACKEND / name).read_text() for name in MOUNTED)
-    writes = re.findall(r"@(?:app|router)\.(post|put|patch|delete)\(", sources)
-    # A new non-GET route must be classified: a read-only one needs an allow
-    # entry in LAUNCHPAD["guest_guard"], otherwise update this count.
-    assert sorted(writes) == ["delete", "post", "post", "post", "post", "post", "put"], writes
+    guard = launchpad.GuestGuard(None, _spec().guest_allow)
+    monkeypatch.setenv(launchpad.ACCESS_MODE_ENV, "guest")
+    for method, path in WRITES:
+        assert not guard.allowed(method, re.sub(r"\{[^}]+\}", "x", path)), path
 
 
 def test_options_bind_variables_the_code_reads():

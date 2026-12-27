@@ -72,12 +72,15 @@ COLUMNS = [
 ]
 
 # entity_parent_map.relationship_type -> influence relationship_type + direction.
-# SUBSIDIARY_OF points child -> parent; OWNS_OR_CONTROLS points operator -> asset.
+# SUBSIDIARY_OF points child -> parent. OPERATES points operator (child) -> the owner it
+# operates for (parent): a P3 or concession operator runs an asset it does not own, so it is
+# not written as OWNS_OR_CONTROLS. The source type is kept in relationship_subtype.
+# OPERATES is the canonical concept in registries/relationship_vocabulary_crosswalk_v1.yaml.
 PARENT_INFLUENCE = {
     "INSTRUMENTALITY_OF": ("SUBSIDIARY_OF", "child_to_parent"),
     "SUBSIDIARY_OF": ("SUBSIDIARY_OF", "child_to_parent"),
-    "P3_OPERATOR_OF": ("OWNS_OR_CONTROLS", "child_to_parent"),
-    "CONCESSION_OPERATOR_OF": ("OWNS_OR_CONTROLS", "child_to_parent"),
+    "P3_OPERATOR_OF": ("OPERATES", "child_to_parent"),
+    "CONCESSION_OPERATOR_OF": ("OPERATES", "child_to_parent"),
 }
 
 

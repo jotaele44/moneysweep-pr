@@ -139,3 +139,28 @@ def test_transaction_location_optional(tmp_path):
     without_loc = [t for t in txns if "location" not in t]
     assert len(with_loc) == 1 and len(without_loc) == 1
     assert with_loc[0]["location"]["municipality_code"] == "72127"
+
+
+@pytest.mark.unit
+def test_money_flow_rows_are_not_relationships(tmp_path):
+    """A flow-marked row (scope section 14 step 3) never becomes a relationship."""
+    import shutil
+
+    inputs = tmp_path / "inputs"
+    shutil.copytree(SAMPLE_INPUTS, inputs)
+    edges = inputs / "entity_edges.csv"
+    lines = edges.read_text(encoding="utf-8").splitlines()
+    header = lines[0] + ",flow_type,transaction_type,flow_amount_state"
+    body = [line + ",,," for line in lines[1:]]
+    body.append(
+        "ACME Construction Inc.,Caribbean Builders LLC,,2500.0,pr_fec_contributions.csv,"
+        "T1,0.55,True,MONEY_CONTRIBUTION,contributes_to,EXACT"
+    )
+    edges.write_text("\n".join([header, *body]) + "\n", encoding="utf-8")
+
+    baseline = build_streams(SAMPLE_INPUTS, tmp_path / "base", generated_at=GENERATED_AT)
+    report = build_streams(inputs, tmp_path / "flow", generated_at=GENERATED_AT)
+    assert report["relationships"]["skipped"].get("money_flow_row") == 1
+    assert report["relationships"]["emitted"] == baseline["relationships"]["emitted"]
+    rels = _read_jsonl(tmp_path / "flow" / "relationships.jsonl")
+    assert "contributes_to" not in {r["relationship_type"] for r in rels}

@@ -10,7 +10,7 @@
     "ADVISES": 5,
     "OWNS_OR_CONTROLS": 3,
     "HOLDS_ROLE_IN": 7,
-    "HOLDS_DEBT": 20,
+    "ISSUES_DEBT": 20,
     "FUNDED_BY": 4,
     "RECEIVES_CONTRACT": 3,
     "LOBBIES_FOR": 3
@@ -18,5 +18,5 @@
   "skipped_count": 0,
   "skipped": [],
   "evidence_table_rows": 260,
-  "generated_at": "2026-08-17T20:24:06.345907+00:00"
+  "generated_at": "2026-12-15T17:20:11.730845+00:00"
 }

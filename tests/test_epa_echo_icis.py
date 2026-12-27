@@ -93,3 +93,73 @@ def test_run_no_egress_writes_empty_without_raising(tmp_path, monkeypatch):
     out = tmp_path / echo.OUTPUT
     with out.open(encoding="utf-8", newline="") as f:
         assert next(csv.reader(f)) == CANONICAL_COLUMNS
+
+
+def test_run_pages_query_id_with_p_state(tmp_path, monkeypatch):
+    """get_cases returns only a query id; rows come from get_qid pages (live shape)."""
+    monkeypatch.delenv("X_API_KEY", raising=False)
+    monkeypatch.setattr(echo, "ECHO_PAGE_SIZE", 2)
+    case = {
+        "CaseName": "PR WATER AUTHORITY",
+        "SettlementDate": "12/23/1975",
+        "FedPenalty": "$1,250.00",
+    }
+    session = MagicMock()
+    session.get.side_effect = [
+        _resp({"Results": {"Message": "Success", "QueryRows": "3", "QueryID": "216"}}),
+        _resp({"Results": {"QueryID": "216", "PageNo": "1", "Cases": [case, case]}}),
+        _resp({"Results": {"QueryID": "216", "PageNo": "2", "Cases": [case]}}),
+    ]
+    monkeypatch.setattr(echo, "_session", lambda: session)
+    result = run(root=tmp_path)
+    assert result == {"rows": 3, "status": "OK", "path": str(tmp_path / echo.OUTPUT)}
+
+    calls = session.get.call_args_list
+    assert calls[0].kwargs["params"] == {"output": "JSON", "p_state": "PR"}
+    assert calls[0].args[0].endswith("case_rest_services.get_cases")
+    assert [c.args[0].rsplit("/", 1)[1] for c in calls[1:]] == ["case_rest_services.get_qid"] * 2
+    assert [c.kwargs["params"]["pageno"] for c in calls[1:]] == [1, 2]
+    assert all(c.kwargs["params"]["qid"] == "216" for c in calls[1:])
+
+    with (tmp_path / echo.OUTPUT).open(encoding="utf-8", newline="") as f:
+        row = next(csv.DictReader(f))
+    assert row == {
+        "period": "12/23/1975",
+        "category": "PR WATER AUTHORITY",
+        "amount_usd": "1250.0",
+        "source_system": "eqb_epa_icis",
+    }
+
+
+def test_run_stops_on_empty_qid_page(tmp_path, monkeypatch):
+    monkeypatch.delenv("X_API_KEY", raising=False)
+    session = MagicMock()
+    session.get.side_effect = [
+        _resp({"Results": {"QueryRows": "5000", "QueryID": "9"}}),
+        _resp({"Results": {"Cases": [{"CaseName": "X", "FedPenalty": "$5.00"}]}}),
+        _resp({"Results": {"Cases": []}}),
+    ]
+    monkeypatch.setattr(echo, "_session", lambda: session)
+    result = run(root=tmp_path)
+    assert result["rows"] == 1
+    assert session.get.call_count == 3
+
+
+def test_run_fails_and_keeps_previous_csv_when_a_qid_page_is_lost(tmp_path, monkeypatch):
+    """A page that exhausts its retries must fail the run, not publish a partial download."""
+    out_path = tmp_path / echo.OUTPUT
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("previous,contents\n", encoding="utf-8")
+    payloads = iter(
+        [
+            {"Results": {"QueryRows": "3", "QueryID": "77"}},
+            {"Results": {"Cases": [{"CaseName": "A", "FedPenalty": "$1.00"}]}},
+            None,  # _get_json's "all retries failed" result
+        ]
+    )
+    monkeypatch.setattr(echo, "ECHO_PAGE_SIZE", 1)
+    monkeypatch.setattr(echo, "_get_json", lambda *a, **k: next(payloads))
+    monkeypatch.setattr(echo, "_session", MagicMock)
+    with pytest.raises(RuntimeError, match=r"page 2 failed after retries; 1 of 3 cases"):
+        run(root=tmp_path)
+    assert out_path.read_text(encoding="utf-8") == "previous,contents\n"

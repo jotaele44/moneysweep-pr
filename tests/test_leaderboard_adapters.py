@@ -279,6 +279,67 @@ def test_campaign_name_derived_committee_identity_is_not_ranked(monkeypatch, tmp
 
 
 @pytest.mark.unit
+def test_campaign_contributions_read_money_flow_rows(monkeypatch, tmp_path):
+    edges = pd.DataFrame(
+        [
+            {  # current shape: a money-flow row
+                "edge_type": "",
+                "transaction_type": "CONTRIBUTED_TO",
+                "flow_type": "MONEY_CONTRIBUTION",
+                "target_entity_id": "C001",
+                "amount": "100",
+                "transaction_date": "2025-01-01",
+                "source_dataset": "fec_schedule_a",
+            },
+            {  # a refund nets against the total
+                "edge_type": "",
+                "transaction_type": "CONTRIBUTED_TO",
+                "flow_type": "MONEY_CONTRIBUTION",
+                "target_entity_id": "C001",
+                "amount": "-30",
+                "transaction_date": "2025-02-01",
+                "source_dataset": "fec_schedule_a",
+            },
+            {  # an independent expenditure is not a receipt
+                "edge_type": "SUPPORTED",
+                "transaction_type": "",
+                "flow_type": "",
+                "target_entity_id": "C001",
+                "amount": "500",
+                "transaction_date": "2025-01-01",
+                "source_dataset": "fec_schedule_e",
+            },
+        ]
+    )
+    committees = pd.DataFrame(
+        [{"committee_entity_id": "C001", "fec_committee_id": "C001", "canonical_name": "A"}]
+    )
+    (tmp_path / "pr_campaign_finance_edges.csv").write_text("placeholder")
+    (tmp_path / "pr_campaign_finance_committees.csv").write_text("placeholder")
+    monkeypatch.setattr(adapters, "PROCESSED", tmp_path)
+    monkeypatch.setattr(
+        adapters, "_read", lambda path: edges if path.name.endswith("edges.csv") else committees
+    )
+    monkeypatch.setattr(
+        adapters,
+        "_manifest",
+        lambda path: {"path": path.name, "sha256": "a" * 64, "bytes": 1, "modifiedAt": "x"},
+    )
+    result = adapters.campaign_contributions_received(
+        _core(),
+        limit=25,
+        start_year=None,
+        end_year=None,
+        municipality=None,
+        entity_type=None,
+        currency="USD",
+    )
+    assert result["rows"][0]["metricValue"] == 70
+    assert result["rows"][0]["recordCount"] == 2
+    assert result["accounting"]["outOfScopeRecords"] == 1
+
+
+@pytest.mark.unit
 def test_contract_award_without_materialized_amount_is_open_not_provisional(monkeypatch):
     data = _core()
     data["contracts"] = pd.DataFrame(

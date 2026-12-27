@@ -918,7 +918,10 @@ def campaign_contributions_received(
     accounting = _accounting(len(edges))
     totals: dict[str, dict[str, Any]] = {}
     for _, row in edges.iterrows():
-        if str(row.get("edge_type") or "") != "CONTRIBUTED_TO":
+        # Receipts are money-flow rows (``transaction_type``); older materializations wrote
+        # them as ``edge_type``. Either shape counts, nothing else does.
+        subtype = str(row.get("transaction_type") or "") or str(row.get("edge_type") or "")
+        if subtype != "CONTRIBUTED_TO":
             accounting["outOfScopeRecords"] += 1
             continue
         target = str(row.get("target_entity_id") or "").strip()
@@ -972,7 +975,7 @@ def campaign_contributions_received(
         manifests=[_manifest(edges_path), _manifest(committees_path)],
         methodology={
             "identity": "target committee must carry a nonblank authoritative fec_committee_id; normalized-name-only committee identities are unresolved",
-            "aggregation": "CONTRIBUTED_TO edge amounts summed by FEC committee ID",
+            "aggregation": "CONTRIBUTED_TO receipt amounts (money-flow rows) summed by FEC committee ID; negative receipts net against the total",
             "donorBoundary": "donor stable IDs synthesized from names are not promoted to donor identity and are never used for donor rankings",
         },
     )

@@ -6,7 +6,9 @@ with parent-child hierarchy edges. Exports to GraphML (Gephi) and JSON.
 
 Nodes:  vendors (or parent entities), agencies
 Edges:  vendor→agency (weight = total obligation),
-        parent→child (hierarchy, from entity_hierarchy.csv)
+        parent→child (hierarchy, from entity_hierarchy.csv),
+        parent→child (control, instrumentalities from entity_parent_map.csv),
+        operator→owner (operates, P3 and concession operators from entity_parent_map.csv)
 
 Centrality metrics computed: degree, betweenness, PageRank.
 
@@ -78,6 +80,15 @@ PARENT_MAP_CONTROL_TYPES = (
     "CONCESSION_OPERATOR_OF",
 )
 
+# Operator rows (LUMA, Genera, Metropistas) name the owner as parent and the
+# operator as child. Operating is not owning, so these are written as
+# ``operates`` from the operator to the owner, matching OPERATES in the graph
+# and influence edge vocabularies, rather than as owner-to-operator control.
+PARENT_MAP_OPERATOR_TYPES = (
+    "P3_OPERATOR_OF",
+    "CONCESSION_OPERATOR_OF",
+)
+
 
 def load_parent_map(root: Path) -> pd.DataFrame | None:
     """Load the curated entity parent/control map (data/reference/entity_parent_map.csv).
@@ -92,12 +103,16 @@ def load_parent_map(root: Path) -> pd.DataFrame | None:
 
 
 def add_parent_map_edges(G: nx.DiGraph, parent_map: pd.DataFrame | None) -> int:
-    """Add parent_entity nodes and hierarchy/control edges from the parent map.
+    """Add parent_entity nodes and control/operates edges from the parent map.
 
-    Returns the number of control edges added. Parent nodes are typed
-    ``parent_entity``; child nodes are added as ``controlled_entity`` only when
-    not already present (never clobbering an existing vendor/agency/parent node).
-    Only the control relationship types in PARENT_MAP_CONTROL_TYPES are wired.
+    Returns the number of parent-map edges added. Only the relationship types in
+    PARENT_MAP_CONTROL_TYPES are wired. Instrumentality rows become ``control``
+    edges from parent to child; operator rows (PARENT_MAP_OPERATOR_TYPES) become
+    ``operates`` edges from the operator (child) to the owner (parent).
+
+    Parent nodes are typed ``parent_entity``; child nodes are added as
+    ``controlled_entity`` (or ``operator_entity`` for operators) only when not
+    already present, never clobbering an existing vendor/agency/parent node.
     """
     if parent_map is None or parent_map.empty:
         return 0
@@ -120,17 +135,20 @@ def add_parent_map_edges(G: nx.DiGraph, parent_map: pd.DataFrame | None) -> int:
             G.nodes[parent].setdefault("label", parent[:60])
         else:
             G.add_node(parent, node_type="parent_entity", label=parent[:60])
+        is_operator = rel_type in PARENT_MAP_OPERATOR_TYPES
         if not G.has_node(child):
-            G.add_node(child, node_type="controlled_entity", label=child[:60])
+            child_type = "operator_entity" if is_operator else "controlled_entity"
+            G.add_node(child, node_type=child_type, label=child[:60])
 
         try:
             confidence = float(row.get("confidence") or 0.0)
         except ValueError:
             confidence = 0.0
+        source, target = (child, parent) if is_operator else (parent, child)
         G.add_edge(
-            parent,
-            child,
-            edge_type="control",
+            source,
+            target,
+            edge_type="operates" if is_operator else "control",
             relationship_type=rel_type,
             weight=1.0,
             evidence_tier=(row.get("evidence_tier") or "").strip(),
@@ -256,10 +274,10 @@ def run(
     G = build_graph(df, hierarchy, min_obligation)
 
     # Overlay curated parent/control hierarchy (entity_parent_map.csv) so the
-    # federation's instrumentality / P3 / concession control edges are present
-    # alongside the vendor→agency award graph.
-    control_edges = add_parent_map_edges(G, parent_map)
-    logger.info(f"  Parent-map control edges added: {control_edges}")
+    # federation's instrumentality control edges and P3 / concession operates
+    # edges are present alongside the vendor→agency award graph.
+    parent_map_edges = add_parent_map_edges(G, parent_map)
+    logger.info(f"  Parent-map edges added: {parent_map_edges}")
 
     logger.info(
         f"  Graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges "
@@ -320,7 +338,12 @@ def run(
         "vendor_nodes": len(vendor_nodes),
         "agency_nodes": len(agency_nodes),
         "parent_entity_nodes": len(parent_nodes),
-        "control_edges": control_edges,
+        "control_edges": sum(
+            1 for _, _, d in G.edges(data=True) if d.get("edge_type") == "control"
+        ),
+        "operates_edges": sum(
+            1 for _, _, d in G.edges(data=True) if d.get("edge_type") == "operates"
+        ),
         "production_status": status_payload["production_status"],
         "production_status_message": status_payload["status_message"],
         "top_node_by_pagerank": top1.get("node", ""),

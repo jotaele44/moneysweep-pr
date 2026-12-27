@@ -74,15 +74,20 @@ def test_relationship_mix(rows):
     assert by_rel["LOBBIES_FOR"] == 3
     assert by_rel["BOARD_MEMBER_OF"] == 7
     assert by_rel["SUBSIDIARY_OF"] == 17  # the INSTRUMENTALITY_OF instrumentalities
-    assert by_rel["OWNS_OR_CONTROLS"] == 3  # 2 P3 + 1 concession operators
+    assert by_rel["OPERATES"] == 3  # 2 P3 + 1 concession operators
+    # operators run assets they do not own, so the parent map yields no OWNS_OR_CONTROLS
+    assert "OWNS_OR_CONTROLS" not in by_rel
 
 
 @pytest.mark.unit
 def test_operator_subtype_preserved(rows):
-    owns = [r for r in rows if r["relationship_type"] == "OWNS_OR_CONTROLS"]
-    assert owns
-    for r in owns:
+    operators = [r for r in rows if r["relationship_type"] == "OPERATES"]
+    assert len(operators) == 3
+    for r in operators:
         assert r["relationship_subtype"] in ("P3_OPERATOR_OF", "CONCESSION_OPERATOR_OF")
+        # operator (organization) -> the government owner it operates for
+        assert r["from_entity_type"] == "organization"
+        assert r["to_entity_type"] == "government_agency"
 
 
 @pytest.mark.unit

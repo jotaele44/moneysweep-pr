@@ -243,12 +243,15 @@ canonical_tables:
     columns:
       - {name: source,                   dtype: string,  required: true}
       - {name: target,                   dtype: string,  required: true}
-      - {name: edge_type,                dtype: string,  required: true,  description: "awards_to | subawards_to | parent_of | located_in | underwrites | funds_asset | lobbies_for | contributes_to | operates_asset"}
+      - {name: edge_type,                dtype: string,  required: true,  description: "awards_to | subawards_to | parent_of | located_in | underwrites | executes_project | fiscal_sponsor_of | lobbies_for | operates_asset; empty on a money-flow row (contributes_to, funds_asset, funds_ngo), whose term is in transaction_type"}
       - {name: weight,                   dtype: float64, required: false}
       - {name: source_dataset,           dtype: string,  required: true}
       - {name: evidence_id,              dtype: string,  required: true}
       - {name: confidence,               dtype: float64, required: true}
       - {name: manual_review_required,   dtype: bool,    required: true}
+      - {name: flow_type,                dtype: string,  required: false, description: "Canonical money concept (MONEY_CONTRIBUTION | MONEY_FUNDING) on a money-flow row; empty on a relationship edge."}
+      - {name: transaction_type,         dtype: string,  required: false, description: "Source term of a money-flow row: contributes_to | funds_asset | funds_ngo."}
+      - {name: flow_amount_state,        dtype: string,  required: false, description: "EXACT | UNKNOWN | NEGATIVE | UNPARSEABLE, read from the source amount text; weight keeps the coerced value."}
 
   assets_master:
     primary_key: [asset_id]

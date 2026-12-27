@@ -135,6 +135,17 @@ def test_untrusted_level_text_never_reaches_profile_path(level, monkeypatch, tmp
     ]
 
 
+def test_profile_path_cannot_leave_the_configured_root(tmp_path):
+    root = tmp_path / "profiles"
+    profile, receipt = api._contained_profile_paths(str(root), "consumer-pr", "L1")
+    assert profile == root / "consumer-pr" / "L1.jsonl"
+    assert receipt == root / "consumer-pr" / "L1.receipt.json"
+    for consumer in ("..", "../elsewhere", "nested/../../.."):
+        with pytest.raises(HTTPException) as exc:
+            api._contained_profile_paths(str(root), consumer, "L1")
+        assert exc.value.status_code == 503
+
+
 def test_local_pin_must_match_repository_identity(tmp_path, monkeypatch):
     payload = _pin()
     payload["consumer"] = "thehub-pr"

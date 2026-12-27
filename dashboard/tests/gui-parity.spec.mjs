@@ -76,3 +76,44 @@ for (const route of routes) {
     expect(runtimeFailures, runtimeFailures.join("\n")).toEqual([]);
   });
 }
+
+// Data-first keyboard parity: load the real canonical tables, reach their
+// first sortable header by Tab, and exercise both native activation keys.
+for (const width of [390, 1440]) {
+  for (const table of [
+    { tab: "contracts", region: "Contracts table", previous: "Filter contracts by awarding agency", label: "Contract" },
+    { tab: "entities", region: "Entities table", previous: "Filter by entity type", label: "Name" },
+  ]) {
+    test(`keyboard sorting reaches the ${table.tab} table at ${width}px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/?tab=${table.tab}`, { waitUntil: "domcontentloaded" });
+      const region = page.getByRole("group", { name: table.region });
+      const cells = region.locator("tbody tr td:first-child");
+      await expect.poll(() => cells.count()).toBeGreaterThan(1);
+      const initial = await cells.allTextContents();
+      const ascending = [...initial].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+      expect(new Set(initial).size).toBeGreaterThan(1);
+      const header = region.getByRole("columnheader", { name: table.label, exact: true });
+      await expect(header).toHaveAttribute("aria-sort", "none");
+      await page.getByLabel(table.previous, { exact: true }).focus();
+      await page.keyboard.press("Tab");
+      await page.screenshot({ path: testInfo.outputPath("keyboard-focus.png") });
+
+      const control = header.getByRole("button", { name: table.label, exact: true });
+      await expect(control).toBeFocused();
+      expect(await control.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+      expect(await control.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+      await page.keyboard.press("Space");
+      await expect(header).toHaveAttribute("aria-sort", "ascending");
+      await expect.poll(() => cells.allTextContents()).toEqual(ascending);
+      await page.keyboard.press("Enter");
+      await expect(header).toHaveAttribute("aria-sort", "descending");
+      await expect.poll(() => cells.allTextContents()).toEqual([...ascending].reverse());
+      await page.screenshot({ path: testInfo.outputPath("keyboard-sorted.png") });
+      await control.click();
+      await expect(header).toHaveAttribute("aria-sort", "ascending");
+      await expect.poll(() => cells.allTextContents()).toEqual(ascending);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    });
+  }
+}

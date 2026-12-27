@@ -194,7 +194,7 @@ target`), not a canvas.
 
 | Element | Type | Label | Handler/Behavior | Verified | Notes |
 |---|---|---|---|---|---|
-| Edge type filter | Select (Radix, via `TypeFilterSelect`) | edge type ("all" + distinct `edgeType` values) | `setType(value)`; client-side exact-match filter | Live | Options: `all, LOCATED_IN, ADVISES, OWNS_OR_CONTROLS, HOLDS_ROLE_IN, HOLDS_DEBT, FUNDED_BY, RECEIVES_CONTRACT, LOBBIES_FOR`; selecting `LOCATED_IN` cut 66 rows → 21 |
+| Edge type filter | Select (Radix, via `TypeFilterSelect`) | edge type ("all" + distinct `edgeType` values) | `setType(value)`; client-side exact-match filter | Live | Options: `all, LOCATED_IN, ADVISES, OWNS_OR_CONTROLS, HOLDS_ROLE_IN, ISSUES_DEBT, FUNDED_BY, RECEIVES_CONTRACT, LOBBIES_FOR`; selecting `LOCATED_IN` cut 66 rows → 21 |
 | Clear filters | Button | "Clear filters" | Filtered-empty state; `onResetFilters={() => setType('all')}` | Static-only: every edge type present in the sample data has ≥1 match, so the 0-result state wasn't reachable with real data | Mechanism identical to (and already live-verified on) Contracts/Entities |
 | Retry / Refresh | `QueryBoundary` state action | "Retry" / "Refresh" | `refetch()` → re-`GET /edges` | Static-only | |
 

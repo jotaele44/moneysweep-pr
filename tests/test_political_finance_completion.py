@@ -35,7 +35,10 @@ def test_schedule_b_transfer_requires_known_committee():
     )
     edges = build_transfer_edges(disbursements, ["C1", "C2"])
     assert len(edges) == 1
-    assert edges.iloc[0]["edge_type"] == "TRANSFERRED_TO"
+    assert edges.iloc[0]["edge_type"] == ""  # a money flow, not a relationship edge
+    assert edges.iloc[0]["transaction_type"] == "TRANSFERRED_TO"
+    assert edges.iloc[0]["flow_type"] == "MONEY_PAYMENT"
+    assert edges.iloc[0]["flow_amount_state"] == "EXACT"
     assert edges.iloc[0]["target_entity_id"] == "fec_committee:C2"
 
 

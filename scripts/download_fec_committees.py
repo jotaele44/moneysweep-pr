@@ -31,6 +31,7 @@ from moneysweep.runtime.base_downloader import (
     paginate,
 )
 from scripts.config import PROJECT_ROOT, setup_logging
+from scripts.download_fec import parse_since_cycle
 
 _USER_AGENT = "ContractSweeper/1.0 (PR federal spending research)"
 FEC_BASE = "https://api.open.fec.gov/v1"
@@ -346,8 +347,10 @@ def run(
     force: bool = False,
     skip_disbursements: bool = False,
     skip_expenditures: bool = False,
+    since_cycle: int | None = None,
 ) -> dict:
     root = Path(root) if root is not None else PROJECT_ROOT
+    first_cycle = START_CYCLE if since_cycle is None else since_cycle
     processed_dir = root / "data" / "staging" / "processed"
     processed_dir.mkdir(parents=True, exist_ok=True)
     committees_path = processed_dir / "pr_fec_committees.csv"
@@ -362,7 +365,7 @@ def run(
         "status": "running",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "committee_batch_size": COMMITTEE_BATCH_SIZE,
-        "cycle_start": START_CYCLE,
+        "cycle_start": first_cycle,
         "cycle_end": END_CYCLE,
     }
     manifest_path.write_text(
@@ -403,7 +406,7 @@ def run(
         committee_frame.get("committee_id", pd.Series(dtype=str)).dropna().astype(str).tolist()
     )
     committee_ids = _unique_committee_ids(committee_ids)
-    cycles = list(range(START_CYCLE, END_CYCLE + 1, 2))
+    cycles = list(range(first_cycle, END_CYCLE + 1, 2))
     logger.info(
         "Phase 1 complete: %s committees",
         f"{len(committee_frame):,}",
@@ -533,12 +536,23 @@ def main() -> int:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--skip-disbursements", action="store_true")
     parser.add_argument("--skip-expenditures", action="store_true")
+    parser.add_argument(
+        "--since-cycle",
+        type=parse_since_cycle,
+        default=None,
+        help=(
+            "Only fetch Schedule B/E for cycles >= this even year, or 'current' for the "
+            "current cycle only. The outputs then hold only those cycles. "
+            "Default: all cycles from 2000"
+        ),
+    )
     args = parser.parse_args()
     result = run(
         api_key=args.api_key,
         force=args.force,
         skip_disbursements=args.skip_disbursements,
         skip_expenditures=args.skip_expenditures,
+        since_cycle=args.since_cycle,
     )
     print(
         "\nFEC committees: "

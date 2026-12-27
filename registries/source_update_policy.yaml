@@ -44,6 +44,25 @@ sources:
     output_change_policy: row_count_or_hash
     atomic_output_required: true
 
+  # download_grants.py submits one USAspending bulk-download job per fiscal year
+  # (FY2000 to the current FY) for each of its 4 award-type passes: over 100 jobs,
+  # each polled for up to 30 minutes, plus 10-minute pauses between passes. It
+  # resumes from the per-FY CSVs it already wrote, but a fresh GitHub-hosted
+  # runner has none, so the hosted weekly cadence hit its 60-minute limit every
+  # week (e.g. run 45155423609). Run it where those files persist.
+  - source_id: grants_gov
+    trigger_type: schedule
+    enabled: true
+    cadence: weekly
+    runner: scripts/download_grants.py
+    execution_backend: self_hosted
+    timeout_minutes: 720
+    max_retries: 1
+    freshness_sla_hours: 336
+    empty_result_policy: preserve_previous
+    output_change_policy: row_count_or_hash
+    atomic_output_required: true
+
   # The RDC list sweep is ~7,451 pages at the shared page_sleep, so it runs
   # well past the 60-minute default a GitHub-hosted runner would give it. The
   # registry is append-ordered, which is what makes a page cursor meaningful
@@ -117,6 +136,30 @@ sources:
       - "*.xlsx"
     dedupe_method: sha256
     freshness_sla_hours: 2880
+
+  # FEC: a full pull is 13 two-year cycles at 100 rows per request and the FEC
+  # limit of 1,000 requests an hour, which does not fit the 60-minute hosted
+  # runner (both producers timed out on the 2026-12-01 monthly run). Older
+  # cycles do not change, so the monthly run fetches only the current cycle.
+  # A full backfill is a manual run without --since-cycle.
+  - source_id: fec
+    runner_args:
+      - "--since-cycle"
+      - "current"
+    notes: >-
+      Monthly run fetches only the current FEC cycle (--since-cycle current), so
+      its output artifact holds that cycle only. Backfill all cycles with a
+      manual run of scripts/download_fec.py --force.
+
+  - source_id: fec_committees
+    runner_args:
+      - "--since-cycle"
+      - "current"
+    notes: >-
+      Monthly run fetches Schedule B/E for the current FEC cycle only
+      (--since-cycle current); the committee list is still fetched whole.
+      Backfill all cycles with a manual run of
+      scripts/download_fec_committees.py --force.
 
   # legislapr.com is a JavaScript-rendered app, so a scheduled probe with no
   # input fetches page-shell noise (docs/CERTIFICATION_STATUS.md). The probe

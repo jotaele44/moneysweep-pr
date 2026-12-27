@@ -1,0 +1,186 @@
+{
+  "schema_version": "cic-projection/1.0",
+  "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+  "focus": {
+    "scope": "entity",
+    "workspace_ref": "ews:entity_fixture_alpha"
+  },
+  "projection": "overview",
+  "context": {
+    "temporal": {
+      "mode": "as_of",
+      "as_of": "2020-06-30",
+      "time_basis": "valid_interval"
+    },
+    "evidence": [],
+    "pr_nexus": "any"
+  },
+  "budgets": {
+    "depth": 2,
+    "node_budget": 50,
+    "edge_budget": 200,
+    "time_budget_ms": 2000
+  },
+  "nodes": [
+    {
+      "workspace_ref": "ews:entity_fixture_alpha",
+      "label": "Fixture Alpha Holdings",
+      "node_kind": "ENTITY",
+      "depth": 0,
+      "identity_state": "CANONICAL",
+      "identity_basis": "STABLE_ID",
+      "group_ids": [
+        "group_fixture_one",
+        "group_fixture_two"
+      ]
+    },
+    {
+      "workspace_ref": "ews:entity_fixture_beta",
+      "label": "Fixture Beta LLC",
+      "node_kind": "ENTITY",
+      "depth": 1,
+      "identity_state": "CANONICAL",
+      "identity_basis": "STABLE_ID",
+      "group_ids": [
+        "group_fixture_one"
+      ]
+    },
+    {
+      "workspace_ref": "ews:entity_fixture_delta",
+      "label": "Fixture Beta LLC",
+      "node_kind": "ENTITY",
+      "depth": 1,
+      "identity_state": "CANONICAL",
+      "identity_basis": "STABLE_ID",
+      "group_ids": [
+        "group_fixture_two"
+      ]
+    },
+    {
+      "workspace_ref": "ews:entity_fixture_gamma",
+      "label": "Fixture Gamma Corp",
+      "node_kind": "ENTITY",
+      "depth": 2,
+      "identity_state": "CANONICAL",
+      "identity_basis": "STABLE_ID"
+    },
+    {
+      "workspace_ref": "mws:manifest_fixture_0001",
+      "label": "FIXTURE ALPHA HLDGS (as filed)",
+      "node_kind": "ENTITY",
+      "depth": 1,
+      "identity_state": "UNRESOLVED_MANIFESTATION"
+    }
+  ],
+  "edges": [
+    {
+      "edge_ref": "e1",
+      "edge_class": "relationship",
+      "subject": "ews:entity_fixture_alpha",
+      "object": "ews:entity_fixture_beta",
+      "predicate": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "assertion_id": "assert_fixture_1",
+      "state": "PASS",
+      "adjudication": "RECORDED_CONFIRMED",
+      "valid_from": "2015-01-01",
+      "valid_to": null,
+      "temporal_match": "in",
+      "evidence_ids": [
+        "evidence_fixture_1"
+      ]
+    },
+    {
+      "edge_ref": "e2",
+      "edge_class": "relationship",
+      "subject": "ews:entity_fixture_beta",
+      "object": "ews:entity_fixture_gamma",
+      "predicate": "SUCCESSOR_OF",
+      "family": "IDENTITY_LINEAGE",
+      "assertion_id": "assert_fixture_2",
+      "state": "PASS",
+      "adjudication": "RECORDED_CONFIRMED",
+      "valid_from": null,
+      "valid_to": null,
+      "temporal_match": "unknown",
+      "evidence_ids": [
+        "evidence_fixture_1"
+      ],
+      "operational_continuity": "NOT_ASSESSED"
+    },
+    {
+      "edge_ref": "e3",
+      "edge_class": "relationship",
+      "subject": "ews:entity_fixture_gamma",
+      "object": "ews:entity_fixture_alpha",
+      "predicate": "PARENT_OF",
+      "family": "OWNERSHIP_CONTROL",
+      "assertion_id": "assert_fixture_3",
+      "state": "OPEN",
+      "adjudication": "CONTRADICTED",
+      "valid_from": "2015-01-01",
+      "valid_to": null,
+      "temporal_match": "in",
+      "evidence_ids": [
+        "evidence_fixture_1"
+      ],
+      "contradicted_by": [
+        "assert_fixture_1"
+      ]
+    },
+    {
+      "edge_ref": "e4",
+      "edge_class": "money_flow",
+      "subject": "ews:entity_fixture_alpha",
+      "object": "ews:entity_fixture_delta",
+      "predicate": "DISBURSES_TO",
+      "flow_id": "flow_fixture_1",
+      "amount": null,
+      "currency": null,
+      "aggregation": "SINGLE_OBSERVATION",
+      "state": "PROVISIONAL",
+      "adjudication": "UNVERIFIED",
+      "valid_from": "2019-10-01",
+      "valid_to": "2020-09-30",
+      "temporal_match": "in",
+      "evidence_ids": [
+        "evidence_fixture_4"
+      ]
+    },
+    {
+      "edge_ref": "e5",
+      "edge_class": "relationship",
+      "subject": "mws:manifest_fixture_0001",
+      "object": "ews:entity_fixture_alpha",
+      "predicate": "POSSIBLE_SAME_AS",
+      "family": "IDENTITY_LINEAGE",
+      "assertion_id": "assert_fixture_5",
+      "state": "CANDIDATE_NOT_IDENTITY",
+      "adjudication": "CANDIDATE",
+      "valid_from": null,
+      "valid_to": null,
+      "temporal_match": "unknown",
+      "evidence_ids": []
+    }
+  ],
+  "frontier": [
+    {
+      "workspace_ref": "ews:entity_fixture_gamma",
+      "unexpanded_edges": 3
+    }
+  ],
+  "cycle_closures": [
+    {
+      "edge_ref": "e3",
+      "revisits": "ews:entity_fixture_alpha"
+    }
+  ],
+  "truncated": {
+    "depth": true,
+    "nodes": false,
+    "edges": false,
+    "time": false
+  },
+  "coverage": "MIXED",
+  "empty_reason": null
+}

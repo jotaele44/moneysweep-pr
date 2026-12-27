@@ -114,6 +114,7 @@ EDGE_TYPES: tuple[str, ...] = (
     "FUNDED_BY",
     "LOCATED_IN",
     "HOLDS_DEBT",
+    "ISSUES_DEBT",
     "NEGOTIATES_WITH",
     "SHARES_PERSONNEL_WITH",
     "LOBBIES_FOR",

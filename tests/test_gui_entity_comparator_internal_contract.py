@@ -26,6 +26,19 @@ class ComparatorBoundaryTests(unittest.TestCase):
         self.assertEqual(len(self.matches), 1)
         self.assertFalse(any(cap.get("id") == LEGACY_CID for cap in self.manifest["capabilities"]))
 
+    def test_no_other_capability_binds_comparator_script(self):
+        manifests = [MANIFEST, *sorted(MANIFEST.with_suffix(".extensions").glob("*.json"))]
+        other_bindings = [
+            (manifest.name, capability["id"])
+            for manifest in manifests
+            for capability in json.loads(manifest.read_text(encoding="utf-8")).get(
+                "capabilities", []
+            )
+            if not (manifest == MANIFEST and capability.get("id") == CID)
+            and SCRIPT in capability.get("analysis", {}).get("files", [])
+        ]
+        self.assertEqual(other_bindings, [])
+
     def test_internal_only_not_user_surface_waiver(self):
         cap = self.matches[0]
         self.assertEqual(cap["classification"], "internal")

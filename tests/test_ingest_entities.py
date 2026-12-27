@@ -24,7 +24,7 @@ def test_seed_has_core_institutions(built):
         "Puerto Rico Aqueduct and Sewer Authority",
         "Puerto Rico Sales Tax Financing Corporation",
         "Financial Oversight and Management Board for Puerto Rico",
-        # bond issuers added so their HOLDS_DEBT edges resolve
+        # bond issuers added so their ISSUES_DEBT edges resolve
         "Puerto Rico Infrastructure Financing Authority",
         "University of Puerto Rico",
         "Puerto Rico Ports Authority",

@@ -403,6 +403,82 @@ def test_graphml_edges_carry_metadata(tmp_path, synthetic_inputs):
 
 
 @pytest.mark.integration
+def test_payment_edges_are_flow_marked(tmp_path, synthetic_inputs):
+    import networkx as nx
+
+    out = tmp_path / "out"
+    run(
+        processed_dir=synthetic_inputs,
+        output_dir=out,
+        crosswalk_path=tmp_path / "cw.csv",
+        build_crosswalk=True,
+    )
+    g = nx.read_graphml(out / "entity_graph.graphml")
+    edges = [d for _, _, d in g.edges(data=True)]
+    payments = [d for d in edges if d.get("transaction_type") == "received_payment_from"]
+    assert len(payments) == 1
+    pay = payments[0]
+    assert pay.get("relationship_type", "") == ""
+    assert pay["flow_type"] == "MONEY_PAYMENT"
+    assert pay["flow_amount_state"] == "EXACT"
+    assert pay["transaction_id"] == "F1"
+    assert float(pay["amount"]) == 300000.0  # weight unchanged
+    awards = [d for d in edges if d.get("relationship_type") == "received_award_from"]
+    assert len(awards) == 4
+    assert all(d.get("flow_type", "") == "" for d in awards)
+    assert not any(d.get("relationship_type") == "received_payment_from" for d in edges)
+
+    audit = list(csv.DictReader((out / "entity_graph_edge_metadata_audit.csv").open()))
+    assert all(r["metadata_complete"] == "True" for r in audit)
+    flow_rows = [r for r in audit if r["flow_type"]]
+    assert [r["transaction_id"] for r in flow_rows] == ["F1"]
+    qa = json.loads((out / "entity_graph_qa_report.json").read_text())
+    assert qa["flow_marked_edge_count"] == 1
+    assert qa["flow_amount_states"] == {"EXACT": 1}
+
+
+@pytest.mark.parametrize(
+    ("amount_text", "state"),
+    [
+        ("300000", "EXACT"),
+        ("750000.00", "EXACT"),
+        (300000, "EXACT"),  # JSON integer
+        (300000.0, "UNPARSEABLE"),  # JSON float: no source text survives
+        ("1,000", "UNPARSEABLE"),
+        (True, "UNPARSEABLE"),
+        ("-5", "NEGATIVE"),
+        ("", "UNKNOWN"),
+        (None, "UNKNOWN"),
+    ],
+)
+def test_payment_flow_state_reads_source_amount(amount_text, state):
+    from scripts.run_contract_finance_geo_reasoning import _payment_flow
+
+    row = {"amount_text": amount_text, "amount": 1.0, "record_id": "F1", "source_dataset": "s"}
+    flow = _payment_flow(row, payer="entity:AGENCY", payee="entity:RECIPIENT", index=0)
+    assert flow == {
+        "flow_type": "MONEY_PAYMENT",
+        "transaction_type": "received_payment_from",
+        "flow_amount_state": state,
+    }
+
+
+def test_payment_flow_rejects_missing_payer():
+    from scripts.run_contract_finance_geo_reasoning import _payment_flow
+
+    with pytest.raises(ValueError):
+        _payment_flow({"amount_text": "1", "record_id": "F1"}, payer="", payee="b", index=0)
+
+
+def test_export_transaction_keeps_source_amount():
+    from scripts.run_contract_finance_geo_reasoning import _extract_from_export
+
+    row = _extract_from_export({"transaction_id": "T1", "amount": 1250}, "transaction")
+    assert row["amount_text"] == 1250
+    assert row["amount"] == 1250.0
+
+
+@pytest.mark.integration
 def test_readiness_gate_fails_on_false_pr_code(tmp_path, synthetic_inputs, monkeypatch):
     """Inject a row classified PR_MUNICIPIO with a code outside the 78-set and
     assert the gate's false-PR check trips."""

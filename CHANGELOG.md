@@ -26,6 +26,19 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **Recursive Entity Canvas contracts for the Corporate Intelligence Canvas (proposed).**
+  Contract definition only: no canvas, query adapter, endpoint or renderer is added, and
+  nothing is benchmarked. `docs/adr/ADR_CIC_RECURSIVE_ENTITY_CANVAS.md` records the decision
+  that a nested entity canvas is a bounded projection of the canonical registry, addressed by
+  canonical identity alone, and never a stored per-entity diagram.
+  `docs/CIC_REC_GRAPH_CONTRACT_V1.md` defines the workspace identifier, the projection
+  request and response, the navigation state machine, cycle-safe bounded traversal,
+  invalidation by corpus revision, temporal and filter inheritance, and the recursive Mermaid
+  export with its JSON sidecar. Five schemas are added under `schemas/cic_v1/`, with
+  cross-record checks in `moneysweep/validation/cic_rec_contract.py` and synthetic fixtures
+  and tests in `tests/`. `docs/CIC_CLAUDE_HANDOFF_CONSOLIDATED.md` joins the handoff
+  sections received so far with the REC addendum and lists what is still missing. Existing
+  schemas, data, server and dashboard code are unchanged.
 - **V2 source discovery for foreign agents and intellectual property.** Three candidates are
   added to the not-yet-registered backlog (`reports/financial_source_coverage_gaps.{csv,md}`):
   the Puerto Rico balance-of-payments IP charges, USPTO patent assignments and the DOJ FARA
@@ -55,8 +68,94 @@ A bump to the **federation export** version is what the release-tagging workflow
   dated ownership, corporate continuity) and a source-level candidate coverage report. No existing
   stream, schema, identifier, API or view changes; no data is populated; certification is withheld.
   See `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`.
+- **Merge-integrity check.** `merge-integrity.yml` runs `tools/check_merge_integrity.py`
+  on every push and pull request. It fails on a tracked JSON file that no longer parses, a key
+  written twice in one object, or a leftover conflict marker: what a conflict resolution that
+  keeps both sides leaves behind. Both files are rendered from `thehub-pr` (templates at
+  `30967c9`), and Dependabot skips the new workflow like the other rendered ones. The two
+  duplicate keys it would have flagged were removed first (#771). No Python, dashboard or
+  contract file changed.
 
 ### Changed
+- **NGO name-match asset edges renamed `candidate_executes`; scope §14 step 3 complete.**
+  `scripts/ngo_integration.py` wrote a name-and-municipality match (confidence 55) as
+  `funded_at`, asserting money moved on the strength of a name match. It now writes
+  `candidate_executes`, which the crosswalk maps to `PERFORMS_WORK_ON` (NARROWER); the
+  award-id match stays `executes`. This removes the crosswalk's last CONFLICT. The only reader
+  (`influence_graph_builder.py`) types every asset edge `executes_project`, so no graph output
+  changes; a consumer that filtered `ngo_asset_edges.csv` on `funded_at` must read
+  `candidate_executes`. `FUNDED_BY` in `build_edges.py` is recorded as a frozen `canonical_v1`
+  exception: a program link with no observed transfer, to be modelled as a flow in canonical_v2.
+- **Contract-finance payment edges are flow-marked (scope §14 step 3).**
+  `scripts/run_contract_finance_geo_reasoning.py` writes each transaction's recipient-to-agency
+  edge with an empty `relationship_type`, `flow_type` `MONEY_PAYMENT` and `transaction_type`
+  `received_payment_from`, validated through `MoneyFlowObservation` (agency pays recipient).
+  The edge's direction and `amount` are unchanged. `flow_amount_state` comes from the source
+  amount, not the coerced float. The edge audit accepts a `flow_type` in place of a
+  `relationship_type`, and the QA report adds `flow_marked_edge_count` and
+  `flow_amount_states`. Award and `located_in` edges are unchanged. The committed graph outputs
+  in `outputs/contract_finance/` were regenerated and their manifest blob SHAs updated. The
+  crosswalk drops `code:received_payment_from` and its write-time exception.
+- **Influence-graph money edges are flow-marked (scope §14 step 3).**
+  `scripts/influence_graph_builder.py` writes `contributes_to`, `funds_asset` and `funds_ngo`
+  as money-flow rows in `graphs/entity_edges.csv`: `edge_type` is empty, the term is in
+  `transaction_type`, `flow_type` is `MONEY_CONTRIBUTION` or `MONEY_FUNDING`, and
+  `flow_amount_state` is read from the source amount text. Each row is validated through
+  `MoneyFlowObservation`. Weights are unchanged, so graph metrics and the top-25 ranking do not
+  move. The federation `relationships` stream (`scripts/build_export_streams.py`) skips rows
+  with a `flow_type` instead of labelling them `related_to`. The schema registry's
+  `entity_edges` table gains the three flow columns. The three terms left the crosswalk's code
+  vocabulary and write-time exceptions.
+- **Campaign-finance contributions are money-flow rows (scope §14 step 3).** The emitter-agnostic
+  parts of the pilot (amount states, `amount_state()`, the flow columns and
+  `build_observation()`) moved to `moneysweep/entity_network/money_flow_rows.py`;
+  `moneysweep/political_finance/money_flows.py` re-exports them unchanged.
+  `scripts/build_campaign_finance_entities.py` validates each FEC Schedule A receipt through
+  `MoneyFlowObservation` and writes it with `edge_type` empty, `flow_type`
+  `MONEY_CONTRIBUTION`, `transaction_type` `CONTRIBUTED_TO` and `flow_amount_state`; ids and
+  source amount text are unchanged. Independent-expenditure rows stay edges. The
+  campaign-contributions leaderboard reads `transaction_type` (falling back to `edge_type` for
+  older files), so its totals do not change. `CONTRIBUTED_TO` left the crosswalk's code
+  vocabulary and write-time exceptions.
+- **Political-finance money rows are built as `MoneyFlowObservation` (scope §14 step 3,
+  pilot).** Receipts, disbursements and committee transfers in `political_transactions.csv`
+  now go through `moneysweep/political_finance/money_flows.py`, the class's first emitter and
+  reader. Those rows keep their ids and source amount text, leave `edge_type` empty, and gain
+  `flow_type` (`MONEY_CONTRIBUTION` or `MONEY_PAYMENT`), `transaction_type` (the source
+  subtype) and `flow_amount_state` (`EXACT`, `UNKNOWN`, `NEGATIVE` or `UNPARSEABLE`); only an
+  exact amount reaches the observation. Independent expenditures stay edges, because their
+  target is the candidate, not a payee. The crosswalk check now treats any money-movement
+  concept as non-canonical for a relationship term: the three migrated terms leave the
+  write-time exceptions and six `canonical_v1`-spelled money sites (`FUNDED_BY`,
+  `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`) join them, 122 in all. See
+  `docs/POLITICAL_FINANCE_FLOW_GRAPH.md` and `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md`
+  section 14.
+- **Write-time relationship vocabulary check.** `scripts/build_relationship_vocabulary_crosswalk.py
+  --check` now also fails when a non-canonical relationship term is written at a site the
+  registry does not list. A site is an emitting file or a declaring schema or config. The 119
+  non-canonical terms already written at 19 sites are recorded in
+  `write_time_exceptions` in `registries/relationship_vocabulary_crosswalk_v1.yaml`. The list
+  only shrinks: an entry whose emitter migrates is reported stale. No emitter changes. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14, step 4.
+- **`HOLDS_DEBT` split into holder and issuer.** `scripts/build_edges.py` now writes the 20
+  issuer-to-instrument edges from `debt_instruments.csv` as the new `canonical_v1` edge type
+  `ISSUES_DEBT`; their edge ids change. `HOLDS_DEBT` keeps only the creditor meaning and nothing
+  emits it, since no source records holders. Adds `ISSUES_DEBT` to
+  `schemas/canonical_v1/edges.schema.json` (additive enum value) and the crosswalk concept
+  `ISSUES_DEBT_INSTRUMENT` (41 concepts). The federation exports still carry these rows as
+  `HOLDS_DEBT` until the federation bridge is next run. See
+  `docs/FINANCIAL_ECONOMIC_INTELLIGENCE_SCOPE_V1.md` section 14.
+- **Canonical relationship vocabulary adopted; operators written as `OPERATES`.** The 40 concepts
+  in `registries/relationship_vocabulary_crosswalk_v1.yaml` are now the canonical vocabulary
+  (`status: ADOPTED`). `OPERATES` is added to the graph and influence edge schemas.
+  `build_influence_edges.py` (was `OWNS_OR_CONTROLS`) and `build_graph_export.py` (was
+  `RELATED_TO`) now write the three P3 and concession operator rows as `OPERATES`, from the
+  operator to the owner. The regenerated outputs are `data/reference/influence_edges.csv` and
+  `exports/graph/{edges,neo4j_edges}.csv`; their edge ids change for those rows.
+  `scripts/network_graph.py` (was owner-to-operator `control`) writes them as `operates` from
+  operator to owner; `data/staging/processed/graph/` is updated for those 3 edges, its summary
+  counts 17 `control` and 3 `operates` edges, and the committed conflict markers in
+  `network_summary.json` are resolved. The crosswalk now maps 155 terms with 3 conflicts.
 - **V1 decisions applied.** The financial-intelligence kernel refuses every repeated source
   record identity, not only conflicting ones, so distinct rows can no longer collapse silently.
   Flow direction takes place of performance as a tie-breaker and reports `PERFORMED_IN_PR` when

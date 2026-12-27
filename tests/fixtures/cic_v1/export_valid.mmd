@@ -1,0 +1,19 @@
+flowchart TD
+  n56065e8263cb["Fixture Alpha Holdings"]
+  n034c1834403e["Fixture Beta LLC"]
+  necfbfb15b475["FIXTURE ALPHA HLDGS #40;as filed#41;"]
+  subgraph sg1["Fixture Alpha Holdings · overview"]
+    nd002f3c94d88["Fixture Beta LLC"]
+    subgraph sg2["Fixture Beta LLC · corporate lineage"]
+      n6f5483ff8197["Fixture Gamma Corp"]
+    end
+  end
+  n56065e8263cb -->|PARENT_OF| nd002f3c94d88
+  nd002f3c94d88 -->|SUCCESSOR_OF| n6f5483ff8197
+  n6f5483ff8197 -.->|PARENT_OF, contradicted| n56065e8263cb
+  n56065e8263cb ==>|DISBURSES_TO, amount unknown| n034c1834403e
+  necfbfb15b475 -.->|POSSIBLE_SAME_AS, candidate| n56065e8263cb
+  classDef canonical stroke-width:2px
+  classDef manifestation stroke-dasharray:4 3
+  class n56065e8263cb,nd002f3c94d88,n6f5483ff8197,n034c1834403e canonical
+  class necfbfb15b475 manifestation

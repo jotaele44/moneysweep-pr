@@ -1,0 +1,907 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cic_v1/projection_response.schema.json",
+  "title": "CIC v1 \u2014 Projection Response",
+  "description": "A bounded, cycle-closed subgraph derived from the canonical registry. It is a view: it holds references to registry records, not copies of them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_revision",
+    "focus",
+    "projection",
+    "context",
+    "budgets",
+    "nodes",
+    "edges",
+    "frontier",
+    "cycle_closures",
+    "truncated",
+    "coverage",
+    "empty_reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cic-projection/1.0"
+    },
+    "corpus_revision": {
+      "type": "string",
+      "pattern": "^rev:[a-f0-9]{64}$",
+      "description": "Content hash of the canonical registry tables the projection was computed from."
+    },
+    "focus": {
+      "$ref": "#/$defs/scope"
+    },
+    "projection": {
+      "type": "string",
+      "enum": [
+        "overview",
+        "corporate_lineage",
+        "ownership",
+        "financial",
+        "pr_nexus",
+        "operational_continuity",
+        "partnerships",
+        "timeline",
+        "cross_group",
+        "evidence"
+      ]
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depth",
+        "node_budget",
+        "edge_budget"
+      ],
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "node_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "edge_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "time_budget_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 10000
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workspace_ref",
+          "label",
+          "node_kind",
+          "identity_state",
+          "depth"
+        ],
+        "properties": {
+          "workspace_ref": {
+            "$ref": "#/$defs/workspace_ref"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node_kind": {
+            "type": "string",
+            "enum": [
+              "ENTITY",
+              "FACILITY",
+              "PLACE",
+              "PROGRAM",
+              "CONTRACT",
+              "AWARD",
+              "ASSET",
+              "PERSON"
+            ]
+          },
+          "identity_state": {
+            "type": "string",
+            "enum": [
+              "CANONICAL",
+              "UNRESOLVED_MANIFESTATION"
+            ]
+          },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "STABLE_ID",
+              "AUTHORITATIVE_BINDING",
+              "CERTIFIED_GEOMETRY",
+              "POINT_IN_POLYGON_WITH_ALIAS_OR_ID",
+              "POINT_IN_POLYGON",
+              "AUTHORITATIVE_ALIAS_WITH_SPATIOTEMPORAL_SUPPORT",
+              "HISTORICAL_CONTINUITY_WITH_CORROBORATION"
+            ],
+            "description": "Binding evidence basis only. Name, normalized-name, proximity, same-category and count-equality bases cannot appear here."
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "N:N membership. Shared membership asserts neither common ownership nor coordination."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "identity_state": {
+                  "const": "CANONICAL"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "identity_basis"
+              ],
+              "properties": {
+                "workspace_ref": {
+                  "pattern": "^ews:"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "identity_state": {
+                  "const": "UNRESOLVED_MANIFESTATION"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "identity_basis"
+                ]
+              },
+              "properties": {
+                "workspace_ref": {
+                  "pattern": "^mws:"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edge_ref",
+              "edge_class",
+              "subject",
+              "object",
+              "predicate",
+              "state",
+              "adjudication",
+              "valid_from",
+              "valid_to",
+              "temporal_match",
+              "evidence_ids",
+              "assertion_id",
+              "family"
+            ],
+            "properties": {
+              "edge_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "object": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "predicate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "OPEN",
+                  "BLOCKED",
+                  "PROVISIONAL",
+                  "AUDIT_ONLY",
+                  "NONCANONICAL",
+                  "CANDIDATE_NOT_IDENTITY",
+                  "UNRESOLVED",
+                  "SUPERSEDED",
+                  "PRIMARY_INTERFACE_REQUIRED",
+                  "PRIMARY_ARTIFACT_NOT_FOUND",
+                  "NEGATIVELY_CLOSED",
+                  "DEMONSTRABLY_INACCESSIBLE"
+                ],
+                "description": "moneysweep.capital_control.resolution_core.CertificationState, verbatim."
+              },
+              "adjudication": {
+                "type": "string",
+                "enum": [
+                  "INDEPENDENTLY_REVALIDATED",
+                  "RECORDED_CONFIRMED",
+                  "CANDIDATE",
+                  "UNVERIFIED",
+                  "CONTRADICTED"
+                ],
+                "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+              },
+              "valid_from": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "valid_to": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "temporal_match": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "unknown",
+                  "not_filtered"
+                ],
+                "description": "unknown: a validity boundary is missing, so the edge is shown and flagged rather than dropped."
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "description": "References only. Evidence records are fetched by ID and never copied into a projection."
+              },
+              "contradicted_by": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "edge_class": {
+                "const": "relationship"
+              },
+              "assertion_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "IDENTITY_LINEAGE",
+                  "OWNERSHIP_CONTROL",
+                  "FACILITY",
+                  "PROCUREMENT",
+                  "REGULATORY",
+                  "INFRASTRUCTURE",
+                  "GOVERNANCE",
+                  "RESEARCH_WORKFORCE"
+                ]
+              },
+              "operational_continuity": {
+                "type": "string",
+                "enum": [
+                  "SUPPORTED",
+                  "NOT_SUPPORTED",
+                  "NOT_ASSESSED"
+                ],
+                "description": "Set only from an explicit assertion. A lineage or acquisition edge alone leaves this NOT_ASSESSED."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edge_ref",
+              "edge_class",
+              "subject",
+              "object",
+              "predicate",
+              "state",
+              "adjudication",
+              "valid_from",
+              "valid_to",
+              "temporal_match",
+              "evidence_ids",
+              "flow_id",
+              "amount",
+              "currency",
+              "aggregation"
+            ],
+            "properties": {
+              "edge_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "object": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "predicate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "OPEN",
+                  "BLOCKED",
+                  "PROVISIONAL",
+                  "AUDIT_ONLY",
+                  "NONCANONICAL",
+                  "CANDIDATE_NOT_IDENTITY",
+                  "UNRESOLVED",
+                  "SUPERSEDED",
+                  "PRIMARY_INTERFACE_REQUIRED",
+                  "PRIMARY_ARTIFACT_NOT_FOUND",
+                  "NEGATIVELY_CLOSED",
+                  "DEMONSTRABLY_INACCESSIBLE"
+                ],
+                "description": "moneysweep.capital_control.resolution_core.CertificationState, verbatim."
+              },
+              "adjudication": {
+                "type": "string",
+                "enum": [
+                  "INDEPENDENTLY_REVALIDATED",
+                  "RECORDED_CONFIRMED",
+                  "CANDIDATE",
+                  "UNVERIFIED",
+                  "CONTRADICTED"
+                ],
+                "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+              },
+              "valid_from": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "valid_to": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "temporal_match": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "unknown",
+                  "not_filtered"
+                ],
+                "description": "unknown: a validity boundary is missing, so the edge is shown and flagged rather than dropped."
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "description": "References only. Evidence records are fetched by ID and never copied into a projection."
+              },
+              "contradicted_by": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "edge_class": {
+                "const": "money_flow"
+              },
+              "flow_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Exact decimal string, or null when unknown. Never a float and never zero-filled."
+              },
+              "currency": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "aggregation": {
+                "type": "string",
+                "enum": [
+                  "SINGLE_OBSERVATION",
+                  "RAW_UNRECONCILED_AGGREGATE"
+                ],
+                "description": "A reconciled total is not offered by this contract version."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edge_ref",
+              "edge_class",
+              "subject",
+              "object",
+              "predicate",
+              "state",
+              "adjudication",
+              "valid_from",
+              "valid_to",
+              "temporal_match",
+              "evidence_ids",
+              "membership_ref"
+            ],
+            "properties": {
+              "edge_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "object": {
+                "$ref": "#/$defs/workspace_ref"
+              },
+              "predicate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "OPEN",
+                  "BLOCKED",
+                  "PROVISIONAL",
+                  "AUDIT_ONLY",
+                  "NONCANONICAL",
+                  "CANDIDATE_NOT_IDENTITY",
+                  "UNRESOLVED",
+                  "SUPERSEDED",
+                  "PRIMARY_INTERFACE_REQUIRED",
+                  "PRIMARY_ARTIFACT_NOT_FOUND",
+                  "NEGATIVELY_CLOSED",
+                  "DEMONSTRABLY_INACCESSIBLE"
+                ],
+                "description": "moneysweep.capital_control.resolution_core.CertificationState, verbatim."
+              },
+              "adjudication": {
+                "type": "string",
+                "enum": [
+                  "INDEPENDENTLY_REVALIDATED",
+                  "RECORDED_CONFIRMED",
+                  "CANDIDATE",
+                  "UNVERIFIED",
+                  "CONTRADICTED"
+                ],
+                "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+              },
+              "valid_from": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "valid_to": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null means the boundary is unknown; it is never read as open-ended or as today."
+              },
+              "temporal_match": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "unknown",
+                  "not_filtered"
+                ],
+                "description": "unknown: a validity boundary is missing, so the edge is shown and flagged rather than dropped."
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "description": "References only. Evidence records are fetched by ID and never copied into a projection."
+              },
+              "contradicted_by": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "edge_class": {
+                "const": "membership"
+              },
+              "membership_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "frontier": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workspace_ref",
+          "unexpanded_edges"
+        ],
+        "properties": {
+          "workspace_ref": {
+            "$ref": "#/$defs/workspace_ref"
+          },
+          "unexpanded_edges": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "cycle_closures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_ref",
+          "revisits"
+        ],
+        "properties": {
+          "edge_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revisits": {
+            "$ref": "#/$defs/workspace_ref"
+          }
+        }
+      },
+      "description": "Edges that return to an already-visited node. Each is emitted once and its target is not expanded again."
+    },
+    "truncated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depth",
+        "nodes",
+        "edges",
+        "time"
+      ],
+      "properties": {
+        "depth": {
+          "type": "boolean"
+        },
+        "nodes": {
+          "type": "boolean"
+        },
+        "edges": {
+          "type": "boolean"
+        },
+        "time": {
+          "type": "boolean"
+        }
+      }
+    },
+    "coverage": {
+      "type": "string",
+      "enum": [
+        "REGISTRY_ADJUDICATED",
+        "LEGACY_UNVERIFIED",
+        "MIXED"
+      ]
+    },
+    "empty_reason": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "NO_REGISTERED_RELATIONSHIPS",
+            "NONE_IN_THIS_PROJECTION",
+            "ALL_FILTERED_OUT",
+            "PROJECTION_NOT_YET_SOURCED"
+          ]
+        }
+      ]
+    },
+    "next_cursor": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "workspace_ref": {
+      "type": "string",
+      "pattern": "^(ews|mws):[A-Za-z0-9_.:-]+$",
+      "description": "Workspace reference. ews:<canonical_entity_id> for a canonical entity, mws:<source_manifestation_id> for an unresolved source manifestation. Nothing else is part of identity."
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope"
+          ],
+          "properties": {
+            "scope": {
+              "const": "master"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "group_id"
+          ],
+          "properties": {
+            "scope": {
+              "const": "group"
+            },
+            "group_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "workspace_ref"
+          ],
+          "properties": {
+            "scope": {
+              "const": "entity"
+            },
+            "workspace_ref": {
+              "type": "string",
+              "pattern": "^(ews|mws):[A-Za-z0-9_.:-]+$",
+              "description": "Workspace reference. ews:<canonical_entity_id> for a canonical entity, mws:<source_manifestation_id> for an unresolved source manifestation. Nothing else is part of identity."
+            }
+          }
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temporal",
+        "evidence",
+        "pr_nexus"
+      ],
+      "properties": {
+        "temporal": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "none"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "as_of",
+                "time_basis"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "as_of"
+                },
+                "as_of": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "time_basis": {
+                  "$ref": "#/$defs/time_basis"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "from",
+                "to",
+                "time_basis"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "range"
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "time_basis": {
+                  "$ref": "#/$defs/time_basis"
+                }
+              }
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENTLY_REVALIDATED",
+              "RECORDED_CONFIRMED",
+              "CANDIDATE",
+              "UNVERIFIED",
+              "CONTRADICTED"
+            ],
+            "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+          },
+          "uniqueItems": true,
+          "description": "Adjudication classes to include. Empty means all."
+        },
+        "relationship_families": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "pr_nexus": {
+          "type": "string",
+          "enum": [
+            "any",
+            "required"
+          ]
+        },
+        "overridden": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "temporal",
+              "evidence",
+              "relationship_families",
+              "pr_nexus"
+            ]
+          },
+          "description": "Fields this canvas changed after inheriting its context. Absent or empty means fully inherited."
+        }
+      }
+    },
+    "time_basis": {
+      "type": "string",
+      "enum": [
+        "valid_interval",
+        "event_date",
+        "effective_date",
+        "publication_date",
+        "observation_date"
+      ],
+      "description": "Source dataset coverage is deliberately not a time basis: coverage is never a confirmed operating period."
+    }
+  }
+}

@@ -223,8 +223,9 @@ def build_edges(root: Path | None = None) -> dict[str, Any]:
             }
         )
 
-    # Derive HOLDS_DEBT edges from debt_instruments.csv: the issuer entity holds
-    # (issues) the instrument. The issuer name is carried in the debt row notes as
+    # Derive ISSUES_DEBT edges from debt_instruments.csv: the issuer entity issued
+    # the instrument. HOLDS_DEBT is reserved for a creditor holding an instrument;
+    # no source in the repo records holders yet, so nothing emits it. The issuer name is carried in the debt row notes as
     # "...; issuer=<name>"; resolve it to an existing entity. Edges are emitted
     # only when the issuer resolves (no broken reference); unresolved issuers are
     # reported so they can be added as entities later.
@@ -234,7 +235,7 @@ def build_edges(root: Path | None = None) -> dict[str, Any]:
         issuer_eid = (debt.get("issuer_entity_id") or "").strip()
         if not (did and ev_id and issuer_eid):
             continue
-        eid = edge_id(issuer_eid, "HOLDS_DEBT", did)
+        eid = edge_id(issuer_eid, "ISSUES_DEBT", did)
         if eid in seen:
             continue
         seen.add(eid)
@@ -243,7 +244,7 @@ def build_edges(root: Path | None = None) -> dict[str, Any]:
                 "edge_id": eid,
                 "source_node_type": "Entity",
                 "source_node_id": issuer_eid,
-                "edge_type": "HOLDS_DEBT",
+                "edge_type": "ISSUES_DEBT",
                 "target_node_type": "DebtInstrument",
                 "target_node_id": did,
                 "start_date": "",
@@ -346,7 +347,7 @@ def build_edges(root: Path | None = None) -> dict[str, Any]:
 
     # Derive RECEIVES_CONTRACT edges (Contractor Entity -> Contract) from
     # contracts.csv rows that carry a contractor_entity_id, reusing the contract's
-    # evidence_id. Mirrors the HOLDS_DEBT derivation (single-writer edges.csv).
+    # evidence_id. Mirrors the ISSUES_DEBT derivation (single-writer edges.csv).
     for contract in _read_contracts(root):
         cid = (contract.get("contract_id") or "").strip()
         contractor_id = (contract.get("contractor_entity_id") or "").strip()

@@ -40,7 +40,7 @@ import argparse
 import csv
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -49,6 +49,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from moneysweep.entity_network.money_flow_rows import (  # noqa: E402
+    amount_state,
+    build_observation,
+)
 from moneysweep.runtime.geo_attribution import (  # noqa: E402
     _normalize_fips,
     _normalize_pr_name,
@@ -65,6 +69,9 @@ SAN_JUAN_CODE = "72127"
 DEFAULT_SAN_JUAN_THRESHOLD = 0.35
 DEFAULT_UNKNOWN_AMOUNT_THRESHOLD = 0.10
 CURRENCY = "USD"
+# Payment edges are flow-marked rows, not relationship edges (scope section 14 step 3).
+PAYMENT_FLOW = "MONEY_PAYMENT"
+PAYMENT_TRANSACTION = "received_payment_from"
 
 PRODUCER_SCRIPT = "scripts/run_contract_finance_geo_reasoning.py"
 PRODUCER_PHASE = "RCF_GEO_REASONING"
@@ -520,6 +527,7 @@ def _extract_from_master_flow(row: dict[str, str]) -> dict[str, Any]:
         "record_type": "transaction",
         "record_id": _clean(row.get("flow_id")),
         "amount": _parse_amount(row.get("amount")),
+        "amount_text": row.get("amount"),
         "event_date": _clean(row.get("flow_date")),
         "recipient": _clean(row.get("recipient_entity_id")),
         "agency": _clean(row.get("funding_source")),
@@ -543,6 +551,7 @@ def _extract_from_export(row: dict[str, Any], record_type: str) -> dict[str, Any
             row.get("award_id") if record_type == "award" else row.get("transaction_id")
         ),
         "amount": _parse_amount(row.get("amount")),
+        "amount_text": row.get("amount"),
         "event_date": _clean(row.get("award_date") or row.get("transaction_date")),
         "recipient": _clean(row.get("recipient_entity_id") or row.get("payee_entity_id")),
         "agency": _clean(row.get("funding_agency_entity_id") or row.get("payer_entity_id")),
@@ -803,6 +812,9 @@ EDGE_METADATA_FIELDS = [
     "synthetic",
 ]
 
+# Present on every edge; set only on flow-marked (money) edges, empty otherwise.
+EDGE_FLOW_FIELDS = ["flow_type", "transaction_type", "flow_amount_state"]
+
 
 def _node_id(prefix: str, label: str) -> str:
     key = _strip_accents(_clean(label)).upper()
@@ -835,12 +847,41 @@ def _build_graph(rows: list[dict[str, Any]], provenance: dict[str, Any]):
             g.add_edge(rec_id, muni_node, key=f"loc-{r.get('record_id')}", **loc_attrs)
             edge_records.append({"source": rec_id, "target": muni_node, **loc_attrs})
 
-        rel = "received_award_from" if r.get("record_type") == "award" else "received_payment_from"
-        attrs = _edge_attrs(r, rel, source_inputs, include_loc=True)
+        if r.get("record_type") == "award":
+            attrs = _edge_attrs(r, "received_award_from", source_inputs, include_loc=True)
+        else:
+            # The edge keeps recipient -> agency; the observation reads agency pays recipient.
+            attrs = _edge_attrs(r, "", source_inputs, include_loc=True)
+            attrs.update(_payment_flow(r, payer=agc_id, payee=rec_id, index=len(edge_records)))
         g.add_edge(rec_id, agc_id, key=f"fin-{r.get('record_id')}", **attrs)
         edge_records.append({"source": rec_id, "target": agc_id, **attrs})
 
     return g, edge_records
+
+
+def _payment_flow(r: dict[str, Any], *, payer: str, payee: str, index: int) -> dict[str, str]:
+    """Flow fields for a payment edge, validated as a MoneyFlowObservation.
+
+    The state comes from the source amount, not the coerced ``amount`` float: a JSON
+    number arrives as int (EXACT when well formed) or float (UNPARSEABLE, no source text).
+    """
+    raw = r.get("amount_text")
+    amount_text = str(raw) if isinstance(raw, bool) else raw
+    source = _clean(r.get("source_id")) or _clean(r.get("source_dataset"))
+    build_observation(
+        flow_id=_clean(r.get("record_id")) or f"{source or 'contract_finance'}:fin-{index}",
+        payer_entity_id=payer,
+        payee_entity_id=payee,
+        flow_type=PAYMENT_FLOW,
+        source_manifestation_id=source or "contract_finance_geo_reasoning",
+        amount=amount_text,
+        currency=CURRENCY,
+    )
+    return {
+        "flow_type": PAYMENT_FLOW,
+        "transaction_type": PAYMENT_TRANSACTION,
+        "flow_amount_state": amount_state(amount_text)[1],
+    }
 
 
 def _edge_attrs(
@@ -863,6 +904,7 @@ def _edge_attrs(
         "confidence": float(r.get("geo_confidence", 0.0)),
         "lineage": json.dumps(lineage, sort_keys=True),
         "synthetic": False,
+        **dict.fromkeys(EDGE_FLOW_FIELDS, ""),
     }
 
 
@@ -884,11 +926,15 @@ def _edge_audit(edge_records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
             "source": e["source"],
             "target": e["target"],
             "relationship_type": e["relationship_type"],
+            "flow_type": e["flow_type"],
+            "transaction_type": e["transaction_type"],
+            "flow_amount_state": e["flow_amount_state"],
             "award_id": e["award_id"],
             "transaction_id": e["transaction_id"],
             "populated_fields": "|".join(populated),
             "metadata_field_count": len(populated),
-            "metadata_complete": e["relationship_type"] != ""
+            # A flow-marked edge is typed by its flow_type, not by relationship_type.
+            "metadata_complete": (e["relationship_type"] != "" or e["flow_type"] != "")
             and bool(e.get("lineage"))
             and "confidence" in e,
         }
@@ -902,6 +948,14 @@ def _edge_audit(edge_records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
         "field_coverage_ratio": {f: round(coverage[f] / total, 4) for f in EDGE_METADATA_FIELDS},
         "edges_missing_lineage": sum(1 for e in edge_records if not e.get("lineage")),
         "edges_missing_confidence": sum(1 for e in edge_records if "confidence" not in e),
+        # Flow-marked edges carry flow_type instead of relationship_type, which is why
+        # relationship_type coverage is below 1.0 when payments are present.
+        "flow_marked_edge_count": sum(1 for e in edge_records if e.get("flow_type")),
+        "flow_amount_states": dict(
+            sorted(
+                Counter(e["flow_amount_state"] for e in edge_records if e.get("flow_type")).items()
+            )
+        ),
     }
     return audit_rows, qa
 
@@ -1120,6 +1174,9 @@ def run(
             "source",
             "target",
             "relationship_type",
+            "flow_type",
+            "transaction_type",
+            "flow_amount_state",
             "award_id",
             "transaction_id",
             "populated_fields",

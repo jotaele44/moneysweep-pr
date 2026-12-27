@@ -269,7 +269,7 @@ data/manifests/sam_entities/20260515T122910Z.json,20260515T122910Z.json,unknown,
 data/manifests/sam_entities/20260617T195232Z.json,20260617T195232Z.json,unknown,8,8,1874,False,present,,,,05606abc4ce64c9bcaa74e1c9b701d61dd93f20253de0ff457e690c9e5ebbab3
 data/manifests/sam_entities/20260703T121610Z.json,20260703T121610Z.json,unknown,8,8,1954,False,present,,,,95056eccb545e2dc9ec269d633d6e6585b18df5bd3d8a3722874d09e0282f8bc
 data/manifests/sam_entities/20260703T131305Z.json,20260703T131305Z.json,unknown,8,8,1954,False,present,,,,abef7e335f3430059cbaf4c343bc8de38ba87c7ec2f87c455404df574b544378
-data/manifests/sam_exclusions/20260619T165621Z.json,20260619T165621Z.json,unknown,8,8,1900,False,present,,,,347bad22ea62c5fd5302889fad915c0b18a781a27329f4da9eca16591a306618
+data/manifests/sam_exclusions/20260619T165621Z.json,20260619T165621Z.json,unknown,8,8,1863,False,present,,,,3b9e6053f36cfad7b377bf35c14c20e963ededea059a018d4624348664504f9d
 data/manifests/sba_loans/20260617T195233Z.json,20260617T195233Z.json,unknown,8,8,1948,False,present,,,,bee11f4e142787a721bf5c0a24ceacfb117b051b08b0fd3cce9807b39274dc43
 data/manifests/sec_13f_nport/20260617T195233Z.json,20260617T195233Z.json,unknown,8,8,1875,False,present,,,,44102fd2225619872907ae236e69aaf86496ad94dc1890586c36d306a7dec68f
 data/manifests/sec_edgar/20260617T195233Z.json,20260617T195233Z.json,unknown,8,8,3466,False,present,,,,b139d75394dcc631631ff567432a6e3fa5b0f1163162535c240c4d373b9807ea
