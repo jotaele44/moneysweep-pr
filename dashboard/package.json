@@ -14,6 +14,7 @@
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
+    "posttest": "node --test tests/*.node.mjs",
     "test:watch": "vitest",
     "preview": "vite preview",
     "test:gui-parity": "playwright test -c gui-parity.playwright.config.mjs",
