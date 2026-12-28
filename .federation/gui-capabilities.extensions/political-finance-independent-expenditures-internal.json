@@ -1,0 +1,25 @@
+{
+  "extension_id": "political-finance-independent-expenditures-internal",
+  "capabilities": [
+    {
+      "id": "political-finance-independent-expenditures-internal",
+      "classification": "internal",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Row-splitting rules shared by two existing emitters (scripts/build_campaign_finance_entities.py and moneysweep/political_finance/flow_graph.py): they read a FEC Schedule E row and return its stance (SUPPORT, OPPOSE or UNKNOWN), its payee, its memo/notice flag and the context columns for the stance link and the vendor flow. They read no data source, write nothing and expose no new operation; their output reaches people only through those emitters' existing campaign-finance and political-finance outputs.",
+      "tests": {
+        "contract": [
+          "tests/test_independent_expenditure_flows.py"
+        ]
+      },
+      "candidate_ids": [
+        "python_module:moneysweep/political_finance/independent_expenditures.py",
+        "python_symbol:moneysweep/political_finance/independent_expenditures.py:context",
+        "python_symbol:moneysweep/political_finance/independent_expenditures.py:memo_or_notice",
+        "python_symbol:moneysweep/political_finance/independent_expenditures.py:payee",
+        "python_symbol:moneysweep/political_finance/independent_expenditures.py:stance"
+      ]
+    }
+  ],
+  "exceptions": []
+}

@@ -71,6 +71,22 @@ Resolution rules are deliberately conservative:
 4. Unresolved recipients remain in the output with `needs_review`; they are not
    dropped or guessed.
 
+In `pr_campaign_finance_edges.csv`, a Schedule A receipt is a money-flow row (`edge_type`
+empty, `transaction_type` `CONTRIBUTED_TO`). A Schedule E line becomes up to two rows, split by
+`moneysweep/political_finance/independent_expenditures.py`:
+
+- an `ADVOCATES_FOR` link from the committee to the candidate, with no amount and a `stance`
+  of `SUPPORT`, `OPPOSE` or `UNKNOWN`;
+- when the line names a payee, a money-flow row from the committee to the vendor
+  (`target_entity_type` `vendor`, `flow_type` `MONEY_INDEPENDENT_EXPENDITURE`,
+  `transaction_type` `INDEPENDENT_EXPENDITURE`), with the candidate in `candidate_entity_id`.
+
+A line with no payee gets the link only, with `payee_missing` `true` and the source amount in
+`unattributed_amount_text`; the run summary counts these as `ie_payee_missing`. Memo lines and
+24/48-hour notices are marked `memo_or_notice` and kept. Before 2026-12-28 these lines were
+`SUPPORTED`, `OPPOSED` or `INDEPENDENT_EXPENDITURE_FOR` edges carrying the amount to the
+candidate.
+
 ## Validation gates
 
 ```bash

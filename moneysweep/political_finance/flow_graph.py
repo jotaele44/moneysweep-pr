@@ -15,6 +15,7 @@ from typing import Iterable, Mapping
 
 import pandas as pd
 
+from . import independent_expenditures as ie
 from .money_flows import FLOW_COLUMNS, flow_row
 
 
@@ -42,6 +43,7 @@ EDGE_COLUMNS = [
     "confidence",
     "provenance",
     *FLOW_COLUMNS,
+    *ie.IE_COLUMNS,
 ]
 RESOLUTION_COLUMNS = [
     "source_id",
@@ -235,6 +237,7 @@ def build_political_finance_graph(
         date_key: str = "",
         confidence: float = 1.0,
         support_oppose: str = "",
+        extra: Mapping[str, str] | None = None,
     ) -> None:
         edge_id = _stable_id("pfe", source, record_id, source_entity, target_entity, edge_type)
         edges[edge_id] = {
@@ -251,6 +254,8 @@ def build_political_finance_graph(
             "confidence": confidence,
             "provenance": f"{source}:{record_id}",
             **dict.fromkeys(FLOW_COLUMNS, ""),
+            **dict.fromkeys(ie.IE_COLUMNS, ""),
+            **(extra or {}),
         }
 
     def add_flow(
@@ -263,6 +268,7 @@ def build_political_finance_graph(
         amount_key: str = "",
         date_key: str = "",
         confidence: float = 1.0,
+        extra: Mapping[str, str] | None = None,
     ) -> None:
         # Same id inputs as add_edge, so a row keeps the id it had as an edge.
         flow_id = _stable_id("pfe", source, record_id, payer_entity, payee_entity, transaction_type)
@@ -278,6 +284,7 @@ def build_political_finance_graph(
             date_key=date_key,
             confidence=confidence,
         )
+        edges[flow_id].update({**dict.fromkeys(ie.IE_COLUMNS, ""), **(extra or {})})
 
     if committees is not None:
         for i, row in enumerate(committees.fillna("").to_dict("records")):
@@ -394,22 +401,38 @@ def build_political_finance_graph(
             )
             add_entity(candidate_id, "CANDIDATE", row.get("candidate_name"), "fec_schedule_e", rid)
             indicator = normalize_name(row.get("support_oppose_indicator"))
-            edge_type = (
-                "INDEPENDENT_EXPENDITURE_AGAINST"
-                if indicator.startswith("O")
-                else "INDEPENDENT_EXPENDITURE_FOR"
+            # The committee paid a vendor; the candidate is who it was spent for or against.
+            # See moneysweep/political_finance/independent_expenditures.py.
+            values = ie.context(
+                row, candidate_entity_id=candidate_id, amount_key="expenditure_amount"
             )
             add_edge(
                 committee_id,
                 candidate_id,
-                edge_type,
+                "ADVOCATES_FOR",
+                row,
+                "fec_schedule_e",
+                rid,
+                date_key="expenditure_date",
+                support_oppose=indicator,
+                extra=values["link"],
+            )
+            found = ie.payee(row)
+            if found is None:
+                continue
+            payee_id = _stable_id("ie_payee", *found)
+            add_entity(payee_id, "DOWNSTREAM_RECIPIENT", found[0], "fec_schedule_e", rid, 0.40)
+            add_flow(
+                committee_id,
+                payee_id,
+                ie.TRANSACTION_TYPE,
                 row,
                 "fec_schedule_e",
                 rid,
                 "expenditure_amount",
                 "expenditure_date",
                 1.0,
-                indicator,
+                extra={**values["flow"], "support_oppose": indicator},
             )
 
     entity_df = (
