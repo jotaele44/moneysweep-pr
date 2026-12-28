@@ -36,6 +36,7 @@ export default defineConfig({
     "financial-leaderboards.spec.mjs",
     "ownership-deep-dive.spec.mjs",
     "glass-sidebar.spec.mjs",
+    "home-brand.spec.mjs",
     "grid-cell-profile.spec.mjs",
   ],
   fullyParallel: false,
