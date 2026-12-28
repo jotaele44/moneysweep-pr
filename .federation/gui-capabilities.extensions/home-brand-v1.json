@@ -1,0 +1,35 @@
+{
+  "extension_id": "home-brand-v1",
+  "capabilities": [
+    {
+      "id": "home-brand-navigation",
+      "classification": "client_only",
+      "status": "active",
+      "requires_terminal": false,
+      "rationale": "Browser-only navigation. The brand button returns the dashboard to its Contracts section through the existing ?tab= parameter; it makes no backend call.",
+      "frontend": {
+        "routes": [
+          "/"
+        ],
+        "e2e_routes": [
+          "/"
+        ],
+        "components": [
+          "dashboard/src/components/DashboardBrand.js",
+          "dashboard/src/pages/Dashboard.jsx"
+        ],
+        "discoverability": [
+          "dashboard/src/pages/Dashboard.jsx"
+        ]
+      },
+      "tests": {
+        "contract": [
+          "tests/test_gui_parity.py"
+        ],
+        "e2e": [
+          "dashboard/tests/home-brand.spec.mjs"
+        ]
+      }
+    }
+  ]
+}

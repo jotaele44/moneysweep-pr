@@ -1,0 +1,155 @@
+/* Glass sidebar: translucent, blurred, hideable (thehub-pr FEDERATION_GUI_STANDARD.md section 4.1).
+   Same values as the federation tokens; this app pins an older package, so they live here. */
+:root {
+  --fd-glass-blur: 24px;
+  --fd-glass-saturate: 1.6;
+  --fd-sidebar-opacity: 0.72;
+  --fd-motion-sidebar: 320ms;
+  --fd-motion-sidebar-easing: cubic-bezier(0.32, 0.72, 0, 1);
+  --fd-layout-sidebar-panel: 18rem;
+}
+
+.glass-sidebar {
+  position: fixed;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--fd-layout-sidebar-panel);
+  overflow: hidden;
+  border: 1px solid rgb(148 163 184 / 0.18);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, hsl(var(--card)) calc(var(--fd-sidebar-opacity) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--fd-glass-blur)) saturate(var(--fd-glass-saturate));
+  backdrop-filter: blur(var(--fd-glass-blur)) saturate(var(--fd-glass-saturate));
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing),
+    opacity var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing),
+    visibility 0s;
+}
+
+/* Hidden means gone: after the slide-out the panel is visibility:hidden as well. */
+.glass-sidebar[data-open="false"] {
+  opacity: 0;
+  transform: translateX(calc(-100% - 1rem));
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing),
+    opacity var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing),
+    visibility 0s linear var(--fd-motion-sidebar);
+}
+
+/* Below 768px the panel is a full-screen overlay. */
+@media (max-width: 767.98px) {
+  .glass-sidebar {
+    inset: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+.glass-sidebar__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 5.5rem;
+}
+
+.glass-sidebar__dock {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1.25rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, hsl(var(--card)) calc(var(--fd-sidebar-opacity) * 100%), transparent) 45%);
+  pointer-events: none;
+}
+
+.glass-sidebar__dock > * {
+  pointer-events: auto;
+}
+
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 1px solid rgb(148 163 184 / 0.22);
+  border-radius: 999px;
+  background: color-mix(in srgb, hsl(var(--secondary)) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+.glass-pill button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  color: rgb(226 232 240);
+}
+
+.glass-pill button:hover {
+  background: rgb(148 163 184 / 0.15);
+}
+
+/* Rows rise into place one after another when the panel opens. Movement only,
+   so a contrast scan never reads half-transparent text. */
+@media (prefers-reduced-motion: no-preference) {
+  .glass-sidebar[data-open="true"] .glass-row {
+    animation: glass-row var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing) both;
+    animation-delay: calc(min(var(--row-index, 0), 7) * 20ms);
+  }
+}
+
+@keyframes glass-row {
+  from { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-sidebar,
+  .glass-sidebar[data-open="false"] {
+    transition: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-sidebar { background: hsl(var(--card) / 0.96); }
+}
+
+@media (forced-colors: active) {
+  .glass-sidebar,
+  .glass-pill {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}
+
+/* A layout change (crossing 768px) is not animated. */
+.glass-sidebar[data-instant="true"] {
+  transition: none !important;
+}
+
+/* The page makes room for the open panel on a wide screen. */
+.zip-money-pushed { transition: padding-left var(--fd-motion-sidebar) var(--fd-motion-sidebar-easing); }
+@media (min-width: 768px) {
+  .zip-money-pushed[data-sidebar="open"] { padding-left: calc(var(--fd-layout-sidebar-panel) + 1.5rem); }
+}
+.zip-money-pushed[data-instant="true"] { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .zip-money-pushed { transition: none; } }
