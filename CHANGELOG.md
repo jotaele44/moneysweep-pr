@@ -26,6 +26,19 @@ A bump to the **federation export** version is what the release-tagging workflow
 
 ### Added
 
+- **Schedule E downloads keep the payee (vendor) of each independent expenditure.**
+  `scripts/download_fec_committees.py` and `scripts/download_fec_schedule_e_resumable.py`
+  append 10 columns to `pr_fec_independent_expenditures.csv`, from one shared list
+  (`SCHEDULE_E_PAYEE_FIELDS`):
+  - the payee's name, city, state and ZIP;
+  - `expenditure_description`;
+  - the line identifiers `transaction_id`, `sub_id` and `image_number`;
+  - `memo_code` and `is_notice`.
+
+  The original 12 columns keep their positions, and no emitter reads the new columns yet;
+  they are the input for rebuilding independent expenditures as committee-to-vendor money
+  flows. Resumed runs assemble checkpoint pages written before the change. One effect of
+  keeping the identifiers: two same-day, same-amount lines are no longer collapsed into one.
 - **Recursive Entity Canvas contracts for the Corporate Intelligence Canvas (proposed).**
   Contract definition only: no canvas, query adapter, endpoint or renderer is added, and
   nothing is benchmarked. `docs/adr/ADR_CIC_RECURSIVE_ENTITY_CANVAS.md` records the decision

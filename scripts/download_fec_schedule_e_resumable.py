@@ -18,6 +18,7 @@ import pandas as pd
 import requests
 
 from scripts.config import PROJECT_ROOT, setup_logging
+from scripts.download_fec_committees import SCHEDULE_E_PAYEE_FIELDS, _schedule_e_payee_values
 
 FEC_URL = "https://api.open.fec.gov/v1/schedules/schedule_e/"
 START_CYCLE = 2000
@@ -40,6 +41,7 @@ COLUMNS = [
     "office_state",
     "office_district",
     "category_code_full",
+    *SCHEDULE_E_PAYEE_FIELDS,
 ]
 
 
@@ -153,6 +155,7 @@ def normalize_rows(results: list[Any], cycle: int) -> list[dict[str, Any]]:
                 "office_state": raw.get("office_state", ""),
                 "office_district": raw.get("office_district", ""),
                 "category_code_full": raw.get("category_code_full", ""),
+                **_schedule_e_payee_values(raw),
             }
         )
     return rows
