@@ -1,0 +1,219 @@
+{
+  "schema_version": "cic-navigation/1.0",
+  "active_tab": "t1",
+  "bookmarks": [
+    "ews:entity_fixture_alpha",
+    "mws:manifest_fixture_0001"
+  ],
+  "tabs": [
+    {
+      "tab_id": "t1",
+      "cursor": 4,
+      "split_with": "t2",
+      "history": [
+        {
+          "entry_id": "h0",
+          "focus": {
+            "scope": "master"
+          },
+          "projection": "overview",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 0.0,
+            "y": -4.5,
+            "zoom": 1.0
+          },
+          "selection": [],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        },
+        {
+          "entry_id": "h1",
+          "focus": {
+            "scope": "group",
+            "group_id": "group_fixture_one"
+          },
+          "projection": "overview",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 10.0,
+            "y": -4.5,
+            "zoom": 1.1
+          },
+          "selection": [
+            "ews:entity_fixture_alpha"
+          ],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        },
+        {
+          "entry_id": "h2",
+          "focus": {
+            "scope": "entity",
+            "workspace_ref": "ews:entity_fixture_alpha"
+          },
+          "projection": "overview",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 20.0,
+            "y": -4.5,
+            "zoom": 1.2
+          },
+          "selection": [
+            "ews:entity_fixture_beta"
+          ],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        },
+        {
+          "entry_id": "h3",
+          "focus": {
+            "scope": "entity",
+            "workspace_ref": "ews:entity_fixture_beta"
+          },
+          "projection": "corporate_lineage",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 30.0,
+            "y": -4.5,
+            "zoom": 1.3
+          },
+          "selection": [],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        },
+        {
+          "entry_id": "h4",
+          "focus": {
+            "scope": "entity",
+            "workspace_ref": "ews:entity_fixture_alpha"
+          },
+          "projection": "ownership",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 40.0,
+            "y": -4.5,
+            "zoom": 1.4
+          },
+          "selection": [],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": true
+        }
+      ]
+    },
+    {
+      "tab_id": "t2",
+      "cursor": 1,
+      "history": [
+        {
+          "entry_id": "h0",
+          "focus": {
+            "scope": "group",
+            "group_id": "group_fixture_two"
+          },
+          "projection": "overview",
+          "context": {
+            "temporal": {
+              "mode": "as_of",
+              "as_of": "2020-06-30",
+              "time_basis": "valid_interval"
+            },
+            "evidence": [],
+            "pr_nexus": "any"
+          },
+          "viewport": {
+            "x": 0.0,
+            "y": -4.5,
+            "zoom": 1.0
+          },
+          "selection": [],
+          "expanded": [],
+          "overlay": "NONE",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        },
+        {
+          "entry_id": "h1",
+          "focus": {
+            "scope": "entity",
+            "workspace_ref": "ews:entity_fixture_epsilon"
+          },
+          "projection": "ownership",
+          "context": {
+            "temporal": {
+              "mode": "range",
+              "from": "2010",
+              "to": "2015",
+              "time_basis": "event_date"
+            },
+            "evidence": [],
+            "pr_nexus": "any",
+            "overridden": [
+              "temporal"
+            ]
+          },
+          "viewport": {
+            "x": 10.0,
+            "y": -4.5,
+            "zoom": 1.1
+          },
+          "selection": [],
+          "expanded": [],
+          "overlay": "EMPTY",
+          "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+          "revisit": false
+        }
+      ]
+    }
+  ]
+}

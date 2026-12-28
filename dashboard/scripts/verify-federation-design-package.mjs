@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const expectedUrl = 'https://github.com/jotaele44/thehub-pr/releases/download/federation-design-v0.4.1/pr-federation-react-0.4.1.tgz'
-const expectedSha256 = 'a609b6e88103e6bdfc4af8305e8997843f6e2c1e60ae386ef17ae3f211272f45'
+const expectedUrl = 'https://github.com/jotaele44/thehub-pr/releases/download/federation-design-v0.6.0-rc.2/pr-federation-react-0.6.0-rc.2.tgz'
+const expectedSha256 = 'e2735ec14d60e0c9bf0d47ff1a1f5971701d12626c0cc184e777e6176d938366'
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const pkg = await readJson(join(root, 'package.json'))
@@ -20,15 +20,15 @@ const harness = await readJson(join(root, 'node_modules/@pr-federation/react/dis
 
 assert.equal(pkg.dependencies['@pr-federation/react'], expectedUrl)
 assert.equal(lock.packages['node_modules/@pr-federation/react'].resolved, expectedUrl)
-assert.equal(installed.version, '0.4.1')
+assert.equal(installed.version, '0.6.0-rc.2')
 assert.equal(manifest.package, '@pr-federation/react')
-assert.equal(manifest.version, '0.4.1')
-assert.equal(manifest.expectedTag, 'federation-design-v0.4.1')
+assert.equal(manifest.version, '0.6.0-rc.2')
+assert.equal(manifest.expectedTag, 'federation-design-v0.6.0-rc.2')
 assert.equal(manifest.tokenVersion, '2.0.0')
 assert.equal(tokens.version, '2.0.0')
 assert.equal(manifest.mutableReferencesAllowed, false)
-assert.equal(Object.keys(manifest.sourceSha256).length, 11)
-assert.equal(snapshot.exports.length, 35)
+assert.equal(Object.keys(manifest.sourceSha256).length, 44)
+assert.equal(snapshot.exports.length, 45)
 assert.equal(snapshot.removedExports.length, 0)
 assert.equal(harness.viewports.length, 6)
 assert.equal(harness.requirements.axeCriticalSerious, 0)

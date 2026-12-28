@@ -1,0 +1,22 @@
+{
+  "schema_version": "cic-projection/1.0",
+  "focus": {
+    "scope": "entity",
+    "workspace_ref": "ews:entity_fixture_alpha"
+  },
+  "projection": "overview",
+  "depth": 2,
+  "node_budget": 50,
+  "edge_budget": 200,
+  "time_budget_ms": 2000,
+  "context": {
+    "temporal": {
+      "mode": "as_of",
+      "as_of": "2020-06-30",
+      "time_basis": "valid_interval"
+    },
+    "evidence": [],
+    "pr_nexus": "any"
+  },
+  "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2"
+}

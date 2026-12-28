@@ -14,7 +14,7 @@
   },
   "hash_policy": {
     "primary_hash_algorithm": "git_blob_sha",
-    "note": "Git blob SHAs are recorded from GitHub Contents API at producer commit 17c21ac2f3675895d890bf51a508167de50943c9. SHA-256 is not recorded in this manifest because connector responses may truncate large file content."
+    "note": "Git blob SHAs are recorded from GitHub Contents API at producer commit 17c21ac2f3675895d890bf51a508167de50943c9. SHA-256 is not recorded in this manifest because connector responses may truncate large file content. On 2026-12-17 entity_graph.graphml, entity_graph_edge_metadata_audit.csv and entity_graph_qa_report.json were regenerated from the same inputs when payment edges became flow-marked; their blob SHAs were recomputed with git hash-object."
   },
   "consumer_contract": {
     "consume_declared_outputs_only": true,
@@ -71,21 +71,21 @@
       "required": true,
       "format": "graphml",
       "role": "entity_graph_with_edge_metadata",
-      "git_blob_sha": "3b5873b9429fc79d913ec33c97e4ae0d7d1acdcb"
+      "git_blob_sha": "afbe781e6d3db178b31da4be7b4017a0395a2072"
     },
     {
       "path": "outputs/contract_finance/entity_graph_edge_metadata_audit.csv",
       "required": true,
       "format": "csv",
       "role": "edge_metadata_completeness_audit",
-      "git_blob_sha": "eb2b1cd3c6ea5cbb30af7245798c4114c9d84c07"
+      "git_blob_sha": "57050b3b75856a082ec01b9c5d2b00b39cfd178a"
     },
     {
       "path": "outputs/contract_finance/entity_graph_qa_report.json",
       "required": true,
       "format": "json",
       "role": "graph_quality_report",
-      "git_blob_sha": "db8de45477a53e710d4f836ed80a23dc5cd35780"
+      "git_blob_sha": "56d31ef6cfa7572cd5db82d015a6c53cfb139322"
     },
     {
       "path": "outputs/contract_finance/spiderweb_engine_readiness_reassessment.json",

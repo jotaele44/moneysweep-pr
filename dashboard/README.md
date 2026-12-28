@@ -42,8 +42,9 @@ Its inlining step is `scripts/inline-single-file.mjs`, covered by a unit test.
 - **Contracts** — joined awarding/contractor names + municipality, filterable by
   agency; detail sheet per contract. *Award amounts are blank in the frozen
   Tranche A canonical set and render as "—".*
-- **Entities** — 26 resolved entities, filter by type + search.
-- **Relationships** — the 64 canonical edges as a labelled adjacency list
+- **Entities** — 30 resolved entities in the current frozen canonical set,
+  filter by type + search.
+- **Relationships** — the 66 canonical edges as a labelled adjacency list
   (`Commonwealth of Puerto Rico —LOCATED_IN→ San Juan`, …).
 - **Municipios** — per-municipality contract counts (recharts) + null-safe totals.
 - **Grid Cells** — reads one PR Grid V2 Cell_Profile through the read-only
@@ -53,6 +54,16 @@ Its inlining step is `scripts/inline-single-file.mjs`, covered by a unit test.
   are shown. `NO_DATA` is never presented as a verified zero, and a fail-closed
   503 is shown with its detail and a Retry. Hidden in the offline export, which
   has no backend.
+
+### Keyboard sorting in Contracts and Entities
+
+Tab to a column's named sort button, then press **Enter** or **Space** to
+sort. A second activation of the same column reverses its direction. The active
+column's header announces ascending or descending order; the chevron and
+keyboard-focus treatment identify the control visually. Clicking a header
+still works. On narrow screens the table can scroll horizontally to reach the
+remaining columns. Sorting only rearranges the loaded rows: missing amounts
+stay missing and no financial measure or entity identity is inferred.
 
 ## Backend (`server/backend/main.py`)
 Reads `data/canonical_v1/*.csv` with pandas (no legacy-pipeline import). Resolves

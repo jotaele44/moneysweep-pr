@@ -207,6 +207,55 @@ def test_asset_edges_link_funded_ngo_to_asset(monkeypatch, tmp_path):
     assert san_juan["ngo_count_asset_linked"] == 1
 
 
+def test_name_match_asset_edge_is_only_a_candidate(monkeypatch, tmp_path):
+    processed = _patch_paths(monkeypatch, tmp_path)
+    processed.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [
+            {
+                "Award ID": "A-1",
+                "Recipient Name": "Org A",
+                "Recipient City Name": "San Juan",
+                "asset_id": "PW-1",
+            },
+            {
+                "Award ID": "",
+                "Recipient Name": "Org B",
+                "Recipient City Name": "Ponce",
+                "asset_id": "PW-2",
+            },
+        ]
+    ).to_csv(processed / "pr_contracts_master.csv", index=False)
+    funding_edges = pd.DataFrame(
+        [
+            {
+                "target_ngo_id": "ngo-a",
+                "award_id": "A-1",
+                "municipality": "San Juan",
+                "target_name": "Org A",
+            },
+            {
+                "target_ngo_id": "ngo-b",
+                "award_id": "",
+                "municipality": "Ponce",
+                "target_name": "Org B",
+            },
+        ]
+    )
+
+    edges = ngo.detect_asset_edges(pd.DataFrame(), funding_edges).set_index("ngo_id")
+
+    # An award-id match is evidence the NGO executes the asset.
+    assert edges.loc["ngo-a", "relationship_type"] == "executes"
+    assert edges.loc["ngo-a", "evidence_class"] == "award_id_match"
+    assert edges.loc["ngo-a", "confidence"] == 80
+    # A name-and-municipality match is a lead, never a funding or money term.
+    assert edges.loc["ngo-b", "relationship_type"] == "candidate_executes"
+    assert edges.loc["ngo-b", "evidence_class"] == "name_muni_match"
+    assert edges.loc["ngo-b", "confidence"] == 55
+    assert "funded_at" not in set(edges["relationship_type"])
+
+
 def test_parquet_and_schema_outputs_written(monkeypatch, tmp_path):
     processed = _patch_paths(monkeypatch, tmp_path)
     irs_dir = ngo.RAW_NGO_DIR / "irs_eo_bmf"

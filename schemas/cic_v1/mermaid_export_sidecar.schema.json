@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cic_v1/mermaid_export_sidecar.schema.json",
+  "title": "CIC v1 \u2014 Recursive Mermaid Export Sidecar",
+  "description": "Structured companion to one generated .mmd file. Carries the semantics Mermaid cannot: stable identifiers, provenance references, temporal context, budgets and cycle closures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mermaid_sha256",
+    "corpus_revision",
+    "root",
+    "context",
+    "id_map",
+    "subgraphs",
+    "edges",
+    "cycle_closures",
+    "truncated",
+    "statements_emitted"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cic-mermaid-export/1.0"
+    },
+    "mermaid_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "corpus_revision": {
+      "type": "string",
+      "pattern": "^rev:[a-f0-9]{64}$",
+      "description": "Content hash of the canonical registry tables the projection was computed from."
+    },
+    "root": {
+      "$ref": "#/$defs/scope"
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "id_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mermaid_id",
+          "workspace_ref"
+        ],
+        "properties": {
+          "mermaid_id": {
+            "type": "string",
+            "pattern": "^n[a-f0-9]{12}$",
+            "description": "Derived from the workspace_ref, so it is the same in every export."
+          },
+          "workspace_ref": {
+            "$ref": "#/$defs/workspace_ref"
+          }
+        }
+      }
+    },
+    "subgraphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subgraph_id",
+          "workspace_ref",
+          "projection",
+          "parent"
+        ],
+        "properties": {
+          "subgraph_id": {
+            "type": "string",
+            "pattern": "^sg[0-9]+$"
+          },
+          "workspace_ref": {
+            "$ref": "#/$defs/workspace_ref"
+          },
+          "projection": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "corporate_lineage",
+              "ownership",
+              "financial",
+              "pr_nexus",
+              "operational_continuity",
+              "partnerships",
+              "timeline",
+              "cross_group",
+              "evidence"
+            ]
+          },
+          "parent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^sg[0-9]+$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "edge_class",
+          "registry_ref",
+          "adjudication"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^n[a-f0-9]{12}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^n[a-f0-9]{12}$"
+          },
+          "edge_class": {
+            "type": "string",
+            "enum": [
+              "relationship",
+              "money_flow",
+              "membership"
+            ]
+          },
+          "registry_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "assertion_id, flow_id or membership_ref."
+          },
+          "adjudication": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENTLY_REVALIDATED",
+              "RECORDED_CONFIRMED",
+              "CANDIDATE",
+              "UNVERIFIED",
+              "CONTRADICTED"
+            ],
+            "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+          }
+        }
+      }
+    },
+    "cycle_closures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "registry_ref values of edges that close a cycle."
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "statements_emitted": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "flowchart",
+          "subgraph",
+          "end",
+          "node",
+          "edge",
+          "classDef",
+          "class"
+        ]
+      },
+      "description": "Closed list of Mermaid statement kinds the exporter may write. click, href, callback, init directives and HTML labels are not in it."
+    }
+  },
+  "$defs": {
+    "workspace_ref": {
+      "type": "string",
+      "pattern": "^(ews|mws):[A-Za-z0-9_.:-]+$",
+      "description": "Workspace reference. ews:<canonical_entity_id> for a canonical entity, mws:<source_manifestation_id> for an unresolved source manifestation. Nothing else is part of identity."
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope"
+          ],
+          "properties": {
+            "scope": {
+              "const": "master"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "group_id"
+          ],
+          "properties": {
+            "scope": {
+              "const": "group"
+            },
+            "group_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "workspace_ref"
+          ],
+          "properties": {
+            "scope": {
+              "const": "entity"
+            },
+            "workspace_ref": {
+              "type": "string",
+              "pattern": "^(ews|mws):[A-Za-z0-9_.:-]+$",
+              "description": "Workspace reference. ews:<canonical_entity_id> for a canonical entity, mws:<source_manifestation_id> for an unresolved source manifestation. Nothing else is part of identity."
+            }
+          }
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temporal",
+        "evidence",
+        "pr_nexus"
+      ],
+      "properties": {
+        "temporal": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "none"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "as_of",
+                "time_basis"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "as_of"
+                },
+                "as_of": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "time_basis": {
+                  "$ref": "#/$defs/time_basis"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "from",
+                "to",
+                "time_basis"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "range"
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+                },
+                "time_basis": {
+                  "$ref": "#/$defs/time_basis"
+                }
+              }
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENTLY_REVALIDATED",
+              "RECORDED_CONFIRMED",
+              "CANDIDATE",
+              "UNVERIFIED",
+              "CONTRADICTED"
+            ],
+            "description": "RECORDED_CONFIRMED is a confirmation recorded in the registry; INDEPENDENTLY_REVALIDATED means the evidence was re-checked. The two are never collapsed."
+          },
+          "uniqueItems": true,
+          "description": "Adjudication classes to include. Empty means all."
+        },
+        "relationship_families": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "pr_nexus": {
+          "type": "string",
+          "enum": [
+            "any",
+            "required"
+          ]
+        },
+        "overridden": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "temporal",
+              "evidence",
+              "relationship_families",
+              "pr_nexus"
+            ]
+          },
+          "description": "Fields this canvas changed after inheriting its context. Absent or empty means fully inherited."
+        }
+      }
+    },
+    "time_basis": {
+      "type": "string",
+      "enum": [
+        "valid_interval",
+        "event_date",
+        "effective_date",
+        "publication_date",
+        "observation_date"
+      ],
+      "description": "Source dataset coverage is deliberately not a time basis: coverage is never a confirmed operating period."
+    }
+  }
+}

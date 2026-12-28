@@ -12,7 +12,7 @@
     "lineage": 10,
     "municipality_code": 8,
     "municipality_name": 8,
-    "relationship_type": 10,
+    "relationship_type": 8,
     "source_dataset": 10,
     "source_id": 10,
     "synthetic": 10,
@@ -28,12 +28,16 @@
     "lineage": 1.0,
     "municipality_code": 0.8,
     "municipality_name": 0.8,
-    "relationship_type": 1.0,
+    "relationship_type": 0.8,
     "source_dataset": 1.0,
     "source_id": 1.0,
     "synthetic": 1.0,
     "transaction_id": 0.3
   },
+  "flow_amount_states": {
+    "EXACT": 2
+  },
+  "flow_marked_edge_count": 2,
   "metadata_fields_required": [
     "relationship_type",
     "source_dataset",

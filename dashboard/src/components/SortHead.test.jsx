@@ -120,6 +120,25 @@ describe('SortHead — clicking', () => {
     expect(s.sort).toHaveBeenCalledWith('name');
   });
 
+  it('is a native, named tab stop and activates each keyboard gesture exactly once', async () => {
+    const user = userEvent.setup();
+    const s = sorter();
+    renderHead({ sortKey: 'amount', sorter: s, children: 'Amount' });
+
+    const control = screen.getByRole('button', { name: 'Amount' });
+    expect(control).toHaveAttribute('type', 'button');
+    await user.tab();
+    expect(control).toHaveFocus();
+    expect(s.sort).not.toHaveBeenCalled();
+    await user.keyboard('{Enter}');
+    expect(s.sort).toHaveBeenCalledTimes(1);
+    await user.keyboard(' ');
+    expect(s.sort).toHaveBeenCalledTimes(2);
+    expect(s.sort.mock.calls).toEqual([['amount'], ['amount']]);
+    await user.click(control);
+    expect(s.sort).toHaveBeenCalledTimes(3);
+  });
+
   it('does not call the sorter on render', () => {
     const s = sorter();
     renderHead({ sortKey: 'name', sorter: s, children: 'Municipality' });

@@ -1018,7 +1018,9 @@ def detect_asset_edges(ngos: pd.DataFrame, funding_edges: pd.DataFrame) -> pd.Da
         for asset, amuni in by_award.get(award_id, set()):
             emit(ngo_id, asset, muni or amuni, "executes", "award_id_match", 80)
         for asset, amuni in by_name_muni.get((name_key, muni), set()):
-            emit(ngo_id, asset, muni or amuni, "funded_at", "name_muni_match", 55)
+            # A name-and-municipality match is a discovery lead, not evidence that money
+            # moved or that the NGO executes the asset: hence "candidate_".
+            emit(ngo_id, asset, muni or amuni, "candidate_executes", "name_muni_match", 55)
 
     return pd.DataFrame(edges, columns=ASSET_EDGE_COLUMNS)
 

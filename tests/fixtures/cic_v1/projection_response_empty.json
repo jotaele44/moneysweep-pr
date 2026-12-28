@@ -1,0 +1,45 @@
+{
+  "schema_version": "cic-projection/1.0",
+  "corpus_revision": "rev:76909a9eef15075232b989746073087c805efee044de6254871f35a95f4760c2",
+  "focus": {
+    "scope": "entity",
+    "workspace_ref": "ews:entity_fixture_epsilon"
+  },
+  "projection": "ownership",
+  "context": {
+    "temporal": {
+      "mode": "as_of",
+      "as_of": "2020-06-30",
+      "time_basis": "valid_interval"
+    },
+    "evidence": [],
+    "pr_nexus": "any"
+  },
+  "budgets": {
+    "depth": 2,
+    "node_budget": 50,
+    "edge_budget": 200,
+    "time_budget_ms": 2000
+  },
+  "nodes": [
+    {
+      "workspace_ref": "ews:entity_fixture_epsilon",
+      "label": "Fixture Epsilon Inc",
+      "node_kind": "ENTITY",
+      "depth": 0,
+      "identity_state": "CANONICAL",
+      "identity_basis": "STABLE_ID"
+    }
+  ],
+  "edges": [],
+  "frontier": [],
+  "cycle_closures": [],
+  "truncated": {
+    "depth": false,
+    "nodes": false,
+    "edges": false,
+    "time": false
+  },
+  "coverage": "REGISTRY_ADJUDICATED",
+  "empty_reason": "NO_REGISTERED_RELATIONSHIPS"
+}
