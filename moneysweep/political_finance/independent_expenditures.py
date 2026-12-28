@@ -22,6 +22,7 @@ the same money twice.
 
 from __future__ import annotations
 
+import math
 from typing import Mapping
 
 FLOW_TYPE = "MONEY_INDEPENDENT_EXPENDITURE"
@@ -42,7 +43,7 @@ IE_COLUMNS = [
 
 
 def _text(value: object) -> str:
-    if value is None or (isinstance(value, float) and value != value):  # NaN
+    if value is None or (isinstance(value, float) and math.isnan(value)):
         return ""
     return str(value).strip()
 
