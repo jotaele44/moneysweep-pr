@@ -72,7 +72,7 @@ moneysweep-pr is **not yet a production-certified master dataset**. The current 
 - **Queued / excluded sources:** 42 manual-export sources, 1 scraper-needed stub (pr_act_154_excise), semantic duplicates, and deferred stubs remain outside the automatable target.
 - **Strict preflight:** required before producer execution or promotion.
 - **Current active work:** Tranche B manual-source ingestion (7 output files seeded; operator must drop source files to populate).
-- **Required sources:** 12 of 16 fully materialized (`reports/source_registry_status.csv`); `hud_drgr_authorized` and the two campaign-finance sources are not materialized, `usaspending_prime` and `prasa` are partial.
+- **Required sources:** 11 of 16 fully materialized (`reports/source_registry_status.csv`); `hud_drgr_authorized` and the two campaign-finance sources are not materialized, `usaspending_prime` and `prasa` are partial.
 - **Last recorded full test baseline:** 3194 passed, 10 skipped, 0 failed, 55.20% coverage (gate 44%) — measured 2026-11-15 on Python 3.13; see `STATUS.md`.
 
 Source-of-truth status files:

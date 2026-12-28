@@ -18,7 +18,7 @@
 |---|---|---|
 | Registered sources | 167 (119 automatable and structurally ready, 48 queued or excluded) | `reports/materialization_readiness.json` |
 | Fully / partially / not materialized | 20 / 3 / 144 | `reports/source_registry_status.csv` |
-| Required sources fully materialized | 12 of 16 | `reports/source_registry_status.csv` |
+| Required sources fully materialized | 11 of 16 | `reports/source_registry_status.csv` |
 | Sources with a recorded scheduled success | 0 of 144 tracked | `reports/source_freshness.csv` |
 | Production blockers | 3 (data layers 3 of ≥ 8; entities 18 of ≥ 100; fixture data detected) | `data/exports/production_status.json` (2026-07-28) |
 
