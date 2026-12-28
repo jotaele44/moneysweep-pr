@@ -82,6 +82,20 @@ DISBURSEMENT_COLUMNS = [
     "memo_text",
 ]
 
+# Appended after the original columns so existing readers keep their positions.
+SCHEDULE_E_PAYEE_FIELDS = [
+    "payee_name",
+    "payee_city",
+    "payee_state",
+    "payee_zip",
+    "expenditure_description",
+    "transaction_id",
+    "sub_id",
+    "image_number",
+    "memo_code",
+    "is_notice",
+]
+
 INDEPENDENT_EXPENDITURE_COLUMNS = [
     "cycle",
     "committee_id",
@@ -95,7 +109,21 @@ INDEPENDENT_EXPENDITURE_COLUMNS = [
     "office_state",
     "office_district",
     "category_code_full",
+    *SCHEDULE_E_PAYEE_FIELDS,
 ]
+
+
+def _schedule_e_payee_values(item: dict) -> dict:
+    """The vendor-side Schedule E fields: who the committee paid, and the line's identity.
+
+    The payee is who received the money; the candidate is only who it was spent for or
+    against. memo_code and is_notice are kept so a reader can tell itemizing memo lines and
+    24/48-hour notices (later re-reported on a periodic filing) from the lines they repeat.
+    """
+    return {
+        field: "" if item.get(field) is None else item.get(field)
+        for field in SCHEDULE_E_PAYEE_FIELDS
+    }
 
 
 def _session(api_key: str) -> requests.Session:
@@ -324,6 +352,7 @@ def _fetch_independent_expenditures(
                     "office_state": item.get("office_state", ""),
                     "office_district": item.get("office_district", ""),
                     "category_code_full": item.get("category_code_full", ""),
+                    **_schedule_e_payee_values(item),
                 }
                 for item in results
             ]

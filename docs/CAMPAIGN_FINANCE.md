@@ -12,10 +12,23 @@ graph edges, cross-references, API endpoints, and the desktop/web dashboard.
 | FEC Schedule A receipts | `scripts/download_fec.py` or `scripts/ingest_fec.py` | `pr_fec_contributions.csv` |
 | FEC committee master | `scripts/download_fec_committees.py` | `pr_fec_committees.csv` |
 | FEC Schedule B disbursements | `scripts/download_fec_committees.py` | `pr_fec_disbursements.csv` |
-| FEC Schedule E independent expenditures | `scripts/download_fec_committees.py` | `pr_fec_independent_expenditures.csv` |
+| FEC Schedule E independent expenditures | `scripts/download_fec_committees.py` or `scripts/download_fec_schedule_e_resumable.py` | `pr_fec_independent_expenditures.csv` |
 | OCE Socrata donations | `scripts/download_oce.py` | `pr_oce_donations.csv` |
 | OCE manual donor/report searches | `scripts/ingest_oce.py` | `pr_oce_donations.csv`, `pr_oce_reports.csv` |
 | CEE/CEEPUR exports | `scripts/ingest_donaciones.py` | `pr_donaciones.csv` |
+
+Both Schedule E producers write the same 22 columns. The first 12 name the committee,
+the candidate, the support/oppose indicator, the amount and date, and the office. The
+last 10 (`SCHEDULE_E_PAYEE_FIELDS` in `scripts/download_fec_committees.py`, added on
+2026-12-28) name the vendor the committee paid (`payee_name`, `payee_city`,
+`payee_state`, `payee_zip`), what was bought (`expenditure_description`), the line's
+identity (`transaction_id`, `sub_id`, `image_number`), and whether it is a memo line
+(`memo_code`) or a 24/48-hour notice (`is_notice`) that a periodic filing later
+repeats. The candidate is who the money was spent for or against; the payee is who
+received it. A CSV downloaded before 2026-12-28 has no payee columns until it is
+downloaded again. Because the line identifiers are now kept, two same-day,
+same-amount lines are no longer collapsed into one when the resumable downloader
+assembles its pages.
 
 OCE and CEE donation outputs use the same 17-column schema. OCE report-search
 exports are detected by their report-number field and are never mixed into the
