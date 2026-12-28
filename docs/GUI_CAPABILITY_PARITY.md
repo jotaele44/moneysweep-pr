@@ -78,17 +78,6 @@ behaviour and do not erase its debt.
 - `.github/workflows/gui-capability-parity.yml` — the pull-request gate and
   nightly audit.
 
-The federation auditor in `thehub-pr` reads a separate contract:
-- `.federation/gui_backend_contract.json`, audited at the commit its
-  `source_commit` names. Its `discovery` block lists the watched paths, and
-  `existing_gui_capability_manifests` lists the capability manifests the hub
-  auditor binds endpoints from. The hub auditor does not merge the fragments
-  itself, so list a fragment there if the hub should see it.
-- `tools/check_gui_contract_binding.py` and
-  `.github/workflows/gui-backend-parity-local.yml` fail a change that leaves
-  `source_commit` stale. `--repin` fixes it; see CONTRIBUTING.md for the
-  procedure.
-
 ## Signals
 
 - `BACKEND_NOT_GUI_SURFACED`

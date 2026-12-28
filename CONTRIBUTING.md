@@ -80,6 +80,11 @@ Notes:
   verdict. The job also runs on pushes to `main`, so a stale binding there shows up
   after the merge. Like `docs-sync`, it blocks a merge only once it is a required
   status check.
+  
+  The hub auditor reads only the capability manifests listed in the contract's
+  `discovery.existing_gui_capability_manifests`, and does not merge
+  `.federation/gui-capabilities.extensions/` itself. List a fragment there if the hub
+  should see it.
 
 ### Documentation stays true
 
