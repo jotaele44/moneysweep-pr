@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useContracts } from '@/lib/hooks'
 import {
   Table, TableHeader, TableBody, TableRow, TableCell,
@@ -28,22 +28,39 @@ export default function ContractsTable() {
   const contracts = query.data ?? []
   const [agency, setAgency] = useState('')
   const [open, setOpen] = useState(null)
+  const detailOpener = useRef(null)
+  const agencyInput = useRef(null)
+  const normalizedAgency = agency.trim().toLowerCase()
+
+  function openContract(contract, event) {
+    detailOpener.current = event.currentTarget
+    setOpen(contract)
+  }
+
+  function restoreContractFocus(event) {
+    event.preventDefault()
+    const opener = detailOpener.current
+    detailOpener.current = null
+    const target = opener?.isConnected ? opener : agencyInput.current
+    target?.focus({ preventScroll: true })
+  }
 
   const filtered = useMemo(
-    () => (agency
-      ? contracts.filter((c) => (c.awardingName || '').toLowerCase().includes(agency.toLowerCase()))
+    () => (normalizedAgency
+      ? contracts.filter((c) => (c.awardingName || '').toLowerCase().includes(normalizedAgency))
       : contracts),
-    [contracts, agency],
+    [contracts, normalizedAgency],
   )
   const { sorted: rows, sort, key, dir } = useSortable(filtered)
   const sorter = { sort, key, dir }
-  const hasAgencyFilter = agency.trim().length > 0
+  const hasAgencyFilter = normalizedAgency.length > 0
 
   return (
     <div className="flex h-full flex-col">
       <div className="ms-filter-bar flex items-center justify-between gap-2 p-2">
         <span className="text-xs text-muted-foreground">{rows.length} contracts</span>
         <Input
+          ref={agencyInput}
           value={agency}
           onChange={(e) => setAgency(e.target.value)}
           placeholder="Filter by awarding agency…"
@@ -77,8 +94,8 @@ export default function ContractsTable() {
                   key={c.contractId}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setOpen(c)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(c) } }}
+                  onClick={(e) => openContract(c, e)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openContract(c, e) } }}
                   className="cursor-pointer border-border hover:bg-muted/50 focus:bg-muted/50 focus:outline-hidden"
                 >
                   <TableCell className="max-w-[160px] truncate text-xs text-foreground">{c.contractNumber || c.contractId}</TableCell>
@@ -95,7 +112,7 @@ export default function ContractsTable() {
       </div>
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="w-full overflow-y-auto border-border bg-background text-foreground sm:max-w-md">
+        <SheetContent onCloseAutoFocus={restoreContractFocus} className="w-full overflow-y-auto border-border bg-background text-foreground sm:max-w-md">
           {open && (
             <>
               <SheetHeader>
