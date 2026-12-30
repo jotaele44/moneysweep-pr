@@ -35,6 +35,7 @@ Run these locally before pushing — CI enforces every one:
 | Lockfile | `uv pip compile requirements.in --universal --python-version 3.10 -o requirements.lock` (no diff) | `lockfile.yml` |
 | Docs sync | `python3 tools/check_docs_sync.py --base origin/main` | `docs-sync.yml` |
 | Merge integrity | `python3 tools/check_merge_integrity.py`: no tracked JSON file that fails to parse, no key written twice in one object, no leftover conflict marker | `merge-integrity.yml` |
+| GUI contract binding | `python3 tools/check_gui_contract_binding.py`: `source_commit` in `.federation/gui_backend_contract.json` is `HEAD` or an ancestor of it, and no watched path changed since (`--repin` to fix) | `gui-backend-parity-local.yml` |
 
 Notes:
 - Pin parity matters: CI uses the versions in `requirements-dev.txt` (e.g. mypy
@@ -59,6 +60,32 @@ Notes:
 - `docs-sync` fails its job on a violation, but a failing job blocks a merge only
   once `docs-sync` is a required status check on `main` (a repository setting).
   See *Documentation stays true* below.
+- The GUI contract binding gate applies the rule by which the federation auditor in
+  `thehub-pr` rates this repository BLOCKED (`CONTRACT_SHA_DRIFT`). The audit is
+  bound to the commit `.federation/gui_backend_contract.json` names in
+  `source_commit`, and that binding breaks when a watched path changes after it. The
+  watched paths are the contract's `discovery` roots and files: `server/backend`,
+  `moneysweep`, `desktop`, `scripts`, `dashboard/src` and
+  `.federation/gui-capabilities.json`. The gate also counts a watched file moved out of
+  the watched paths as a change, which the hub auditor does not yet do.
+  
+  A PR that changes one, Dependabot's included (an npm bump rebuilds
+  `desktop/prebuilt-dashboard`), re-pins in a commit of its own:
+  1. merge `main` into the branch if it moved;
+  2. commit the change;
+  3. run `python3 tools/check_gui_contract_binding.py --repin`;
+  4. commit `.federation/gui_backend_contract.json` alone. The contract file is not a
+     watched path.
+  
+  On a PR, CI checks the merge commit; it checks the binding only, not the audit's
+  verdict. The job also runs on pushes to `main`, so a stale binding there shows up
+  after the merge. Like `docs-sync`, it blocks a merge only once it is a required
+  status check.
+  
+  The hub auditor reads only the capability manifests listed in the contract's
+  `discovery.existing_gui_capability_manifests`, and does not merge
+  `.federation/gui-capabilities.extensions/` itself. List a fragment there if the hub
+  should see it.
 
 ### Documentation stays true
 

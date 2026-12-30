@@ -1,0 +1,65 @@
+name: GUI backend contract binding
+
+# The federation auditor in thehub-pr rates this repository BLOCKED
+# (CONTRACT_SHA_DRIFT, P0) when .federation/gui_backend_contract.json's
+# source_commit no longer covers the code: a watched path (the contract's
+# discovery roots and files) changed after the commit it names. This gate
+# applies the same rule (tools/check_gui_contract_binding.py). On a pull request
+# actions/checkout checks out the merge commit, so the binding is tested as it
+# will be after the merge. It checks the binding only, not the audit's PASS.
+#
+# A PR that changes a watched path re-pins in a commit of its own:
+#   python3 tools/check_gui_contract_binding.py --repin
+# then commits .federation/gui_backend_contract.json alone (see CONTRIBUTING.md).
+#
+# Both paths lists below must cover every path in the contract's discovery
+# block; tests/test_check_gui_contract_binding.py fails if they drift apart.
+
+on:
+  pull_request:
+    paths:
+      - ".federation/gui-capabilities.json"
+      - ".federation/gui_backend_contract.json"
+      - "dashboard/src/**"
+      - "desktop/**"
+      - "moneysweep/**"
+      - "scripts/**"
+      - "server/backend/**"
+      - "tools/check_gui_contract_binding.py"
+      - ".github/workflows/gui-backend-parity-local.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".federation/gui-capabilities.json"
+      - ".federation/gui_backend_contract.json"
+      - "dashboard/src/**"
+      - "desktop/**"
+      - "moneysweep/**"
+      - "scripts/**"
+      - "server/backend/**"
+      - "tools/check_gui_contract_binding.py"
+      - ".github/workflows/gui-backend-parity-local.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  binding:
+    name: GUI backend contract binding
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that source_commit still covers the audited code
+        run: python3 tools/check_gui_contract_binding.py
