@@ -25,6 +25,7 @@ from moneysweep.entity_network.money_flow_rows import (
     build_observation,
     flow_fields,
 )
+from moneysweep.political_finance import independent_expenditures as ie
 from scripts.campaign_finance_common import stable_id
 from scripts.config import PROJECT_ROOT, setup_logging
 
@@ -89,6 +90,7 @@ EDGE_COLUMNS = [
     "source_dataset",
     "confidence",
     *FLOW_COLUMNS,
+    *ie.IE_COLUMNS,
 ]
 
 # Schedule A receipts are money flows, not relationship edges: ``edge_type`` stays empty and
@@ -422,27 +424,56 @@ def build_edges(processed: Path, candidates, committees) -> pd.DataFrame:
         if not source or not target:
             continue
         indicator = str(row.get("support_oppose_indicator", ""))
-        edge_type = (
-            "SUPPORTED"
-            if indicator.upper().startswith("S")
-            else "OPPOSED"
-            if indicator.upper().startswith("O")
-            else "INDEPENDENT_EXPENDITURE_FOR"
+        amount = row.get("expenditure_amount", "")
+        date = row.get("expenditure_date", "")
+        values = ie.context(row, candidate_entity_id=target, amount_key="expenditure_amount")
+        # The committee paid a vendor; the candidate is who it was spent for or against.
+        # See moneysweep/political_finance/independent_expenditures.py.
+        common = dict(
+            source_entity_id=source,
+            source_entity_type="committee",
+            transaction_date=date,
+            cycle=row.get("cycle", ""),
+            support_oppose_indicator=indicator,
+            source_dataset="fec_schedule_e",
+            confidence=98,
         )
         edges.append(
             dict(
                 edge_id=stable_id("cfedge", "fec_e", i, source, target),
-                source_entity_id=source,
-                source_entity_type="committee",
-                edge_type=edge_type,
+                edge_type="ADVOCATES_FOR",
                 target_entity_id=target,
                 target_entity_type="candidate",
-                amount=row.get("expenditure_amount", ""),
-                transaction_date=row.get("expenditure_date", ""),
-                cycle=row.get("cycle", ""),
-                support_oppose_indicator=indicator,
-                source_dataset="fec_schedule_e",
-                confidence=98,
+                amount="",
+                **common,
+                **values["link"],
+            )
+        )
+        found = ie.payee(row)
+        if found is None:
+            continue
+        payee_id = stable_id("payee", _normalize(found[0]), found[1])
+        flow_id = stable_id("cfedge", "fec_e_flow", i, source, payee_id)
+        build_observation(  # raises if the expenditure is not a valid money flow
+            flow_id=flow_id,
+            payer_entity_id=source,
+            payee_entity_id=payee_id,
+            flow_type=ie.FLOW_TYPE,
+            source_manifestation_id=f"fec_schedule_e:{i}",
+            amount=amount,
+            currency=CURRENCY,
+            observed_date=date,
+        )
+        edges.append(
+            dict(
+                edge_id=flow_id,
+                edge_type="",
+                target_entity_id=payee_id,
+                target_entity_type="vendor",
+                amount=amount,
+                **common,
+                **flow_fields(ie.FLOW_TYPE, ie.TRANSACTION_TYPE, amount),
+                **values["flow"],
             )
         )
     return pd.DataFrame(edges, columns=EDGE_COLUMNS)
@@ -473,6 +504,8 @@ def run(root: Path | None = None) -> dict[str, object]:
         if len(recipients)
         else 0,
         "edges": len(edges),
+        # Schedule E lines written as a stance link only, because the line names no payee.
+        "ie_payee_missing": int((edges["payee_missing"] == "true").sum()) if len(edges) else 0,
     }
     setup_logging("build_campaign_finance_entities").info(json.dumps(result))
     return result

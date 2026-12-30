@@ -1,5 +1,9 @@
 {
   "code_term_locations": {
+    "ADVOCATES_FOR": [
+      "moneysweep/political_finance/flow_graph.py",
+      "scripts/build_campaign_finance_entities.py"
+    ],
     "AFFILIATED_WITH": [
       "moneysweep/political_finance/completion.py"
     ],
@@ -19,13 +23,6 @@
     "HOLDS_ROLE_IN": [
       "scripts/build_edges.py"
     ],
-    "INDEPENDENT_EXPENDITURE_AGAINST": [
-      "moneysweep/political_finance/flow_graph.py"
-    ],
-    "INDEPENDENT_EXPENDITURE_FOR": [
-      "moneysweep/political_finance/flow_graph.py",
-      "scripts/build_campaign_finance_entities.py"
-    ],
     "ISSUES_DEBT": [
       "scripts/build_edges.py"
     ],
@@ -38,9 +35,6 @@
     ],
     "OPERATES": [
       "scripts/build_graph_export.py"
-    ],
-    "OPPOSED": [
-      "scripts/build_campaign_finance_entities.py"
     ],
     "PARENT_OF": [
       "scripts/build_graph_export.py"
@@ -59,9 +53,6 @@
     ],
     "SUCCESSOR_OF": [
       "moneysweep/forensics/seed.py"
-    ],
-    "SUPPORTED": [
-      "scripts/build_campaign_finance_entities.py"
     ],
     "award": [
       "scripts/network_graph.py"
@@ -151,6 +142,12 @@
       "terms": [
         "schemas/canonical_v1/edges.schema.json:ADVISES",
         "schemas/graph_edges.schema.json:ADVISED_BY"
+      ]
+    },
+    "ADVOCATES_FOR": {
+      "family": "GOVERNANCE",
+      "terms": [
+        "code:ADVOCATES_FOR"
       ]
     },
     "AFFILIATED_WITH": {
@@ -306,12 +303,7 @@
     },
     "MONEY_INDEPENDENT_EXPENDITURE": {
       "family": "MONEY_FLOW",
-      "terms": [
-        "code:INDEPENDENT_EXPENDITURE_AGAINST",
-        "code:INDEPENDENT_EXPENDITURE_FOR",
-        "code:OPPOSED",
-        "code:SUPPORTED"
-      ]
+      "terms": []
     },
     "MONEY_INVESTMENT": {
       "family": "MONEY_FLOW",
@@ -504,16 +496,12 @@
   "inverse_mappings": 28,
   "match_counts": {
     "BROADER": 3,
-    "EXACT": 90,
-    "NARROWER": 51,
+    "EXACT": 91,
+    "NARROWER": 47,
     "UNMAPPED": 4
   },
   "money_movement_terms_outside_kernel": [
     "code:FUNDED_BY",
-    "code:INDEPENDENT_EXPENDITURE_AGAINST",
-    "code:INDEPENDENT_EXPENDITURE_FOR",
-    "code:OPPOSED",
-    "code:SUPPORTED",
     "schemas/canonical_v1/edges.schema.json:ALLOCATES_REVENUE_TO",
     "schemas/canonical_v1/edges.schema.json:COLLECTS_REVENUE",
     "schemas/canonical_v1/edges.schema.json:FUNDED_BY",
@@ -1469,6 +1457,15 @@
       "vocabulary": "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES"
     },
     {
+      "concept": "ADVOCATES_FOR",
+      "family": "GOVERNANCE",
+      "inverse": false,
+      "match": "EXACT",
+      "note": "",
+      "term": "ADVOCATES_FOR",
+      "vocabulary": "code"
+    },
+    {
       "concept": "AFFILIATED_WITH",
       "family": "GOVERNANCE",
       "inverse": false,
@@ -1523,24 +1520,6 @@
       "vocabulary": "code"
     },
     {
-      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "INDEPENDENT_EXPENDITURE_AGAINST",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "INDEPENDENT_EXPENDITURE_FOR",
-      "vocabulary": "code"
-    },
-    {
       "concept": "ISSUES_DEBT_INSTRUMENT",
       "family": "OWNERSHIP_CONTROL",
       "inverse": false,
@@ -1574,15 +1553,6 @@
       "match": "EXACT",
       "note": "",
       "term": "OPERATES",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "OPPOSED",
       "vocabulary": "code"
     },
     {
@@ -1637,15 +1607,6 @@
       "match": "EXACT",
       "note": "",
       "term": "SUCCESSOR_OF",
-      "vocabulary": "code"
-    },
-    {
-      "concept": "MONEY_INDEPENDENT_EXPENDITURE",
-      "family": "MONEY_FLOW",
-      "inverse": false,
-      "match": "NARROWER",
-      "note": "",
-      "term": "SUPPORTED",
       "vocabulary": "code"
     },
     {
@@ -1861,6 +1822,7 @@
   "spellings_per_concept": {
     "ACTS_AS_AGENT_FOR": 3,
     "ADVISES": 2,
+    "ADVOCATES_FOR": 1,
     "AFFILIATED_WITH": 3,
     "AMENDS": 1,
     "AUTHORIZED_COMMITTEE_OF": 1,
@@ -1877,7 +1839,6 @@
     "LOCATED_IN": 1,
     "MONEY_CONTRIBUTION": 1,
     "MONEY_FUNDING": 1,
-    "MONEY_INDEPENDENT_EXPENDITURE": 4,
     "MONEY_INVESTMENT": 1,
     "MONEY_LENDING": 1,
     "MONEY_PAYMENT": 3,
@@ -1902,12 +1863,12 @@
     "UNDERWRITES": 1
   },
   "stale_mappings": [],
-  "terms_mapped": 148,
-  "terms_total": 148,
+  "terms_mapped": 145,
+  "terms_total": 145,
   "unaccounted_dynamic_sites": [],
   "unclassified": [],
   "vocabularies": {
-    "code": 43,
+    "code": 40,
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/entity_network/policy.py#_MONEY_FLOW_RELATION_TYPES": 6,
     "schemas/canonical_v1/edges.schema.json": 16,
@@ -1919,13 +1880,11 @@
   "write_time_exceptions": {
     "config/government_entities/relationship_types.yml": 25,
     "moneysweep/forensics/seed.py": 2,
-    "moneysweep/political_finance/flow_graph.py": 2,
     "schemas/canonical_v1/edges.schema.json": 4,
     "schemas/entity_parent_map.schema.json": 4,
     "schemas/government_entity_relationships.schema.json": 25,
     "schemas/graph_edges.schema.json": 14,
     "schemas/influence_edges.schema.json": 9,
-    "scripts/build_campaign_finance_entities.py": 3,
     "scripts/build_edges.py": 1,
     "scripts/build_export_streams.py": 1,
     "scripts/build_graph_export.py": 3,

@@ -90,6 +90,24 @@ A bump to the **federation export** version is what the release-tagging workflow
   contract file changed.
 
 ### Changed
+
+- **Independent expenditures are payments to vendors, plus a stance link to the candidate.**
+  `scripts/build_campaign_finance_entities.py` and `moneysweep/political_finance/flow_graph.py`
+  split each FEC Schedule E line through the new
+  `moneysweep/political_finance/independent_expenditures.py`:
+  - a `MONEY_INDEPENDENT_EXPENDITURE` money flow from the committee to the payee (vendor), with
+    the candidate kept as `candidate_entity_id`;
+  - a non-money `ADVOCATES_FOR` link from the committee to the candidate, with no amount and a
+    `stance` of `SUPPORT`, `OPPOSE` or `UNKNOWN`.
+
+  `SUPPORTED`, `OPPOSED`, `INDEPENDENT_EXPENDITURE_FOR` and `INDEPENDENT_EXPENDITURE_AGAINST` are
+  no longer written. A blank or unrecognized indicator is now `UNKNOWN`; both emitters used to
+  treat it as support. A line with no payee, including every CSV downloaded before 2026-12-28,
+  gets the link only, flagged `payee_missing`, with the amount kept as
+  `unattributed_amount_text`. Memo lines and 24/48-hour notices are flagged `memo_or_notice`,
+  not removed. The crosswalk gains a 42nd concept, `ADVOCATES_FOR`, and four money terms leave
+  `write_time_exceptions` (112 terms at 17 sites).
+
 - **NGO name-match asset edges renamed `candidate_executes`; scope §14 step 3 complete.**
   `scripts/ngo_integration.py` wrote a name-and-municipality match (confidence 55) as
   `funded_at`, asserting money moved on the strength of a name match. It now writes

@@ -1,4 +1,4 @@
-"""Schedule A receipts are written as money flows; Schedule E stays a relationship edge."""
+"""Schedule A receipts are written as money flows (Schedule E: test_independent_expenditure_flows)."""
 
 import pandas as pd
 import pytest
@@ -89,23 +89,3 @@ def test_receipts_are_money_flows_with_unchanged_ids(tmp_path):
     assert list(edges["flow_amount_state"]) == [EXACT, NEGATIVE, UNKNOWN]
     assert list(edges["amount"]) == ["100", "-40", ""]  # source text kept, nothing reversed
     assert edges.loc[0, "edge_id"] == stable_id("cfedge", "fec_a", 0, "DONOR X", "C1")
-
-
-def test_independent_expenditures_stay_relationship_edges(tmp_path):
-    processed = tmp_path / "data" / "staging" / "processed"
-    expenditure = {
-        "cycle": "2024",
-        "committee_id": "C1",
-        "candidate_id": "H1",
-        "candidate_name": "CANDIDATE X",
-        "support_oppose_indicator": "S",
-        "expenditure_amount": "75",
-        "expenditure_date": "2024-03-01",
-    }
-    _write_inputs(processed, [_receipt("100")], [expenditure])
-    mod.run(root=tmp_path)
-    edges = pd.read_csv(processed / "pr_campaign_finance_edges.csv", dtype=str).fillna("")
-    ie = edges[edges["source_dataset"] == "fec_schedule_e"]
-    assert len(ie) == 1
-    assert ie.iloc[0]["edge_type"] == "SUPPORTED"
-    assert ie.iloc[0]["flow_type"] == ""

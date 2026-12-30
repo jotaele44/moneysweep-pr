@@ -48,8 +48,8 @@ candidate adds.
 
 **Several vocabularies describe relationships, and nothing reconciled them inside this
 repository.** The baseline audit counted five. V3 later measured them properly (section 14):
-156 terms in eight vocabularies, plus 13 code sites that set a term from computed values (148
-since the step 3 migrations of 2026-12-15 to 2026-12-17). The candidate binds to the kernel and the resolution
+156 terms in eight vocabularies, plus 13 code sites that set a term from computed values (145
+since the step 3 migrations of 2026-12-15 to 2026-12-28). The candidate binds to the kernel and the resolution
 core; V3 maps the rest, and section 14 tracks the emitters migrated since.
 
 One inconsistency was found in the reused primitives: `MoneyFlowObservation.amount` in
@@ -372,12 +372,14 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
 | `schemas/graph_edges.schema.json` | 17 |
 | `schemas/influence_edges.schema.json` | 12 |
 
-- **Coverage:** all 148 terms are accounted for, none unclassified. V3 measured 156; the step 3
+- **Coverage:** all 145 terms are accounted for, none unclassified. V3 measured 156; the step 3
   pilot (below) removed the three political-finance money terms from `code`, the
   campaign-finance migration removed `CONTRIBUTED_TO`, the influence-graph migration
   removed `contributes_to`, `funds_asset` and `funds_ngo`, and the contract-finance
-  geo-reasoning migration removed `received_payment_from`.
-- **Code terms:** the 43 terms under `code` are what Python under `moneysweep/`, `scripts/`
+  geo-reasoning migration removed `received_payment_from`. The independent-expenditure
+  rebuild (2026-12-28) removed `SUPPORTED`, `OPPOSED`, `INDEPENDENT_EXPENDITURE_FOR` and
+  `INDEPENDENT_EXPENDITURE_AGAINST` and added `ADVOCATES_FOR`.
+- **Code terms:** the 40 terms under `code` are what Python under `moneysweep/`, `scripts/`
   and `server/` writes into a relationship field. The extractor follows:
   - literals and conditionals;
   - local variables and function parameters;
@@ -389,15 +391,15 @@ concepts. It is a map, not a migration: no schema, emitter or export changed.
   `schemas/forensics/entity_relationship.schema.json` declare no terms; what fills them comes
   from the emitters above.
 
-Each of the 41 concepts is placed on one entity-network kernel
+Each of the 42 concepts is placed on one entity-network kernel
 `RelationshipFamily`, or on `MONEY_FLOW`. Each also states whether it is a producer assertion or
 a derived relationship (`prii:AssertedRelationship` or `prii:DerivedRelationship`), following
 the hub ontology's relationship family.
 
 ### Findings
 
-1. **One meaning, many spellings.** 13 concepts are spelled three or more ways:
-   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_INDEPENDENT_EXPENDITURE` (4), `MONEY_PAYMENT` (3), `OPERATES` (5), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5), `PERFORMS_WORK_ON` (3).
+1. **One meaning, many spellings.** 12 concepts are spelled three or more ways:
+   `ACTS_AS_AGENT_FOR` (3), `AFFILIATED_WITH` (3), `AWARDS` (8), `COMPONENT_OF` (3), `HOLDS_ROLE_IN` (4), `LINEAGE_EVENT` (7), `LOBBIES_FOR` (5), `MONEY_PAYMENT` (3), `OPERATES` (5), `OWNS_OR_CONTROLS` (4), `PARENT_OF` (5), `PERFORMS_WORK_ON` (3).
 2. **Direction flips.** 28 mappings point the opposite way from their
    concept, for example `SUBSIDIARY_OF` against `PARENT_OF`, or `RECEIVES_CONTRACT` against
    `AWARDS`. A graph that merges vocabularies without the crosswalk would reverse those edges.
@@ -405,7 +407,8 @@ the hub ontology's relationship family.
    problem is synonyms and direction, not homonyms.
 4. **Money movement is written as graph edges.** 21
    terms described money moving, but were used as relationship edges outside
-   `MoneyFlowObservation`; 12 remain now that step 3 is complete. Examples are `DONATED_TO`,
+   `MoneyFlowObservation`; 8 remain since the independent-expenditure rebuild (2026-12-28), all
+   frozen `canonical_v1` or schema declarations. Examples are `DONATED_TO`,
    `FUNDED_BY` and `COLLECTS_REVENUE`. The kernel's own rule keeps these out of the relationship graph.
 5. **Conflicts.** V3 found four conflicting entries covering three problems; none remains.
    - `HOLDS_DEBT` was defined as "holds/issues", which conflates creditor and issuer. It
@@ -422,7 +425,8 @@ the hub ontology's relationship family.
 
 ### Decision (2026-12-01)
 
-The 40 V3 concepts are the canonical relationship vocabulary (41 since 2026-12-15, below),
+The 40 V3 concepts are the canonical relationship vocabulary (41 since 2026-12-15 and 42 since
+2026-12-28, below),
 and the registry's `status` is `ADOPTED`. The rule: new or changed emitters write a canonical
 concept id, keeping the `canonical_v1` spelling where `canonical_v1` already has the concept.
 Existing emitters migrate one change at a time, and `--check` fails on any unmapped term.
@@ -465,17 +469,16 @@ Order of fixes, each its own change:
    - `flow_amount_state` is `EXACT`, `UNKNOWN`, `NEGATIVE` or `UNPARSEABLE`. Only an `EXACT`
      amount reaches the observation. Every row and its source amount text are kept, and nothing
      is reversed.
-   - Independent expenditures stay edges. Their target is the candidate the money is spent for
-     or against, and the vendor paid is not on the row, so a payer-to-payee observation would
-     claim the candidate was paid. Rebuilding them from the Schedule E payee fields, as a flow
-     to the vendor plus a support or oppose relation, is open.
+   - Independent expenditures were left as edges at first: their target was the candidate the
+     money is spent for or against, and the vendor paid was not on the row. They were rebuilt on
+     2026-12-28 (below).
    - **Campaign finance migrated (2026-12-16).** The amount states, `amount_state()`, the flow
      columns and `build_observation()` moved to `moneysweep/entity_network/money_flow_rows.py`,
      shared by every emitter. `scripts/build_campaign_finance_entities.py` writes each FEC
      Schedule A receipt as a flow row (`flow_type` `MONEY_CONTRIBUTION`, `transaction_type`
      `CONTRIBUTED_TO`) in `entity_edges.csv`, with the same id and source amount text. The
      campaign-contributions leaderboard reads `transaction_type` and still accepts the legacy
-     `edge_type`. Independent-expenditure rows stay edges, for the reason above.
+     `edge_type`.
    - **Influence graph migrated (2026-12-17).** `scripts/influence_graph_builder.py` writes
      FEC contributions (`contributes_to`), bond issuer-to-asset funding (`funds_asset`) and
      funder-to-NGO awards (`funds_ngo`) as flow rows in `graphs/entity_edges.csv`: `edge_type`
@@ -509,10 +512,27 @@ Order of fixes, each its own change:
      links a project to a funding program from the funding-links seed, with no amount and no
      observed transfer, so there is no `MoneyFlowObservation` to build. It stays in
      `write_time_exceptions`; modelling it as a flow is a canonical_v2 lead.
-   - **Step 3 is complete.** The money-movement terms still used as edges are the four
-     independent-expenditure terms (reason above) and the frozen `canonical_v1` and schema
-     declarations (`FUNDED_BY`, `DONATED_TO`, `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`), each
-     listed as an exception with its reason.
+   - **Independent expenditures migrated (2026-12-28).** Both Schedule E downloaders now keep
+     the payee (vendor) and the line identifiers (#803). Both emitters,
+     `scripts/build_campaign_finance_entities.py` and
+     `moneysweep/political_finance/flow_graph.py`, split each line through
+     `moneysweep/political_finance/independent_expenditures.py`:
+     - a money flow from the committee to the vendor paid (`flow_type`
+       `MONEY_INDEPENDENT_EXPENDITURE`, `transaction_type` `INDEPENDENT_EXPENDITURE`). The
+       candidate is kept as context (`candidate_entity_id`, `stance`), not as the payee;
+     - a non-money `ADVOCATES_FOR` link from the committee to the candidate, with no amount and a
+       `stance` of `SUPPORT`, `OPPOSE` or `UNKNOWN`. A 42nd concept, `ADVOCATES_FOR`
+       (GOVERNANCE), covers it. A blank or unrecognized indicator is `UNKNOWN`; before, both
+       emitters treated it as support.
+     A line with no payee, which includes every CSV downloaded before 2026-12-28, gets the link
+     only, with `payee_missing` `true` and the source amount in `unattributed_amount_text`.
+     Memo lines and 24/48-hour notices are flagged `memo_or_notice` but not removed, so summing
+     every flow can count the same money twice. Payees are identified by filed name and state
+     only, with no vendor resolution. `SUPPORTED`, `OPPOSED`, `INDEPENDENT_EXPENDITURE_FOR` and
+     `INDEPENDENT_EXPENDITURE_AGAINST` left the code vocabulary and the exception list.
+   - **Step 3 is complete.** The money-movement terms still used as edges are the frozen
+     `canonical_v1` and schema declarations (`FUNDED_BY`, `DONATED_TO`, `COLLECTS_REVENUE`,
+     `ALLOCATES_REVENUE_TO`), each listed as an exception with its reason.
 4. Make emitters write canonical concepts, with the crosswalk check extended to enforce it.
    **The check is in place (2026-12-15); the migration is not.**
    - A term is canonical when it is the id of the concept it maps to, in the same direction, or
@@ -529,7 +549,8 @@ Order of fixes, each its own change:
      sites: 37 in 13 code files and 81 declared. After the contract-finance geo-reasoning
      migration (2026-12-17) it holds 117 terms at 19 sites: 36 in 13 code files and 81 declared.
      The `funded_at` rename (2026-12-22) swaps one term for another at the same site, so the
-     count is unchanged.
+     count is unchanged. After the independent-expenditure rebuild (2026-12-28) it holds 112
+     terms at 17 sites: 31 in 11 code files and 81 declared.
    - `--check` fails on a non-canonical term at any site not listed. A listed site that stops
      writing its term is reported stale, so the list only shrinks as emitters migrate.
    - The check reads terms statically. A dynamic site is covered only through the vocabulary it
@@ -537,9 +558,10 @@ Order of fixes, each its own change:
    - A money-movement (`MONEY_FLOW`) concept is never canonical as a relationship term, so a
      new money edge fails the check at any site. Before the pilot, 6 money-edge sites passed as
      `canonical_v1` spellings (`FUNDED_BY`, `COLLECTS_REVENUE`, `ALLOCATES_REVENUE_TO`); they
-     are now exceptions. All 12 money-movement terms still used as edges are exceptions; `funded_at`
-     left the money set by rename, and the eight migrated terms (three political-finance, one campaign-finance, three influence-graph,
-     one geo-reasoning) left the list.
+     are now exceptions. All 8 money-movement terms still used as edges are exceptions; `funded_at`
+     left the money set by rename, and the twelve migrated terms (three political-finance, one
+     campaign-finance, three influence-graph, one geo-reasoning, four independent-expenditure)
+     left the list.
    - The new `flow_type` and `transaction_type` columns are not inventoried: they are not
      relationship fields.
 
