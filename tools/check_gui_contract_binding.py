@@ -11,6 +11,11 @@ watched path changed in between. The watched paths are the contract's
 ``navigation_files`` and ``existing_gui_capability_manifests``. Otherwise the
 auditor reports ``CONTRACT_SHA_DRIFT`` (P0) and the repository is BLOCKED.
 
+The diffs here run with ``--no-renames``, so a renamed file counts under its old
+name as well as its new one: moving a watched file out of the watched paths is a
+watched change. That is stricter than the auditor, whose diff lists only the new
+name.
+
 This tool applies the same rule locally and in CI
 (``.github/workflows/gui-backend-parity-local.yml``). On a pull request CI checks
 out the merge commit, so the binding is tested as it will be after the merge.
@@ -97,7 +102,7 @@ def binding(root: Path, contract: dict[str, Any]) -> tuple[str, list[str]]:
         return "EXACT", []
     if _git(root, "merge-base", "--is-ancestor", source, head) is None:
         return "NOT_ANCESTOR", []
-    changed = _git(root, "diff", "--name-only", f"{source}..{head}")
+    changed = _git(root, "diff", "--no-renames", "--name-only", f"{source}..{head}")
     if changed is None:
         return "ANCESTOR_STALE", ["<unable-to-diff>"]
     watched = watched_paths(contract)
@@ -109,8 +114,8 @@ def dirty_watched(root: Path, contract: dict[str, Any]) -> list[str]:
     """Watched paths with uncommitted or untracked changes."""
     names: set[str] = set()
     for args in (
-        ("diff", "--name-only", "HEAD"),
-        ("diff", "--cached", "--name-only", "HEAD"),
+        ("diff", "--no-renames", "--name-only", "HEAD"),
+        ("diff", "--cached", "--no-renames", "--name-only", "HEAD"),
         ("ls-files", "--others", "--exclude-standard"),
     ):
         out = _git(root, *args)

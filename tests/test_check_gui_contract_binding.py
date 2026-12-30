@@ -167,6 +167,28 @@ def test_repin_refuses_with_uncommitted_watched_change(repo: Path, capsys) -> No
     assert "dashboard/src/new.jsx" in err and "server/backend/app.py" in err
 
 
+def test_watched_file_moved_out_of_watched_paths_is_stale(repo: Path, capsys) -> None:
+    # With rename detection on, `git diff --name-only` names only the destination.
+    _git(repo, "config", "diff.renames", "true")
+    source = _git(repo, "rev-parse", "HEAD")
+    _bind(repo, source)
+    _git(repo, "mv", "server/backend/app.py", "app.py")
+    _git(repo, "commit", "-q", "-m", "move out")
+    assert binding(repo, _load(repo)) == ("ANCESTOR_STALE", ["server/backend/app.py"])
+    assert main(["--root", str(repo)]) == 1
+    assert "server/backend/app.py" in capsys.readouterr().err
+
+
+def test_repin_refuses_with_staged_move_out_of_watched_paths(repo: Path, capsys) -> None:
+    _git(repo, "config", "diff.renames", "true")
+    source = _git(repo, "rev-parse", "HEAD")
+    _bind(repo, source)
+    _git(repo, "mv", "server/backend/app.py", "app.py")
+    assert main(["--root", str(repo), "--repin"]) == 1
+    assert _load(repo)["source_commit"] == source
+    assert "server/backend/app.py" in capsys.readouterr().err
+
+
 def test_unreadable_contract_is_a_usage_error(tmp_path: Path) -> None:
     assert main(["--root", str(tmp_path)]) == 2
 
