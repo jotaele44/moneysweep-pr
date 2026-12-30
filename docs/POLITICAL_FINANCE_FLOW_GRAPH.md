@@ -28,7 +28,7 @@ relationship edge, and fills three columns that relationship edges leave empty:
 
 | Column | Meaning |
 |---|---|
-| `transaction_type` | The source subtype: `DONATED_TO`, `DISBURSED_TO` or `TRANSFERRED_TO` |
+| `transaction_type` | The source subtype: `DONATED_TO`, `DISBURSED_TO`, `TRANSFERRED_TO` or `INDEPENDENT_EXPENDITURE` |
 | `flow_type` | The canonical concept from the relationship vocabulary crosswalk |
 | `flow_amount_state` | Whether the source amount could be carried as an exact amount |
 
@@ -37,6 +37,7 @@ relationship edge, and fills three columns that relationship edges leave empty:
 | `DONATED_TO` | `MONEY_CONTRIBUTION` | FEC, OCE, or CEE receipt |
 | `DISBURSED_TO` | `MONEY_PAYMENT` | Schedule B downstream outflow |
 | `TRANSFERRED_TO` | `MONEY_PAYMENT` | Schedule B committee-to-committee transfer using a known recipient committee ID |
+| `INDEPENDENT_EXPENDITURE` | `MONEY_INDEPENDENT_EXPENDITURE` | Schedule E payment from the committee to the vendor it paid |
 
 `flow_amount_state` takes four values:
 
@@ -56,12 +57,34 @@ these rows were edges. `money_flow_observations()` reads the persisted rows back
 |---|---|
 | `AUTHORIZED_COMMITTEE_OF` | Principal campaign committee to candidate |
 | `AFFILIATED_WITH` | Explicit committee affiliation |
-| `INDEPENDENT_EXPENDITURE_FOR` | Schedule E spending supporting a candidate |
-| `INDEPENDENT_EXPENDITURE_AGAINST` | Schedule E spending opposing a candidate |
+| `ADVOCATES_FOR` | Schedule E: the committee spent to support or oppose the candidate. No amount; `stance` is `SUPPORT`, `OPPOSE` or `UNKNOWN` |
 
-Independent expenditures stay edges. Their target is the candidate the money is spent for or
-against, and the vendor paid is not on the row, so modelling them as a payer-to-payee flow
-would claim the candidate was paid.
+### Independent expenditures
+
+A Schedule E line says a committee paid a vendor to support or oppose a candidate, so it is
+split in two (`moneysweep/political_finance/independent_expenditures.py`, shared with
+`scripts/build_campaign_finance_entities.py`):
+
+- an `INDEPENDENT_EXPENDITURE` money flow from the committee to the vendor (an
+  `ie_payee_...` entity of type `DOWNSTREAM_RECIPIENT`, identified by filed name and state, not
+  resolved). It keeps the candidate as `candidate_entity_id` and the `stance`;
+- an `ADVOCATES_FOR` link from the committee to the candidate, written for every line.
+
+The candidate is never the payee. A blank or unrecognized indicator is `UNKNOWN`, not support.
+
+These columns are filled on Schedule E rows and empty on others:
+
+| Column | Meaning |
+|---|---|
+| `stance` | `SUPPORT`, `OPPOSE` or `UNKNOWN`, from `support_oppose_indicator` |
+| `candidate_entity_id` | On the flow: the candidate the money was spent for or against |
+| `payee_missing` | `true` on a link whose line names no payee, so no flow was written |
+| `unattributed_amount_text` | On such a link: the source amount, kept but not attributed to anyone |
+| `memo_or_notice` | `true` for a memo line or a 24/48-hour notice, which other lines can repeat |
+
+A CSV downloaded before 2026-12-28 has no payee columns, so each of its lines is a link only
+until it is downloaded again. Memo lines and notices are flagged, not removed, so summing every
+flow can count the same money twice.
 
 ## Resolution and correlation rules
 

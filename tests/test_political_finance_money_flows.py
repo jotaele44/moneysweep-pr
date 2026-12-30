@@ -103,15 +103,6 @@ def test_receipts_and_disbursements_are_money_flows():
     assert by_type == {"DONATED_TO": "MONEY_CONTRIBUTION", "DISBURSED_TO": "MONEY_PAYMENT"}
 
 
-def test_independent_expenditures_stay_edges():
-    # The target is the candidate the money is spent against, not a payee.
-    edges = _graph()["edges"].fillna("")
-    ie = edges[edges["edge_type"] == "INDEPENDENT_EXPENDITURE_AGAINST"]
-    assert len(ie) == 1
-    assert ie.iloc[0]["flow_type"] == ""
-    assert ie.iloc[0]["target_entity_id"] == "fec_candidate:P1"
-
-
 def test_source_amount_text_is_kept_and_negative_is_flagged_not_reversed():
     edges = _graph()["edges"].fillna("")
     negative = edges[edges["source_record_id"] == "R2"].iloc[0]

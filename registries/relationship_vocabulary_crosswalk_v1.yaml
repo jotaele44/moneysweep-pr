@@ -80,6 +80,11 @@ concepts:
     family: GOVERNANCE
     hub_class: prii:AssertedRelationship
     meaning: Subject (a lobbyist or firm) lobbies on behalf of the object (a client).
+  ADVOCATES_FOR:
+    family: GOVERNANCE
+    hub_class: prii:AssertedRelationship
+    meaning: Subject (a committee) publicly spends to support or oppose the object (a candidate);
+      the stance is an attribute and the money is a separate flow to the vendor paid.
   NEGOTIATES_WITH:
     family: GOVERNANCE
     hub_class: prii:AssertedRelationship
@@ -170,7 +175,8 @@ concepts:
   MONEY_INDEPENDENT_EXPENDITURE:
     family: MONEY_FLOW
     hub_class: prii:AssertedRelationship
-    meaning: Subject spends money independently for or against the object (a candidate).
+    meaning: Subject (a committee) pays the object (a vendor) for an independent expenditure; the
+      candidate it was spent for or against is context, not the payee.
   MONEY_FUNDING:
     family: MONEY_FLOW
     hub_class: prii:AssertedRelationship
@@ -547,6 +553,9 @@ mappings:
       concept: MONEY_REIMBURSEMENT
       match: EXACT
   code:
+    ADVOCATES_FOR:
+      concept: ADVOCATES_FOR
+      match: EXACT
     AFFILIATED_WITH:
       concept: AFFILIATED_WITH
       match: EXACT
@@ -566,12 +575,6 @@ mappings:
     HOLDS_ROLE_IN:
       concept: HOLDS_ROLE_IN
       match: EXACT
-    INDEPENDENT_EXPENDITURE_AGAINST:
-      concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
-    INDEPENDENT_EXPENDITURE_FOR:
-      concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
     ISSUES_DEBT:
       concept: ISSUES_DEBT_INSTRUMENT
       match: EXACT
@@ -584,9 +587,6 @@ mappings:
     OPERATES:
       concept: OPERATES
       match: EXACT
-    OPPOSED:
-      concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
     PARENT_OF:
       concept: PARENT_OF
       match: EXACT
@@ -608,9 +608,6 @@ mappings:
     SUCCESSOR_OF:
       concept: SUCCEEDS
       match: EXACT
-    SUPPORTED:
-      concept: MONEY_INDEPENDENT_EXPENDITURE
-      match: NARROWER
     award:
       concept: AWARDS
       match: EXACT
@@ -762,6 +759,10 @@ write_time_exceptions:
   # a frozen canonical_v1 exception. It links a project to a funding program from the
   # funding-links seed with no observed transfer or amount, so it has no MoneyFlowObservation
   # to become. Modelling it as a flow is a canonical_v2 lead.
+  # 2026-12-28: Schedule E independent expenditures (SUPPORTED, OPPOSED,
+  # INDEPENDENT_EXPENDITURE_FOR/_AGAINST in build_campaign_finance_entities.py and
+  # flow_graph.py) left this list. Each line is now a MONEY_INDEPENDENT_EXPENDITURE flow from
+  # the committee to the vendor paid, plus a non-money ADVOCATES_FOR link to the candidate.
   config/government_entities/relationship_types.yml:
   - abolished_by
   - absorbed_functions_from
@@ -791,9 +792,6 @@ write_time_exceptions:
   moneysweep/forensics/seed.py:
   - CORPORATE_FAMILY_MEMBER
   - SUCCESSOR_OF
-  moneysweep/political_finance/flow_graph.py:
-  - INDEPENDENT_EXPENDITURE_AGAINST
-  - INDEPENDENT_EXPENDITURE_FOR
   schemas/canonical_v1/edges.schema.json:
   - ALLOCATES_REVENUE_TO
   - BENEFITS_FROM
@@ -855,10 +853,6 @@ write_time_exceptions:
   - FUNDED_BY
   - REGISTERED_FOR
   - SUBSIDIARY_OF
-  scripts/build_campaign_finance_entities.py:
-  - INDEPENDENT_EXPENDITURE_FOR
-  - OPPOSED
-  - SUPPORTED
   scripts/build_edges.py:
   - FUNDED_BY
   scripts/build_export_streams.py:

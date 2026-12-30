@@ -8,14 +8,16 @@ built through ``MoneyFlowObservation``, which validates it, and is persisted in 
 ``edge_type`` empty and carries:
 
 - ``flow_type``: the canonical crosswalk concept (``MONEY_CONTRIBUTION`` or ``MONEY_PAYMENT``);
-- ``transaction_type``: the source subtype (``DONATED_TO``, ``DISBURSED_TO``, ``TRANSFERRED_TO``);
+- ``transaction_type``: the source subtype (``DONATED_TO``, ``DISBURSED_TO``, ``TRANSFERRED_TO``,
+  ``INDEPENDENT_EXPENDITURE``);
 - ``flow_amount_state``: whether the source amount is an exact, non-negative decimal.
 
 The source amount text is kept unchanged. Only an ``EXACT`` amount reaches the observation;
 a negative amount (for example a refunded receipt) is flagged, never reversed or inferred.
 
-Independent expenditures are not here: their target is the candidate the money is spent for
-or against, not the payee, so a payer-to-payee observation would misstate them.
+An independent expenditure is a flow from the committee to the vendor it paid; the candidate
+it was spent for or against gets a separate, non-money ``ADVOCATES_FOR`` link
+(``moneysweep.political_finance.independent_expenditures``).
 """
 
 from __future__ import annotations
@@ -55,6 +57,7 @@ FLOW_TYPES: dict[str, str] = {
     "DONATED_TO": "MONEY_CONTRIBUTION",
     "DISBURSED_TO": "MONEY_PAYMENT",
     "TRANSFERRED_TO": "MONEY_PAYMENT",
+    "INDEPENDENT_EXPENDITURE": "MONEY_INDEPENDENT_EXPENDITURE",
 }
 CURRENCY = "USD"  # FEC, OCE and CEE report US dollars.
 
