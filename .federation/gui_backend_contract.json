@@ -1,7 +1,7 @@
 {
   "schema_version": "federation.gui-backend-contract/1.0",
   "repository": "Jotaele44/moneysweep-pr",
-  "source_commit": "c29c24d3d2d24b97f2b1aa03b374acff75b4b9c5",
+  "source_commit": "122f80159747903a2b88ed9853e72c349981562b",
   "policy": {
     "require_zero_material_residue": true,
     "dimensions": [
